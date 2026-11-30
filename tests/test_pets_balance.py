@@ -1,4 +1,4 @@
-"""Balance: after 3 months a child has about 10 pets, about 3 at the top (Legende) and 2-3 in between.
+"""Balance: after 3 months a child has about 11-12 pets, about 5 at the top (end of the tree) and 2-4 in between.
 
 Simulates 90 days with the real rules of pets.py (chores with drops, the daily wheel, garden growth) for two ways
 of playing: always the favourite pet, or half favourite / half spread. Assumption: 25 coins for a full day,
@@ -66,7 +66,7 @@ def simulate(seed, mode, days=90, ppd=25, chores=3, done=0.8):
             else:
                 break
     steps = [p["step"] for p in st["pets"].values()]
-    return len(steps), sum(1 for s in steps if s == 6), sum(1 for s in steps if 2 <= s <= 5)
+    return len(steps), sum(1 for s in steps if s == pets.LAST_STEP), sum(1 for s in steps if 2 <= s < pets.LAST_STEP)
 
 
 def _stats(mode, runs=60):
@@ -75,8 +75,12 @@ def _stats(mode, runs=60):
 
 
 def test_three_months_bring_about_ten_pets_three_at_the_top_and_some_in_between():
-    for mode, mid in (("focus", (2.0, 4.0)), ("mixed", (2.0, 6.0))):
+    """The top is the end of the tree (LAST_STEP): Schein and Legende share the last step, reached from 1150 growth.
+
+    Until 0.22.0 this simulation counted a step 6 that no tree has – a bar that filled up to 1750 and then had nowhere
+    to go. Without that dead end the points go to the next pets: a few more pets and more of them at the top."""
+    for mode, mid in (("focus", (1.0, 3.0)), ("mixed", (2.5, 5.0))):
         (n, top, between), top_min = _stats(mode)
-        assert 9.5 <= n <= 12, (mode, n)
-        assert 2.5 <= top <= 4.0 and top_min >= 2, (mode, top, top_min)
+        assert 10 <= n <= 13, (mode, n)
+        assert 4.0 <= top <= 6.0 and top_min >= 2, (mode, top, top_min)
         assert mid[0] <= between <= mid[1], (mode, between)

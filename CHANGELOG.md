@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.1 – 2026-11-30
+### Fixed
+- **Evolve did nothing at the end of the tree:** a pet at the last form of its way (e.g. a legend) still showed "Glow → Legend", filled its bar up to 1750 and lit up *Evolve* – tapping it closed without a word, because the tree has no further way. The server now stops at the last step of the trees (Schein and Legende are both final forms), and the planner recognises every earlier end of a way too: the bar shows *Fully grown 👑*, *Evolve* stays grey, and no points or pills are used up on it. Pets from older versions are marked automatically when they are shown; nothing is taken away.
+- The stage label shows the real form from the tree (*Legend* or *Glow*) instead of the step number.
+- If there ever is no way left, *Evolve* now says so instead of closing silently.
+### Tests
+- No tree is deeper than the server's last step; final forms are fully grown (no bar, no spending, no pills used); evolving into a final form ends the way, other ways keep growing; marking an older pet keeps growth, points and items. The pet balance simulation now counts the real top of the tree.
+
 ## 0.22.0 – 2026-11-27
 ### Added
 - **School calendar per person:** every person with a timetable (school calendar or fixed times) gets a read-only calendar entity *School*. One event per school block (e.g. morning and afternoon with lunch at home), timed like the lessons; the description holds "leave / home" (with travel time) and every lesson with its room. No events on holidays – exactly like the planner. Works with calendar cards and calendar triggers (with offset) in automations.

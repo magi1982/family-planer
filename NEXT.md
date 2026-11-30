@@ -977,3 +977,7 @@ Hausform (Giebel/Flachdach/Chalet/Bungalow/Stadthaus), Wand- und Dachfarbe, Anba
 ## #76 Schul-Kalender als Entität pro Person (27.11.; „mach es“ 27.11.; ✅ 0.22.0)
 - Pro Person mit Stundenplan `calendar.…_schule`: ein Termin pro Schulblock (Unterrichtszeit), Beschreibung „los · zuhause“ + Lektionen mit Zimmer; an Ferientagen leer. Dazu `sensor.…_schule_los` / `…_schule_zuhause` (Zeitstempel, nächster Block). Beides in *Einstellungen → Allgemein* abschaltbar.
 
+## #77 Entwickeln bei Endform tut nichts (30.11.; „mach es“ 30.11.; ✅ 0.22.1)
+- Befund: Server zählte 7 Stufen (… Schein 1150 → Legende 1750), die Bäume enden aber bei Stufe 5 (Schein und Legende sind beide Endformen, manche Wege enden schon früher). Ein Tierchen am Ende zeigte „Bereit“, der Knopf schloss ohne Meldung.
+- Umsetzung: `LAST_STEP = 5` im Server; Endform aus dem Baum → `end` beim Entwickeln bzw. `settle` für ältere Tierchen; Anzeige „Ganz ausgewachsen 👑“, Stufenname aus dem Baum, Meldung statt stillem Schliessen.
+- Offen (Idee, nicht umgesetzt): Soll die Legende wie ursprünglich geplant erst ab 1750 Wachstum kommen (Schein ab 1150)? Heute erreichen beide Endformen die Spitze ab 1150.

@@ -1,5 +1,5 @@
 // Family Planer cards – built by frontend_src/build.py, do not edit
-window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.22.0'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
+window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.22.1'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
 // ---------------------------------------------------------------------------------------------------------
 // The house in the header, built from parts (house builder). The settings choose the parts; today's house is the
 // default and is drawn exactly as before (a test compares the markup for hundreds of situations).
@@ -8509,7 +8509,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     de: { steps: ['Ei', 'Baby', 'Jungtier', 'Gross', 'Endform', 'Schein', 'Legende'], egg: 'Dein Ei', active: 'aktiv', pts: 'Punkte', coins: 'Münzen',
       who: 'Wessen Tierchen?', off: 'Tierchen aus', tabs: { garten: 'Garten', tier: 'Aktuelles Tierchen', inv: 'Inventar', samm: 'Sammlung', stat: 'Statistik' },
       dev: 'Entwicklung', hatchT: 'Ei ausbrüten', evolve: 'Entwickeln', hatch: 'Schlüpfen lassen', spend: 'Punkte einsetzen', tree: '🌿 Entwicklungsbaum',
-      full: 'voll', noPts: 'keine Punkte', ready: 'Bereit!', grown: 'Ganz ausgewachsen 👑', left: 'noch {n}', care: 'Pflegen & spielen', careH: 'antippen · Spielsachen bleiben',
+      full: 'voll', noPts: 'keine Punkte', ready: 'Bereit!', grown: 'Ganz ausgewachsen 👑', endHint: 'Dein Tierchen hat das Ende seines Wegs erreicht – weiter geht es nicht mehr. Du kannst es weiter pflegen und mit ihm spielen.', left: 'noch {n}', care: 'Pflegen & spielen', careH: 'antippen · Spielsachen bleiben',
       nothing: 'Nichts mehr da – erledige Ämtli oder dreh am Glücksrad.', eggHint: 'Setze Punkte ein – bei {n} schlüpft dein Ei.', careThis: 'Dieses jetzt pflegen', name: 'Name geben', save: 'Speichern', back: 'Zurück',
       backColl: 'Zurück zur Sammlung', nameHint: 'z. B. Flocke', otherP: 'Andere Person', settings: 'Tierchen-Einstellungen',
       offInfo: 'Wer keine Tierchen möchte, kann sie ausschalten. Ämtli zählen weiter für Belohnungen, nur Tierchen-Punkte gibt es dann keine. Nichts geht verloren – Tierchen, Inventar und Punkte bleiben gespeichert.',
@@ -8557,7 +8557,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     en: { steps: ['Egg', 'Baby', 'Young', 'Grown', 'Final form', 'Glow', 'Legend'], egg: 'Your egg', active: 'active', pts: 'points', coins: 'coins',
       who: 'Whose pets?', off: 'Pets off', tabs: { garten: 'Garden', tier: 'Current pet', inv: 'Inventory', samm: 'Collection', stat: 'Statistics' },
       dev: 'Growing', hatchT: 'Hatch the egg', evolve: 'Evolve', hatch: 'Hatch', spend: 'Use points', tree: '🌿 Evolution tree',
-      full: 'full', noPts: 'no points', ready: 'Ready!', grown: 'Fully grown 👑', left: '{n} to go', care: 'Care & play', careH: 'tap · toys stay',
+      full: 'full', noPts: 'no points', ready: 'Ready!', grown: 'Fully grown 👑', endHint: 'Your pet has reached the end of its way – it cannot evolve any further. You can still care for it and play with it.', left: '{n} to go', care: 'Care & play', careH: 'tap · toys stay',
       nothing: 'Nothing left – do chores or spin the wheel.', eggHint: 'Use points – at {n} your egg hatches.', careThis: 'Care for this one now', name: 'Give a name', save: 'Save', back: 'Back',
       backColl: 'Back to the collection', nameHint: 'e.g. Fluffy', otherP: 'Other person', settings: 'Pet settings',
       offInfo: 'Anyone who does not want pets can switch them off. Chores still count for rewards, there are just no pet points. Nothing is lost – pets, inventory and points are kept.',
@@ -8639,6 +8639,13 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const themeOf = (p) => (p.look && p.look.theme) || L().TREE.TH[p.kind] || 'wald';
   const colOf = (p, fb) => (p.step ? THC[themeOf(p)] || '#FFE27A' : fb);
   const pctOf = (p, steps) => { if (p.need == null) return 100; const base = steps[p.step] || 0; return Math.max(0, Math.min(100, Math.round((p.g - base) / Math.max(1, p.need - base) * 100))); };
+  // the end of a way in the tree: the server counts steps, only the tree knows where a way ends
+  // (Schein and Legende are both final forms; some ways end earlier). Trusted only when the pet's name is found.
+  const nodeOf = (p) => { if (!p || !p.step || !p.kind) return null; const TR = L().TREE; const tr = TR.tree(p.kind); if (!tr) return null;
+    const nd = TR.nodeAt(tr, TR.pathOf(tr, p)); return nd && String(nd.name || '').slice(0, 24) === String(p.name || '') ? nd : null; };
+  const atEnd = (p) => { const nd = nodeOf(p); return !!nd && !(nd.kids || []).length; };
+  const fin = (p) => (p && p.step && (p.end || atEnd(p)) ? { ...p, need: null, ready: false, end: true } : p);
+  const stageOf = (p, t) => { const nd = nodeOf(p); return nd && nd.kind === 'legende' ? t.steps[6] : nd && nd.kind === 'schein' ? t.steps[5] : t.steps[p.step]; };
   const errMsg = (t, e) => t.err[String((e && e.code) || '').replace(/^pet_/, '')] || t.err.x;
   const call = (store, pid, action, extra) => store.ws('family_planer/pet', { person_id: pid, action, ...(extra || {}) });
   const person = (snap, pid) => (snap.persons || []).find((p) => p.id === pid) || {};
@@ -8720,14 +8727,14 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   };
   const openEvolve = async (store, pid, id, after) => {
     await load(); const t = T(store.snap); const p = store.snap.pets[pid].pets[id]; const opts = evolveOpts(p); const TR = L().TREE; const sight = !!(p.art && p.art.sight);
-    if (!opts.length) { after && after(); return; }
+    if (!opts.length) { modal(t.grown, `<p class="hint">${esc(t.endHint)}</p>`); after && after(); return; }
     modal(t.chooseWay, `<p class="hint">${opts.length > 1 ? fmt(t.ways, { n: opts.length }) : t.oneWay}</p><div class="eopts">${opts.map((o, i) => `<button class="eo" data-i="${i}" style="--tc:${THC[o.theme] || '#FFE27A'}">${L().P4.svg(p.kind, o.st, 'froh', { noShadow: 1, ...TR.look(o) })}<b>${esc(o.name)}</b>${o.theme ? `<small>${esc(TR.THEME_TXT[o.theme] || '')}</small>` : ''}<span class="eaft">${esc(afterTxt(t, o))}</span>${endsHtml(t, p, o, sight)}</button>`).join('')}</div>${sight ? '' : `<p class="hint efog">${esc(t.endsFog)}</p>`}<div class="econf"></div>`, (root, close) => {
       root.querySelectorAll('.eo').forEach((b) => b.addEventListener('click', () => {
         const o = opts[+b.dataset.i]; root.querySelectorAll('.eo').forEach((x) => x.classList.toggle('on', x === b));
         const cf = root.querySelector('.econf'); cf.innerHTML = `<button class="okb go">${esc(fmt(t.pick, { n: o.name }))}</button><div class="cbox3 spot2" style="--tc:${THC[o.theme] || '#FFE27A'}"></div>`;
         cf.querySelector('.okb').addEventListener('click', async () => {
           const look = TR.look(o); cf.querySelector('.okb').remove();
-          try { await call(store, pid, 'evolve', { pet: id, look, name: String(o.name || '').slice(0, 24) }); } catch (e) { cf.insertAdjacentText('afterbegin', errMsg(t, e)); return; }
+          try { await call(store, pid, 'evolve', { pet: id, look, name: String(o.name || '').slice(0, 24), end: !(o.kids || []).length }); } catch (e) { cf.insertAdjacentText('afterbegin', errMsg(t, e)); return; }
           const cr = new (L().CARE.Care)(cf.querySelector('.cbox3'), p.kind, ST[p.step], { look: p.look || {}, noBars: 1 }); cr.evolve(o.st, look, `${o.name}!`);
           setTimeout(() => { close(); if (after) after(); }, 3400);
         });
@@ -8960,7 +8967,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     _who() {
       const s = this._snap(); const t = this._t();
       return `<h2>${t.who}</h2><div class="who">${(s.persons || []).filter((pr) => s.pets && s.pets[pr.id]).map((pr) => { const st = s.pets[pr.id]; const p = st.pets[st.active];
-        return `<button class="tile kid" data-kid="${esc(pr.id)}" style="--pc:${pcol(pr)}">${this._av(pr, st)}<b class="nm">${esc(pr.name)}</b><small>${!st.on ? t.off : p ? esc(p.step ? `${titleOf(p, t)} · ${p.nick ? kindOf(p) : t.steps[p.step]}` : t.steps[0]) : ''}</small>${st.on ? `<span class="chip">⭐ <b>${st.pts}</b> ${t.pts}</span>` : ''}</button>`; }).join('')}</div>`;
+        return `<button class="tile kid" data-kid="${esc(pr.id)}" style="--pc:${pcol(pr)}">${this._av(pr, st)}<b class="nm">${esc(pr.name)}</b><small>${!st.on ? t.off : p ? esc(p.step ? `${titleOf(p, t)} · ${p.nick ? kindOf(p) : stageOf(p, t)}` : t.steps[0]) : ''}</small>${st.on ? `<span class="chip">⭐ <b>${st.pts}</b> ${t.pts}</span>` : ''}</button>`; }).join('')}</div>`;
     }
     _body(s, t, pr, st) {
       if (this._sub && this._sub.tree) return this._tree(s, t, st, this._sub.tree);
@@ -8974,7 +8981,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     _tag(n, v) { return `<span class="tag" style="--nc:${NEED[n][1]}">${NEED[n][0]} ${v}</span>`; }
     _thing(t, st, id) { return `<button class="thing" data-use="${id}">${L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
     _petView(s, t, pr, st, id) {
-      const p = st.pets[id]; const steps = (s.pets_cfg || {}).steps || []; const act = id === st.active; const egg = p.step === 0; const cares = act && !egg;
+      const p = fin(st.pets[id]); const steps = (s.pets_cfg || {}).steps || []; const act = id === st.active; const egg = p.step === 0; const cares = act && !egg;
       const col = colOf(p, pcol(pr)); const nx = p.need; const amt = nx != null ? Math.min((s.pets_cfg || {}).spend || 50, st.pts, Math.max(0, nx - p.g)) : 0; const can = nx != null && !p.ready && amt > 0;
       const pills = [...PILLS.map(([k, v]) => [k, `+${v}`]), [DEV, t.it[DEV] && (s.lang === 'en' ? 'whole step' : 'ganze Stufe')]].filter(([k]) => (st.inv[k] || 0) > 0);
       const have = [...CARE_ITEMS, ...TOYS, 'kissen', 'laterne'].filter((k) => (st.inv[k] || 0) > 0);
@@ -8982,13 +8989,13 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const hr = new Date().getHours(); const sl = st.sleep || [21, 7]; const napEnd = p.nap ? new Date(p.nap) : null; const napping = !egg && napEnd && napEnd > new Date(); const sleeping = !egg && !napping && (hr >= sl[0] || hr < sl[1]);
       const eggCard = waiting ? `<button class="eggwait" data-gotoegg="${esc(waiting[0])}"><span class="ew">${svgOf(waiting[0], waiting[1])}</span><b>${esc(t.eggWaits)}</b><span class="go">›</span></button>` : '';
       return `${eggCard}<div class="dev${cares ? ' two' : ''}">
-        <div class="tile big" style="--pc:${col}"><div class="top"><span class="stg">${esc(t.steps[p.step])}</span>${act ? `<em class="act">${t.active}</em>` : ''}</div>
+        <div class="tile big" style="--pc:${col}"><div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${act ? `<em class="act">${t.active}</em>` : ''}</div>
           ${cares ? `<div class="cbox" data-cbox="${esc(id)}"></div>` : `<div class="spot" style="--tc:${col}">${svgOf(id, p)}</div>`}
           <div class="nrow"><b>${esc(titleOf(p, t))}</b>${!egg && p.nick ? `<small>${esc(kindOf(p))}</small>` : ''}${egg ? '' : `<button class="pen" data-pen="${esc(id)}" aria-label="${t.name}"><ha-icon icon="mdi:pencil"></ha-icon></button>`}</div><div class="nick"></div>
           ${cares && sleeping ? `<p class="hint zz">😴 ${esc(fmt(t.sleeps, { n: titleOf(p, t), t: (st.sleep || [21, 7])[1] }))}</p>` : ''}
           ${cares && napping ? `<p class="hint zz">💤 ${esc(fmt(t.naps, { n: titleOf(p, t), t: `${String(napEnd.getHours()).padStart(2, '0')}:${String(napEnd.getMinutes()).padStart(2, '0')}` }))}</p>` : ''}
           ${cares ? '<div class="vals"></div>' : egg ? `<p class="hint">${fmt(t.eggHint, { n: nx })}</p>` : `<button class="okb green mk" data-mk="${esc(id)}">${t.careThis}</button>`}</div>
-        <div class="side"><div class="tile" style="--pc:${col}"><div class="gl"><b>${egg ? t.hatchT : t.dev}</b><span>${esc(t.steps[p.step])}${nx != null ? ` → ${esc(t.steps[p.step + 1])}` : ''}</span>${egg ? '' : `<button class="tree" data-tree="${esc(id)}">${t.tree}</button>`}</div>
+        <div class="side"><div class="tile" style="--pc:${col}"><div class="gl"><b>${egg ? t.hatchT : t.dev}</b><span>${esc(stageOf(p, t))}${nx != null ? ` → ${esc(t.steps[p.step + 1])}` : ''}</span>${egg ? '' : `<button class="tree" data-tree="${esc(id)}">${t.tree}</button>`}</div>
           <div class="gt${p.ready ? ' ready' : ''}"><i style="width:${pctOf(p, steps)}%"></i><span>${nx == null ? t.grown : p.ready ? t.ready : `${p.g} / ${nx} · ${fmt(t.left, { n: nx - p.g })}`}</span></div>
           <div class="acts"><button class="evo" data-evo="${esc(id)}" ${p.ready ? '' : 'disabled'}>${egg ? t.hatch : t.evolve}</button><button data-spend="${esc(id)}" ${can ? '' : 'disabled'}>${t.spend} <small>${can ? `${amt} ⭐ → +${amt}` : nx == null || p.ready ? t.full : t.noPts}</small></button></div>
           ${pills.length ? `<div class="pills">${pills.map(([k, v]) => `<button class="pill" data-use="${k}" data-pet="${esc(id)}">${L().ICO.icoB(k, 22)}<b>${esc(t.it[k])}</b><span class="tag" style="--nc:#B58CFF">${esc(v)}</span><i>${st.inv[k]}×</i></button>`).join('')}</div>` : ''}</div>
@@ -9108,7 +9115,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const have = new Set(own.map(([, p]) => p.kind)); const all = L().P4.LIST.map((x) => x[0]); const FAB = L().TREE.FABEL;
       const favs = (k) => Object.keys(((L().M.AB || {})[k] || {}).fav || {}).slice(0, 2).map((f) => f.charAt(0).toUpperCase() + f.slice(1)).join(', ');
       const row = (ic, l, v) => `<div><span>${ic} ${l}</span><b title="${esc(v)}">${esc(v)}</b></div>`;
-      const card = ([id, p]) => { const col = colOf(p, '#FFE27A'); return `<button class="tile go" style="--pc:${col}" data-card="${esc(id)}"><div class="top"><span class="stg">${esc(t.steps[p.step])}</span>${id === st.active ? `<em class="act">${t.active}</em>` : ''}</div>
+      const card = ([id, p0]) => { const p = fin(p0); const col = colOf(p, '#FFE27A'); return `<button class="tile go" style="--pc:${col}" data-card="${esc(id)}"><div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${id === st.active ? `<em class="act">${t.active}</em>` : ''}</div>
         <div class="spot" style="--tc:${col}">${svgOf(id, p)}</div><b class="n">${esc(titleOf(p, t))}</b><small class="k">${p.step && p.nick ? esc(kindOf(p)) : '&nbsp;'}</small>
         ${p.step ? `<div class="rows">${row('🔥', t.line, (L().TREE.THEME_TXT[themeOf(p)] || '').replace('-Linie', ''))}${row('✦', t.special, ((L().M.SPECIAL || {})[p.kind] || {}).n || '–')}${row('🍎', t.eats, ((L().ICO.FNAME || {})[L().ICO.FOOD[p.kind]]) || '')}${row('📍', t.likes, favs(p.kind))}${row('📅', t.together, fmt(t.days, { n: Math.max(1, Math.round((Date.now() - new Date(p.since).getTime()) / 864e5)) }))}</div>` : ''}
         <div class="gb${p.ready ? ' ready' : ''}"><i style="width:${pctOf(p, steps)}%"></i></div></button>`; };
@@ -9138,6 +9145,9 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     // after the HTML is in place: care box, values, garden, tree
     _after(s, t, pr, st) {
       const R = this.shadowRoot;
+      // a pet at the end of its way that the server still counts as growing (e.g. from older versions): tell it once
+      this._settled = this._settled || new Set();
+      Object.entries((st && st.on && st.pets) || {}).forEach(([id, p]) => { if (p.step && !p.end && atEnd(p) && !this._settled.has(id)) { this._settled.add(id); call(this._store, this._pid, 'settle', { pet: id }).catch(() => {}); } });
       const cb = R.querySelector('[data-cbox]');
       if (cb) {
         const id = cb.dataset.cbox; const p = st.pets[id]; const key = this._pid + id + p.step + JSON.stringify(lookOf(p));
@@ -9185,7 +9195,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       if ((b = q('[data-tree]'))) { this._sub = { tree: b.dataset.tree, from: this._sub && this._sub.pet }; this._render(); return; }
       if ((b = q('[data-mk]'))) { this._sub = null; this._tab = 'tier'; this._act('active', { pet: b.dataset.mk }); return; }
       if ((b = q('[data-spend]'))) { this._act('spend', { pet: b.dataset.spend, amount: (this._snap().pets_cfg || {}).spend || 50 }); return; }
-      if ((b = q('[data-evo]'))) { const st = this._snap().pets[this._pid]; const p = st.pets[b.dataset.evo]; if (!p || !p.ready) return;
+      if ((b = q('[data-evo]'))) { const st = this._snap().pets[this._pid]; const p = fin(st.pets[b.dataset.evo]); if (!p || !p.ready) return;
         if (p.step === 0) openHatch(this._store, this._pid, b.dataset.evo, () => this.update()); else openEvolve(this._store, this._pid, b.dataset.evo, () => this.update()); return; }
       if ((b = q('[data-pen]'))) { const w = this.shadowRoot.querySelector('.nick'); const p = this._snap().pets[this._pid].pets[b.dataset.pen]; const t = this._t(); this._hold = Date.now() + 120000;
         w.innerHTML = `<input maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="${esc(t.nameHint)}" value="${esc(p.nick || '')}"><button class="okb" data-nicksave="${esc(b.dataset.pen)}">${t.save}</button>`;

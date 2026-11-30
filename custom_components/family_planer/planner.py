@@ -817,7 +817,9 @@ class FamilyPlanner:
         elif action == "hatch":
             res["kind"] = pets.hatch(st, pet_id, self._rng, cfg["speed"])
         elif action == "evolve":
-            res = pets.evolve(st, pet_id, args.get("look"), args.get("name"), now, cfg["speed"])
+            res = pets.evolve(st, pet_id, args.get("look"), args.get("name"), now, cfg["speed"], args.get("end") is True)
+        elif action == "settle":
+            res["end"] = pets.settle(st, pet_id)
         elif action == "active":
             pets.set_active(st, pet_id)
         elif action == "nick":

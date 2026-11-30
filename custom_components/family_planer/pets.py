@@ -44,6 +44,9 @@ MAX_PER_KIND = 3
 # growth needed for each step: Ei, Baby, Jungtier, Gross, Endform, Schein, Legende
 STEPS = (0, 30, 150, 450, 800, 1150, 1750)
 STEP_NAMES = ("ei", "baby", "jung", "gross", "endform", "schein", "legende")
+# the evolution trees end at step 5: Schein and Legende are both final forms on the same level of the tree
+# (STEPS keeps 1750 for older data; no pet ever needs it). A way may end earlier – the browser marks it with "end".
+LAST_STEP = 5
 NEW_EGG_AT = 3          # reaching "Gross" brings a new egg
 SPEND_MAX = 50          # points per tap
 SPEEDS = {"slow": 1.5, "normal": 1.0, "fast": 0.6}
@@ -142,6 +145,8 @@ def thresholds(speed: str = "normal") -> tuple[int, ...]:
 
 def next_need(pet: dict, speed: str = "normal") -> int | None:
     """Growth needed for the next step (None = fully grown)."""
+    if pet.get("end") or pet["step"] >= LAST_STEP:
+        return None
     th = thresholds(speed)
     return th[pet["step"] + 1] if pet["step"] + 1 < len(th) else None
 
@@ -521,8 +526,10 @@ def clean_name(raw, limit: int) -> str:
     return _CTRL.sub("", str(raw or "")).strip()[:limit]
 
 
-def evolve(st: dict, pet_id: str, look, name, now: datetime, speed: str = "normal") -> dict:
-    """The child evolves its pet (bar full): next step with the look chosen in the tree. Reaching Gross brings a new egg."""
+def evolve(st: dict, pet_id: str, look, name, now: datetime, speed: str = "normal", end: bool = False) -> dict:
+    """The child evolves its pet (bar full): next step with the look chosen in the tree. Reaching Gross brings a new egg.
+
+    end: the chosen form is the last one of its way in the tree – the pet is fully grown afterwards."""
     pet = _pet(st, pet_id)
     if pet["step"] == 0:
         raise PetError("egg")
@@ -531,12 +538,27 @@ def evolve(st: dict, pet_id: str, look, name, now: datetime, speed: str = "norma
     pet["step"] += 1
     pet["look"] = clean_look(look)
     pet["name"] = clean_name(name, 24)
+    if end is True:
+        pet["end"] = True
     st["stats"]["evos"] += 1
     egg = None
     if pet["step"] == NEW_EGG_AT:
         egg = new_id()
         st["pets"][egg] = new_egg(now)
     return {"step": pet["step"], "egg": egg}
+
+
+def settle(st: dict, pet_id: str) -> bool:
+    """The pet stands at the end of its way in the tree (seen by the browser): fully grown from now on.
+
+    Only marks the pet – nothing is taken away (growth, points and items stay). Returns whether it changed."""
+    pet = _pet(st, pet_id)
+    if pet["step"] == 0:
+        raise PetError("egg")
+    if pet.get("end"):
+        return False
+    pet["end"] = True
+    return True
 
 
 def set_active(st: dict, pet_id: str) -> None:
