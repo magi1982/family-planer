@@ -30,7 +30,7 @@ jobs:
           python-version: "3.13"
       - run: pip install pytest
       - run: pytest -q tests
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
       - run: python frontend_src/build.py && git diff --exit-code custom_components/family_planer/frontend
