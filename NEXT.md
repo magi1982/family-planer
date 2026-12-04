@@ -981,3 +981,10 @@ Hausform (Giebel/Flachdach/Chalet/Bungalow/Stadthaus), Wand- und Dachfarbe, Anba
 - Befund: Server zählte 7 Stufen (… Schein 1150 → Legende 1750), die Bäume enden aber bei Stufe 5 (Schein und Legende sind beide Endformen, manche Wege enden schon früher). Ein Tierchen am Ende zeigte „Bereit“, der Knopf schloss ohne Meldung.
 - Umsetzung: `LAST_STEP = 5` im Server; Endform aus dem Baum → `end` beim Entwickeln bzw. `settle` für ältere Tierchen; Anzeige „Ganz ausgewachsen 👑“, Stufenname aus dem Baum, Meldung statt stillem Schliessen.
 - Offen (Idee, nicht umgesetzt): Soll die Legende wie ursprünglich geplant erst ab 1750 Wachstum kommen (Schein ab 1150)? Heute erreichen beide Endformen die Spitze ab 1150.
+
+## #78 Modul „Smarte Listen“ in eigene Integration auslagern (04.12.; Entscheid, noch kein Code)
+- Die Listen (Listen-Seite, automatische Kategorien, Wissensliste, „einmal verschieben – Liste merkt es sich“) ziehen in eine eigene Einkaufslisten-Integration (eigenes Repo). Dort kommt zusätzlich ein sicherer Web-Sync dazu (Abhaken auf einer Webseite, nur ausgehende Verbindungen).
+- **Reihenfolge:** zuerst läuft die neue Integration, erst dann wird das Modul hier entfernt – keine Lücke.
+- Beim Entfernen: `lists.py`, `frontend_src/lists.js`, Tests `test_lists*.py` / `test_list_label.py`, Einstellungs-Register *Listen*, Navigation *Listen*, Status-Einträge der Listen, Übersetzungen, README EN/DE; Migration, damit alte Listen-Einstellungen sauber verschwinden (Repair-Hinweis mit Verweis auf die neue Integration).
+- **Bleibt hier:** „To-dos aus einer gemeinsamen Liste“ (Namen → To-do der Person) gehört zu den To-dos, nicht zu den Listen.
+- Offene Ideen #74.5 und #74.6 (Grundwort zuerst, Schweizer Sortiment) wandern mit in die neue Integration.
