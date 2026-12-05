@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Never push with a red test or a stale frontend bundle.
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh"
