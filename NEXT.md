@@ -988,3 +988,6 @@ Hausform (Giebel/Flachdach/Chalet/Bungalow/Stadthaus), Wand- und Dachfarbe, Anba
 - Beim Entfernen: `lists.py`, `frontend_src/lists.js`, Tests `test_lists*.py` / `test_list_label.py`, Einstellungs-Register *Listen*, Navigation *Listen*, Status-Einträge der Listen, Übersetzungen, README EN/DE; Migration, damit alte Listen-Einstellungen sauber verschwinden (Repair-Hinweis mit Verweis auf die neue Integration).
 - **Bleibt hier:** „To-dos aus einer gemeinsamen Liste“ (Namen → To-do der Person) gehört zu den To-dos, nicht zu den Listen.
 - Offene Ideen #74.5 und #74.6 (Grundwort zuerst, Schweizer Sortiment) wandern mit in die neue Integration.
+
+## #79 Eltern schenken Tierchen-Gegenstände (05.12.; „mach“ 05.12.; ✅ 0.22.2)
+- Neuer Admin-Dienst `family_planer.add_pet_items` (Personen, Gegenstände, Anzahl 1–30, höchstens bis zum Maximum) – wie `add_pet_points`, aber für Futter, Wasser, Spielzeug usw.

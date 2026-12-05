@@ -661,6 +661,28 @@
           "description": "Negativ zum Abziehen."
         }
       }
+    },
+    "add_pet_items": {
+      "name": "Tierchen-Gegenstände schenken",
+      "description": "Schenkt Gegenstände für die Tierchen (Futter, Wasser, Spielzeug …) – höchstens bis zum Maximum. Nur für Admins.",
+      "fields": {
+        "entry_id": {
+          "name": "Family Planer",
+          "description": "Optional, wenn es mehrere gibt."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Namen oder IDs der Personen."
+        },
+        "item": {
+          "name": "Gegenstände",
+          "description": "Codes, z. B. futter, wasser, keks."
+        },
+        "count": {
+          "name": "Anzahl",
+          "description": "Wie viele von jedem Gegenstand (1–30)."
+        }
+      }
     }
   },
   "issues": {

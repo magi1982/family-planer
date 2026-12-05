@@ -18,6 +18,7 @@ from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
+from . import pets
 from .const import CARDS_FILE, DOMAIN, FILES_DIR, FILES_URL, PANEL_URL, URL_BASE, VERSION
 from .planner import FamilyPlanner
 from .repairs import async_check_entities, async_check_pin
@@ -101,6 +102,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_person") from err
         return {"points": out}
 
+    async def handle_pet_items(call: ServiceCall) -> ServiceResponse:
+        planner = _planner(call)
+        out = {}
+        for name in call.data["person"]:
+            pid = name if name in planner.data["persons"] else planner.person_by_name(name)
+            if not pid:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_person")
+            res = {}
+            for item in call.data["item"]:
+                try:
+                    res[item] = await planner.async_add_pet_items(pid, item, call.data["count"])
+                except KeyError as err:
+                    raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_person") from err
+            out[planner.data["persons"][pid]["name"]] = res
+        return {"items": out}
+
     async def handle_import(call: ServiceCall) -> ServiceResponse:
         return await _planner(call).async_import_legacy(
             call.data.get("plan"), call.data.get("today"), call.data.get("history"), call.data.get("settings"))
@@ -128,6 +145,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_register_admin_service(hass, DOMAIN, "add_pet_points", handle_pet_points, schema=vol.Schema({
         **base, vol.Required("person"): vol.All(cv.ensure_list, [vol.All(cv.string, vol.Length(max=40))], vol.Length(min=1, max=20)),
         vol.Required("points"): vol.All(vol.Coerce(int), vol.Range(min=-1000, max=1000))}),
+        supports_response=SupportsResponse.OPTIONAL)
+    async_register_admin_service(hass, DOMAIN, "add_pet_items", handle_pet_items, schema=vol.Schema({
+        **base, vol.Required("person"): vol.All(cv.ensure_list, [vol.All(cv.string, vol.Length(max=40))], vol.Length(min=1, max=20)),
+        vol.Required("item"): vol.All(cv.ensure_list, [vol.In(sorted(pets.CAPS))], vol.Length(min=1, max=10)),
+        vol.Optional("count", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=30))}),
         supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "import_legacy", handle_import, schema=vol.Schema({
         **base,

@@ -207,6 +207,14 @@ def add_item(st: dict, item: str, n: int = 1) -> int:
     return put
 
 
+def gift_items(st: dict, item: str, n: int) -> dict:
+    """Items given by a parent (service add_pet_items): up to the item's maximum. Raises PetError for unknown items."""
+    if item not in CAPS:
+        raise PetError("unknown_item")
+    put = add_item(st, item, max(0, min(int(n), CAPS[item])))
+    return {"given": put, "have": st["inv"].get(item, 0)}
+
+
 def _take(st: dict, item: str) -> None:
     if st["inv"].get(item, 0) <= 0:
         raise PetError("no_item")

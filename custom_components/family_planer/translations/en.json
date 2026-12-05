@@ -661,6 +661,28 @@
           "description": "Negative to take away."
         }
       }
+    },
+    "add_pet_items": {
+      "name": "Give pet items",
+      "description": "Give pet items (food, water, toys …) – up to each item's maximum. Admins only.",
+      "fields": {
+        "entry_id": {
+          "name": "Family Planer",
+          "description": "Optional if there are several."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Names or ids of the persons."
+        },
+        "item": {
+          "name": "Items",
+          "description": "Item codes, e.g. futter, wasser, keks."
+        },
+        "count": {
+          "name": "Count",
+          "description": "How many of each item (1–30)."
+        }
+      }
     }
   },
   "issues": {

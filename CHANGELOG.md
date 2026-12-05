@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.2 – 2026-12-05
+### Added
+- **Service `family_planer.add_pet_items`** (admins only): parents give pet items – e.g. food (`futter`), water (`wasser`), treats or toys – to one or more persons, 1–30 of each, never more than the item's maximum in the inventory. Only known item codes are accepted; the response lists how many were given and how many the person has now.
+### Tests
+- Items are capped at their maximum, unknown items are refused, the service is admin-only and only accepts known items.
+
 ## 0.22.1 – 2026-11-30
 ### Fixed
 - **Evolve did nothing at the end of the tree:** a pet at the last form of its way (e.g. a legend) still showed "Glow → Legend", filled its bar up to 1750 and lit up *Evolve* – tapping it closed without a word, because the tree has no further way. The server now stops at the last step of the trees (Schein and Legende are both final forms), and the planner recognises every earlier end of a way too: the bar shows *Fully grown 👑*, *Evolve* stays grey, and no points or pills are used up on it. Pets from older versions are marked automatically when they are shown; nothing is taken away.

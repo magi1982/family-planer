@@ -95,3 +95,18 @@ def test_no_tree_is_deeper_than_the_last_step():
     res = subprocess.run(["node", str(ROOT / "tests/js/pet_tree_end.js"), str(pets.LAST_STEP)],
                          capture_output=True, text=True, timeout=120)
     assert res.returncode == 0, res.stderr + res.stdout
+
+
+def test_parents_can_give_items_up_to_the_maximum():
+    st = pets.new_state(NOW)
+    st["inv"]["futter"] = 3
+    assert pets.gift_items(st, "futter", 10) == {"given": 10, "have": 13}
+    assert pets.gift_items(st, "futter", 30) == {"given": pets.CAPS["futter"] - 13, "have": pets.CAPS["futter"]}
+    with pytest.raises(pets.PetError, match="unknown_item"):
+        pets.gift_items(st, "<script>", 5)
+
+
+def test_add_pet_items_is_an_admin_service_with_known_items_only():
+    init = (ROOT / "custom_components/family_planer/__init__.py").read_text()
+    assert 'async_register_admin_service(hass, DOMAIN, "add_pet_items"' in init
+    assert "vol.In(sorted(pets.CAPS))" in init and "vol.Range(min=1, max=30)" in init

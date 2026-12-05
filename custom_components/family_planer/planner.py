@@ -792,6 +792,17 @@ class FamilyPlanner:
         await self._store.async_save(self.data)
         return total
 
+    async def async_add_pet_items(self, person_id: str, item: str, count: int) -> dict[str, int]:
+        """Give items (food, water, toys …) to one person's pets – nothing else changes."""
+        self._pets_sync()
+        st = (self.data.get("pets") or {}).get(person_id)
+        if st is None:
+            raise KeyError(person_id)
+        res = pets.gift_items(st, item, count)
+        self._changed()
+        await self._store.async_save(self.data)
+        return res
+
     def pets_view(self) -> dict[str, Any]:
         cfg = self.pets_settings()
         if not cfg["enabled"]:
