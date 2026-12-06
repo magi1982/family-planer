@@ -454,7 +454,7 @@ class FamilyPlanner:
         self.refresh_sonder()
         self._changed()
         await self._store.async_save(self.data)
-        return sid
+        return cast("str", sid)
 
     async def async_sonder_delete(self, sid: str) -> None:
         self.data["sonder"].pop(sid, None)
@@ -471,7 +471,7 @@ class FamilyPlanner:
         self.refresh_sonder()
         self._changed()
         await self._store.async_save(self.data)
-        return cast("str", sid)
+        return sid
 
     # ------------------------------------------------------------------ holidays
     def vacation_settings(self) -> dict[str, Any]:
