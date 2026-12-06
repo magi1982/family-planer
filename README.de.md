@@ -1,13 +1,17 @@
-![Family Planer](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/custom_components/family_planer/brand/logo@2x.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/banner.de.png" width="100%" alt="Family Planer – Ämtli, Coins und Kalender fürs Wandtablet">
+</p>
 
 # Family Planer für Home Assistant
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-unterst%C3%BCtzen-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/magibuilds)
-[![Validate](https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml/badge.svg)](https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml)
-[![Security](https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml/badge.svg)](https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/magi1982/ha-family-planer/blob/main/LICENSE)
-
-<a href="https://buymeacoffee.com/magibuilds"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+<p align="center">
+  <a href="https://github.com/magi1982/ha-family-planer/releases"><img src="https://img.shields.io/badge/version-0.24.0-1E63E9" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-18A0D8" alt="Home Assistant"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml"><img src="https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml"><img src="https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml/badge.svg" alt="Security"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+</p>
 
 Der Familienplaner fürs Wandtablet: **Ämtli** mit Punkten und echten Belohnungen, **Termine und Stundenplan**
 jeder Person auf einen Blick, **Ferien**, die Ämtli automatisch pausieren, **Ansagen** über Alexa sobald jemand
@@ -17,7 +21,25 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
-![Wochenansicht](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/week.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-wochenansicht-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-wochenansicht.png" width="100%" alt="Planer / Wochenansicht">
+</picture>
+
+> Die Bilder zeigen die deutsche Oberfläche mit Beispieldaten.
+
+## Das Wichtigste
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-02-aemtliplan.png" width="100%" alt="Ämtliplan"><br><b>Ämtliplan</b><br><sub>Pro Wochentag und Person, mit Rhythmus und Frist – die Wochenübersicht hält es fair.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-03-belohnungen-auszeichnungen.png" width="100%" alt="Belohnungen &amp; Auszeichnungen"><br><b>Belohnungen &amp; Auszeichnungen</b><br><sub>Coins sammeln, Auszeichnungen gewinnen, echte Belohnungen einlösen – Eltern geben mit PIN frei.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-04-tierchen.png" width="100%" alt="Tierchen"><br><b>Tierchen</b><br><sub>Tierchen wachsen mit jedem erledigten Ämtli – mit Pflege, Entwicklungsbaum und täglichem Glücksrad.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-05-stundenplan.png" width="100%" alt="Schule &amp; Stundenplan"><br><b>Schule &amp; Stundenplan</b><br><sub>Wann losgehen, wann heim, jede Lektion mit Zimmer – an Ferientagen nichts.</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -435,14 +457,22 @@ Alles, was die Home-Assistant-Dialoge bieten, auf einer übersichtlichen Seite �
 
 ## Installation
 
-**Home Assistant 2026.11 und neuer (Marketplace):**
-*Einstellungen → Marketplace* → „Family Planer“ suchen → installieren.
-Solange die Integration noch nicht im Katalog ist: *Marketplace → Über Link hinzufügen* → `https://github.com/magi1982/ha-family-planer`.
-
-**Home Assistant 2026.3 – 2026.10 (HACS):**
-HACS → ⋮ → *Benutzerdefinierte Repositories* → URL oben, Typ *Integration* → installieren → Home Assistant neu starten.
-
-Danach: *Einstellungen → Geräte & Dienste → Integration hinzufügen → Family Planer*.
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <ul>
+        <li><b>Home Assistant 2026.11 und neuer:</b> <i>Einstellungen → Marketplace</i> → «Family Planer» suchen → installieren. Noch nicht im Katalog? <i>Marketplace → Über Link hinzufügen</i> → <code>https://github.com/magi1982/ha-family-planer</code></li>
+        <li><b>Home Assistant 2026.3 – 2026.10:</b> HACS → ⋮ → <i>Benutzerdefinierte Repositories</i> → <code>https://github.com/magi1982/ha-family-planer</code>, Typ <i>Integration</i> → installieren → Home Assistant neu starten.</li>
+      </ul>
+      <p><b>Danach:</b> <i>Einstellungen → Geräte &amp; Dienste → Integration hinzufügen → Family Planer</i>.</p>
+    </td>
+    <td width="42%" valign="top">
+      <b>☕ Kaffee spendieren</b>
+      <p>Gefällt dir Family Planer? Ein Kaffee hält magi builds am Laufen – danke!</p>
+      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
+    </td>
+  </tr>
+</table>
 
 ---
 

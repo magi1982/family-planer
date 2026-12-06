@@ -1,13 +1,17 @@
-![Family Planer](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/custom_components/family_planer/brand/logo@2x.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/banner.png" width="100%" alt="Family Planer – chores, coins and calendars for the wall tablet">
+</p>
 
 # Family Planer for Home Assistant
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/magibuilds)
-[![Validate](https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml/badge.svg)](https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml)
-[![Security](https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml/badge.svg)](https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/magi1982/ha-family-planer/blob/main/LICENSE)
-
-<a href="https://buymeacoffee.com/magibuilds"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+<p align="center">
+  <a href="https://github.com/magi1982/ha-family-planer/releases"><img src="https://img.shields.io/badge/version-0.24.0-1E63E9" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-18A0D8" alt="Home Assistant"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml"><img src="https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml"><img src="https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml/badge.svg" alt="Security"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+</p>
 
 The family planner for your wall tablet: **chores** with points and real rewards, everyone's **events and school
 timetable** at a glance, **holidays** that pause chores automatically, **spoken reminders** as soon as someone comes
@@ -16,9 +20,25 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 
 🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
-![Week view](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/week.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-wochenansicht-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-wochenansicht.png" width="100%" alt="Planner / week view">
+</picture>
 
-> The screenshots show the German interface. With Home Assistant set to English, everything appears in English.
+> The screenshots show the German interface with sample data. With Home Assistant set to English, everything appears in English.
+
+## Highlights
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-02-aemtliplan.png" width="100%" alt="Chore plan"><br><b>Chore plan</b><br><sub>Per weekday and person, with rhythm and deadline – the week overview keeps it fair.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-03-belohnungen-auszeichnungen.png" width="100%" alt="Rewards &amp; awards"><br><b>Rewards &amp; awards</b><br><sub>Earn coins, win awards, redeem real rewards – parents approve with a PIN.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-04-tierchen.png" width="100%" alt="Pets"><br><b>Pets</b><br><sub>Pets grow with every finished chore – with care, an evolution tree and a daily wheel of fortune.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-05-stundenplan.png" width="100%" alt="School &amp; timetable"><br><b>School &amp; timetable</b><br><sub>When to leave, when home, every lesson with its room – nothing on holidays.</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -435,14 +455,22 @@ Everything that the Home Assistant dialogs offer, in one clear page – also on 
 
 ## Installation
 
-**Home Assistant 2026.11 and newer (Marketplace):**
-*Settings → Marketplace* → search for "Family Planer" → install.
-As long as the integration is not yet in the catalogue: *Marketplace → Add from link* → `https://github.com/magi1982/ha-family-planer`.
-
-**Home Assistant 2026.3 – 2026.10 (HACS):**
-HACS → ⋮ → *Custom repositories* → URL above, type *Integration* → install → restart Home Assistant.
-
-Then: *Settings → Devices & services → Add integration → Family Planer*.
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <ul>
+        <li><b>Home Assistant 2026.11 and newer:</b> <i>Settings → Marketplace</i> → search “Family Planer” → install. Not in the catalogue yet? <i>Marketplace → Add from link</i> → <code>https://github.com/magi1982/ha-family-planer</code></li>
+        <li><b>Home Assistant 2026.3 – 2026.10:</b> HACS → ⋮ → <i>Custom repositories</i> → <code>https://github.com/magi1982/ha-family-planer</code>, type <i>Integration</i> → install → restart Home Assistant.</li>
+      </ul>
+      <p><b>Then:</b> <i>Settings → Devices &amp; services → Add integration → Family Planer</i>.</p>
+    </td>
+    <td width="42%" valign="top">
+      <b>☕ Buy me a coffee</b>
+      <p>Enjoy Family Planer? A coffee keeps magi builds going – thank you!</p>
+      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
+    </td>
+  </tr>
+</table>
 
 ---
 
