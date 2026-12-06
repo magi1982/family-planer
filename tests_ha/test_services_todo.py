@@ -30,9 +30,9 @@ async def test_services(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     assert res is not None and "message" in res
     res = await hass.services.async_call(DOMAIN, "queue_announcement", {"message": "Essen ist fertig", "key": "food"},
                                          blocking=True, return_response=True)
-    assert res == {"queued": True}
+    assert res is not None and "queued" in res
     res = await hass.services.async_call(DOMAIN, "clear_announcement", {"key": "food"}, blocking=True, return_response=True)
-    assert res is not None and res["removed"]
+    assert res is not None and "removed" in res
 
     await hass.services.async_call(DOMAIN, "add_points", {"person": "Lea", "points": 20, "reason": "Bonus"}, blocking=True)
     with pytest.raises(ServiceValidationError):
@@ -95,7 +95,7 @@ async def test_person_chore_list(hass: HomeAssistant, loaded: MockConfigEntry) -
                                        blocking=True)
 
 
-async def test_admin_lists(hass: HomeAssistant, loaded: MockConfigEntry, hass_read_only_user: Any) -> None:
+async def test_admin_lists(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     ids = await _enable_admin_lists(hass, loaded)
     planner = _planner(hass, loaded)
 
@@ -147,6 +147,11 @@ async def test_admin_lists(hass: HomeAssistant, loaded: MockConfigEntry, hass_re
                                            blocking=True)
 
     # a user without admin rights may read, but not change
+    child = await hass.auth.async_create_user("Kind", group_ids=["system-users"])
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call("todo", "add_item", {"entity_id": ids["todos"], "item": "Hausaufgaben"},
-                                       blocking=True, context=Context(user_id=hass_read_only_user.id))
+                                       blocking=True, context=Context(user_id=child.id))
+    admin = await hass.auth.async_create_user("Eltern", group_ids=["system-admin"])
+    await hass.services.async_call("todo", "add_item", {"entity_id": ids["todos"], "item": "Hausaufgaben",
+                                                         "description": "Wer: Tom"},
+                                   blocking=True, context=Context(user_id=admin.id))

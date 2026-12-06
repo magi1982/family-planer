@@ -260,3 +260,38 @@ def test_token_store_is_bounded() -> None:
         ws_mod._issue_token("e")
     assert len(ws_mod._TOKENS) <= 20
     ws_mod._TOKENS.clear()
+
+
+NOT_FOUND = [
+    ("chore/save", {"title": "x"}), ("chore/delete", {"chore_id": "x"}), ("person/update", {"person_id": "x"}),
+    ("person/upload_image", {"person_id": "x", "data": "x"}), ("list/refresh", {"list_id": "x"}),
+    ("list/categories", {"list_id": "x", "categories": []}), ("list/assign", {"list_id": "x", "item": "y", "category_id": "z"}),
+    ("pet", {"person_id": "x", "action": "spin"}), ("reward/redeem", {"person_id": "x", "reward_id": "y"}),
+    ("reward/decide", {"request_id": "x", "approve": True}), ("points/adjust", {"person_id": "x", "points": 1}),
+    ("announce/test", {}), ("pin/change", {"old": "1", "new": "2"}),
+    ("settings/save", {"token": "x", "section": "general", "data": {}}),
+    ("settings/person", {"token": "x", "data": {}}), ("settings/person_remove", {"token": "x", "person_id": "x"}),
+    ("settings/list", {"token": "x", "data": {}}), ("settings/list_remove", {"token": "x", "list_id": "x"}),
+    ("reward/save", {"token": "x", "data": {}}), ("reward/remove", {"token": "x", "reward_id": "x"}),
+    ("theme/set", {}), ("todo/save", {"person_id": "x", "title": "y"}), ("todo/delete", {"todo_id": "x"}),
+    ("vacation/decide", {"key": "0123456789abcdef", "decision": None}), ("person/order", {"order": []}),
+    ("sonder/claim", {"inst_id": "x", "person_id": "y"}), ("sonder/set", {"inst_id": "x", "done": True}),
+    ("sonder/release", {"token": "x", "inst_id": "x"}), ("sonder/list", {"token": "x"}),
+    ("sonder/save", {"token": "x", "data": {}}), ("sonder/delete", {"token": "x", "sonder_id": "x"}),
+    ("sonder/template", {"token": "x", "template": "x"}),
+]
+
+
+@pytest.mark.parametrize(("cmd", "data"), NOT_FOUND)
+async def test_every_command_without_planner(client: Client, cmd: str, data: dict[str, Any]) -> None:
+    assert await client.err(cmd, entry_id="nope", **data) == "not_found"
+
+
+PIN_COMMANDS = [c for c in NOT_FOUND if "token" in c[1] or c[0] in (
+    "chore/save", "chore/delete", "list/refresh", "list/categories", "list/assign", "theme/set", "todo/delete",
+    "vacation/decide", "person/order")]
+
+
+@pytest.mark.parametrize(("cmd", "data"), PIN_COMMANDS)
+async def test_every_change_needs_the_pin(client: Client, token: str, cmd: str, data: dict[str, Any]) -> None:
+    assert await client.err(cmd, **{**data, "token": "wrong"}) == "pin_required"
