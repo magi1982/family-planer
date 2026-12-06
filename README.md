@@ -21,8 +21,8 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-wochenansicht-dark.png">
-  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-wochenansicht.png" width="100%" alt="Planner / week view">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-heute-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-heute.png" width="100%" alt="Planner – today">
 </picture>
 
 > The screenshots show the German interface with sample data. With Home Assistant set to English, everything appears in English.
@@ -31,12 +31,12 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-02-aemtliplan.png" width="100%" alt="Chore plan"><br><b>Chore plan</b><br><sub>Per weekday and person, with rhythm and deadline – the week overview keeps it fair.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-03-belohnungen-auszeichnungen.png" width="100%" alt="Rewards &amp; awards"><br><b>Rewards &amp; awards</b><br><sub>Earn coins, win awards, redeem real rewards – parents approve with a PIN.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-02-aemtliplan.png" width="100%" alt="Chore plan"><br><b>Chore plan</b><br><sub>Who does what on which weekday – with a week overview per person.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-03-belohnungen.png" width="100%" alt="Coins &amp; rewards"><br><b>Coins &amp; rewards</b><br><sub>Coins, levels and rewards per person – and awards to win.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-04-tierchen.png" width="100%" alt="Pets"><br><b>Pets</b><br><sub>Pets grow with every finished chore – with care, an evolution tree and a daily wheel of fortune.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-05-stundenplan.png" width="100%" alt="School &amp; timetable"><br><b>School &amp; timetable</b><br><sub>When to leave, when home, every lesson with its room – nothing on holidays.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-04-tierchen.png" width="100%" alt="Pets"><br><b>Pets</b><br><sub>Each child grows a pet with the points from finished chores.</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
 

@@ -22,8 +22,8 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-wochenansicht-dark.png">
-  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-wochenansicht.png" width="100%" alt="Planer / Wochenansicht">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-heute-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-heute.png" width="100%" alt="Planer – Heute">
 </picture>
 
 > Die Bilder zeigen die deutsche Oberfläche mit Beispieldaten.
@@ -32,12 +32,12 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-02-aemtliplan.png" width="100%" alt="Ämtliplan"><br><b>Ämtliplan</b><br><sub>Pro Wochentag und Person, mit Rhythmus und Frist – die Wochenübersicht hält es fair.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-03-belohnungen-auszeichnungen.png" width="100%" alt="Belohnungen &amp; Auszeichnungen"><br><b>Belohnungen &amp; Auszeichnungen</b><br><sub>Coins sammeln, Auszeichnungen gewinnen, echte Belohnungen einlösen – Eltern geben mit PIN frei.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-02-aemtliplan.png" width="100%" alt="Ämtliplan"><br><b>Ämtliplan</b><br><sub>Wer was an welchem Wochentag macht – mit Wochenübersicht pro Person.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-03-belohnungen.png" width="100%" alt="Münzen &amp; Belohnungen"><br><b>Münzen &amp; Belohnungen</b><br><sub>Münzen, Levels und Belohnungen pro Person – dazu Auszeichnungen zum Gewinnen.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-04-tierchen.png" width="100%" alt="Tierchen"><br><b>Tierchen</b><br><sub>Tierchen wachsen mit jedem erledigten Ämtli – mit Pflege, Entwicklungsbaum und täglichem Glücksrad.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-05-stundenplan.png" width="100%" alt="Schule &amp; Stundenplan"><br><b>Schule &amp; Stundenplan</b><br><sub>Wann losgehen, wann heim, jede Lektion mit Zimmer – an Ferientagen nichts.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-04-tierchen.png" width="100%" alt="Tierchen"><br><b>Tierchen</b><br><sub>Jedes Kind zieht mit den Punkten aus erledigten Ämtli ein Tierchen gross.</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
 
