@@ -54,6 +54,7 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 - [Eigene Dashboards](#eigene-dashboards)
 - [Sicherheit & Datenschutz](#sicherheit--datenschutz)
 - [Umstieg vom Prototyp](#umstieg-vom-prototyp)
+- [So funktioniert es, Grenzen & Hilfe bei Problemen](#so-funktioniert-es-grenzen--hilfe-bei-problemen)
 - [Entfernen](#entfernen)
 - [Unterstützen](#unterstützen)
 
@@ -752,6 +753,38 @@ data:
   history: todo.amtli_verlauf
   settings: todo.familienplaner_einstellungen
 ```
+
+---
+
+## So funktioniert es, Grenzen & Hilfe bei Problemen
+
+### Wie Daten aktualisiert werden
+- Alles läuft in Home Assistant. Nichts geht ins Internet.
+- Der Planer reagiert auf Änderungen (Push). Er fragt nicht regelmässig ab.
+- Kalender werden beim Tageswechsel, nach einem Ferien-Entscheid und alle 30 Minuten gelesen (Einstellung *Ferien*).
+- Listen werden gelesen, wenn sich die To-do-Entität ändert. Der Knopf *Aktualisieren* liest alle Kalender und Listen neu.
+
+### Anwendungsfälle
+- Ein Wandtablet in der Küche: Ämtli, Termine und Listen der ganzen Familie für heute.
+- Kinder haken Ämtli ab und sammeln Münzen für echte Belohnungen. Eltern geben sie mit dem PIN frei.
+- Eine Automation trägt über die Admin-Listen oder die Dienste ein Ämtli oder ein To-do ein.
+
+### Bekannte Grenzen
+- Der Planer braucht das Home-Assistant-Frontend. Am besten geht ein Tablet oder Handy mit der Companion-App.
+- KI-Sortierung der Listen braucht eine *KI-Aufgabe*-Entität. Ohne sie sortiert der Planer nur nach Stichwörtern.
+- Ferien werden über Wörter im Termintitel erkannt (zum Beispiel „Ferien“). Andere Titel werden nicht erkannt.
+- Fotos liegen in `config/family_planer/`. Sie sind ohne Login erreichbar, aber mit nicht erratbaren Namen.
+
+### Hilfe bei Problemen
+- **Die Karten erscheinen nicht:** Browser-Cache leeren. Dann die Seite neu laden.
+- **Ein Kalender oder eine Liste bleibt leer:** Öffne im Planer *Einstellungen → Status*. Dort steht, wann jeder Abgleich zuletzt ging, und der letzte Fehler. Prüfe die Quell-Integration.
+- **Änderungen fragen nach einem PIN:** Das ist der Eltern-PIN. Der Start-PIN muss zuerst geändert werden (Reparatur-Meldung).
+- **Etwas anderes:** Lade die Diagnose herunter (*Einstellungen → Geräte & Dienste → Family Planer → ⋮*). Sie enthält keine Namen. Öffne ein [Issue](https://github.com/magi1982/ha-family-planer/issues) und hänge sie an.
+
+### Qualitätsstufe
+Family Planer erfüllt die Home-Assistant-Qualitätsstufen bis **Platinum** (Selbsteinschätzung, siehe
+[quality_scale.yaml](custom_components/family_planer/quality_scale.yaml)): strikte Typen, über 95 % Testabdeckung
+in Home Assistant, übersetzte Fehler und Reparaturen.
 
 ---
 

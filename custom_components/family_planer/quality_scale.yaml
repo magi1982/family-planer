@@ -7,7 +7,7 @@ rules:
   brands: done
   common-modules: done
   config-flow: done
-  config-flow-test-coverage: todo
+  config-flow-test-coverage: done
   dependency-transparency: done
   docs-actions: done
   docs-high-level-description: done
@@ -40,7 +40,7 @@ rules:
   reauthentication-flow:
     status: exempt
     comment: No authentication.
-  test-coverage: todo
+  test-coverage: done
   # Gold
   devices: done
   diagnostics: done
@@ -62,9 +62,7 @@ rules:
   dynamic-devices: done
   entity-category: done
   entity-device-class: done
-  entity-disabled-by-default:
-    status: exempt
-    comment: All entities are primary information.
+  entity-disabled-by-default: done
   entity-translations: done
   exception-translations: done
   icon-translations: done
@@ -74,8 +72,10 @@ rules:
   repair-issues: done
   stale-devices: done
   # Platinum
-  async-dependency: done
+  async-dependency:
+    status: exempt
+    comment: No external library – the integration uses Home Assistant and the Python standard library only.
   inject-websession:
     status: exempt
     comment: No HTTP client used.
-  strict-typing: todo
+  strict-typing: done

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.0 – 2026-12-06
+### Changed
+- **Quality scale Platinum (self-assessed):** strict typing of the whole integration (`mypy --strict`), more than 95 % test coverage inside Home Assistant and 100 % for the setup and options dialogs. The CI checks all three on every change.
+- README (English and German): new section on how data updates, use cases, known limits, troubleshooting and the quality scale.
+### Fixed
+- **Announcements settings page did not open** ("400: Bad Request"): a number field without a unit sent an empty unit.
+- **Week settings page failed** for planners created before 0.7.0: the to-do size now uses the size choice (none / S / M / L) and keeps the other to-do settings.
+### Tests
+- New tests inside Home Assistant: every websocket command (with and without PIN, unknown planner, rights), services, admin lists (admin and non-admin users), person chore lists, calendars and holidays, name lists, shopping lists with AI sorting, picture upload, legacy import, announcements, diagnostics (no names inside), pets, special chores, levels and to-dos.
+
 ## 0.23.0 – 2026-12-06
 ### Added
 - **Admin lists:** three new to-do lists – *Manage special chores*, *Manage chore plan* and *Manage to-dos* – let administrators add, change and delete special chores, plan entries and to-dos from anywhere Home Assistant to-do lists work (to-do card, automations, scripts, voice or AI assistants). Each entry is a title plus simple `key: value` lines in German or English (e.g. `Wann: Mi`, `Grösse: klein`, `Wer: alle`); the README lists every key. Ticking a special chore pauses it, ticking a to-do books its coins like on the planner.
