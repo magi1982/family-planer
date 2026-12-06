@@ -4,8 +4,6 @@
 
 <h1 align="center">Chores, coins and calendars – finally fun for the whole family.</h1>
 
-<p align="center">The family planner for your wall tablet: chores with coins and real rewards, events, school timetable and holidays at a glance. Set up in the UI, no YAML.</p>
-
 <p align="center">
   <a href="https://github.com/magi1982/ha-family-planer/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-family-planer%2Fmain%2Fcustom_components%2Ffamily_planer%2Fmanifest.json&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-18A0D8?style=for-the-badge" alt="Home Assistant"></a>

@@ -4,8 +4,6 @@
 
 <h1 align="center">Ämtli, Coins und Kalender – endlich Spass für die ganze Familie.</h1>
 
-<p align="center">Der Familienplaner fürs Wandtablet: Ämtli mit Coins und echten Belohnungen, Termine, Stundenplan und Ferien auf einen Blick. Alles in der Oberfläche, kein YAML.</p>
-
 <p align="center">
   <a href="https://github.com/magi1982/ha-family-planer/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-family-planer%2Fmain%2Fcustom_components%2Ffamily_planer%2Fmanifest.json&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-18A0D8?style=for-the-badge" alt="Home Assistant"></a>
