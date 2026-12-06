@@ -1,11 +1,11 @@
-![Family Planer](https://raw.githubusercontent.com/magi1982/family-planer/main/custom_components/family_planer/brand/logo@2x.png)
+![Family Planer](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/custom_components/family_planer/brand/logo@2x.png)
 
 # Family Planer für Home Assistant
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-unterst%C3%BCtzen-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/magibuilds)
-[![Validate](https://github.com/magi1982/family-planer/actions/workflows/validate.yml/badge.svg)](https://github.com/magi1982/family-planer/actions/workflows/validate.yml)
-[![Security](https://github.com/magi1982/family-planer/actions/workflows/security.yml/badge.svg)](https://github.com/magi1982/family-planer/actions/workflows/security.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/magi1982/family-planer/blob/main/LICENSE)
+[![Validate](https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml/badge.svg)](https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml)
+[![Security](https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml/badge.svg)](https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/magi1982/ha-family-planer/blob/main/LICENSE)
 
 <a href="https://buymeacoffee.com/magibuilds"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
 
@@ -17,7 +17,7 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 
 🇬🇧 [English](README.md) · 🇩🇪 **Deutsch**
 
-![Wochenansicht](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/week.png)
+![Wochenansicht](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/week.png)
 
 ---
 
@@ -77,7 +77,7 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 
 ### Ämtli nach Wochentag
 
-![Ämtliplan](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/chore-plan.png)
+![Ämtliplan](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/chore-plan.png)
 
 - Pro Ämtli **mehrere Personen**, pro Person **eigene Wochentage** (z. B. Tisch decken: Lea Mo + Sa, Mia Di + So).
 - **Rhythmus** pro Tag: jede Woche oder alle 2, 3, 4 … Wochen mit wählbarer Startwoche.
@@ -88,7 +88,7 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 
 ### Besondere Ämtli nach Datum
 
-![Besondere Ämtli](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/special-chores.png)
+![Besondere Ämtli](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/special-chores.png)
 
 Für alles, was nicht wöchentlich ist:
 
@@ -119,7 +119,7 @@ Tageswechsel, bis die Kalender geladen sind – so wird niemand in den Ferien ve
 
 ### Schule & Stundenplan
 
-![Stundenplan](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/timetable.png)
+![Stundenplan](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/timetable.png)
 
 Pro Kind (oder Person, z. B. Studium/Arbeit):
 
@@ -149,7 +149,7 @@ Pro Kind (oder Person, z. B. Studium/Arbeit):
 
 > Seit 0.17.0 heisst die Belohnungs-Währung überall **Münzen** (Planer, Belohnungen, Statistik, Einstellungen, Ansagen). *Punkte* sind nur noch die [Tierchen-Punkte](#tierchen).
 
-![Belohnungen](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/rewards.png)
+![Belohnungen](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/rewards.png)
 
 - **Zuverlässigkeit** in Prozent (30 Tage), farbiges Band pro Person. Sie zählt nur **zugewiesene Ämtli** – Sonderämtli und To-dos senken sie nie.
 - **Punkte als Taler** (Einstellung, standardmässig an): Punkte zeigen einen kleinen Taler – Silberring, Goldkern, eine Kerbe pro Familienmitglied und ein Buchstabe nach Wahl (oder ein kleiner Stern). Alle paar Sekunden blitzt ein kleiner Stern darauf wie Sonne auf Metall; beim Abhaken fliegt der Taler zum Bild der Person. Aus = nur die Zahl.
@@ -159,7 +159,7 @@ Pro Kind (oder Person, z. B. Studium/Arbeit):
 - **Level-Aufstieg wird gefeiert**: Banner mit dem neuen Level-Namen, Konfetti in der Stufenfarbe, auf Wunsch **Bonuspunkte** (ein voller Tag pro Level, drei Tage bei einer neuen Stufe) – und jedes Level **schaltet Avatar-Extras frei** (Mütze, Goldbrille, Hamster, Babydrache, Phönix, Kronen, Flügel, Galaxie …), die nur diese Person tragen kann. Sie bleiben auch nach dem Saisonwechsel.
 - **Easter Egg:** Tipp auf das Level-Abzeichen am Bild – jede Stufe hat ihren eigenen Effekt (Funken, Goldregen, Sternexplosion mit Blitz, Rubin-Ausbruch, bei dem der Bildschirm wackelt). Direkt nach einem Aufstieg leuchtet das Abzeichen für ein paar Tipper.
 
-![Level-Aufstieg](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/levels.png)
+![Level-Aufstieg](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/levels.png)
 
 - **Auszeichnungen und Pokale** – jede hat einen Zeitraum, damit niemand drei Pokale am Tag sammelt:
 
@@ -231,7 +231,7 @@ Ein vierter Knopf, **Statistik**, zeigt, was die Familie geschafft hat – so ei
 
 Im Planer stehen pro Person höchstens die **4 ältesten** offenen To-dos (einstellbar), „+2 weitere“ klappt den Rest auf; unter jedem To-do steht, seit wann es offen ist. **To-dos aus einer geteilten Liste** (z. B. der Alexa-To-do-Liste): die Liste unter *Einstellungen → To-dos → To-do-Listen mit Namen* wählen (oder bei einer smarten Liste *Namen → To-do der Person* einschalten). Ein Eintrag mit Name oder Spitzname („Lea Zimmer aufräumen gross“) wird ein To-do dieser Person; *klein / mittel / gross* am Schluss bestimmt Grösse und Punkte, mehrere Namen am Anfang ergeben je ein To-do („Lea und Mia Tisch decken“); ein Name weiter hinten bleibt Teil des Titels („Lea Kalender für Mia“ → nur Lea); ohne Namen am Anfang zählt der erste Name im Text; und Abhaken geht in beide Richtungen.
 
-![To-dos](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/todos.png)
+![To-dos](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/todos.png)
 
 - Einfache To-dos für eine Person **ohne Ablaufdatum und ohne Wiederholung** – sie bleiben stehen, bis sie erledigt sind (z. B. *Zimmer aufräumen*, *Bücher zurückbringen*).
 - Im **Planer** über den Knopf **„To-dos“** oben rechts (mit Anzahl offener To-dos) in einem eigenen Fenster; im **Ämtliplan** unten. Nach Person gruppiert; neues To-do mit Person + Text.
@@ -271,7 +271,7 @@ data:
 
 ### Bilder: Avatare oder eigenes Foto
 
-![Bildauswahl](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/avatars.png)
+![Bildauswahl](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/avatars.png)
 
 - **Avatar-Baukasten** unter *Einstellungen* – **ohne PIN**, jeder darf jedes Bild ändern:
   1. **Hautfarbe** (9) und **Haarfarbe** (12, auch Rosa, Blau, Lila, Grün)
@@ -288,7 +288,7 @@ data:
 
 ## Modul Smarte Listen
 
-![Listen](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/lists.png)
+![Listen](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/lists.png)
 
 - **Beliebig viele Listen**, jede auf einer beliebigen To-do-Entität: Alexa, AnyList, Bring!, Todoist, Google Tasks, HA-Einkaufsliste … z. B. *Einkaufen Lebensmittel*, *Einkaufen Hornbach*, *Todos*.
 - **Kategorien pro Liste, die sich selbst pflegen**:
@@ -408,7 +408,7 @@ Jede Person in der Familie kann kleine Tierchen aufziehen, die mit den Ämtli wa
 
 ## Einstellungen im Planer
 
-![Einstellungen](https://raw.githubusercontent.com/magi1982/family-planer/main/docs/settings.png)
+![Einstellungen](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/settings.png)
 
 Alles, was die Home-Assistant-Dialoge bieten, auf einer übersichtlichen Seite – auch am Tablet: **Einstellungen** in der Navigation.
 - Geschützt mit der **Eltern-PIN** (immer, auch für Admins).
@@ -436,7 +436,7 @@ Alles, was die Home-Assistant-Dialoge bieten, auf einer übersichtlichen Seite �
 
 **Home Assistant 2026.11 und neuer (Marketplace):**
 *Einstellungen → Marketplace* → „Family Planer“ suchen → installieren.
-Solange die Integration noch nicht im Katalog ist: *Marketplace → Über Link hinzufügen* → `https://github.com/magi1982/family-planer`.
+Solange die Integration noch nicht im Katalog ist: *Marketplace → Über Link hinzufügen* → `https://github.com/magi1982/ha-family-planer`.
 
 **Home Assistant 2026.3 – 2026.10 (HACS):**
 HACS → ⋮ → *Benutzerdefinierte Repositories* → URL oben, Typ *Integration* → installieren → Home Assistant neu starten.
@@ -735,7 +735,7 @@ Für ein Vollbild-Tablet empfiehlt sich eine Panel-Ansicht pro Seite (Pfade wie 
 - Fotos haben lange Zufallsnamen; Diagnose-Downloads enthalten keine Namen, Fotos oder Listeninhalte.
 - Bei jedem Commit: **CodeQL**, **Bandit**, ESLint-Sicherheitsregeln, hassfest, HACS-Prüfung, Tests.
 
-Details: [SECURITY.md](https://github.com/magi1982/family-planer/blob/main/SECURITY.md)
+Details: [SECURITY.md](https://github.com/magi1982/ha-family-planer/blob/main/SECURITY.md)
 
 ---
 
@@ -770,4 +770,4 @@ Wenn der Family Planer euren Familienalltag etwas leichter macht, freue ich mich
 
 <a href="https://buymeacoffee.com/magibuilds"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
 
-Fehler und Wünsche: [Issues](https://github.com/magi1982/family-planer/issues)
+Fehler und Wünsche: [Issues](https://github.com/magi1982/ha-family-planer/issues)

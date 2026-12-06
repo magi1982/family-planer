@@ -787,7 +787,7 @@ Status: Frage beantwortet, Idee wartet auf Entscheid.
 
 
 ## 61 · Dev- und Prod-Version parallel in Home Assistant (verworfen, 17.11. – zu heikel)
-- Zweites öffentliches Repo `magi1982/family-planer-dev`; HACS installiert beide nebeneinander.
+- Zweites öffentliches Repo `magi1982/ha-family-planer-dev`; HACS installiert beide nebeneinander.
 - Ein Skript (`tools/make_dev.py`) erzeugt die Dev-Variante automatisch aus demselben Code: Domain `family_planer_dev`, Name „Family Planer DEV“, Karten `family-planer-dev-card` usw., innere Elemente `fpd-…`, WebSocket-Befehle `family_planer_dev/…`, eigene Datei-URLs und eigener Speicher. So kollidiert nichts.
 - Dev startet mit eigener Einrichtung und Testfamilie (Beispieldaten); standardmässig **stumm**: keine Ansagen über Alexa, keine Benachrichtigungen, keine echten To-do-Listen – damit Tests die Familie nicht stören.
 - Ablauf: Änderungen → Push nach Dev → am PC testen → „prod“ → derselbe Stand ins jetzige Repo + Release.
