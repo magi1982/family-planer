@@ -219,7 +219,7 @@ customElements.whenDefined('lox-wochenplaner-card').then(() => {
         .ovc{height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
         .ovt{text-align:center;font-size:14px;color:#bbb;font-weight:600}
         .flt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.fc{height:32px;padding:0 12px;border-radius:16px;border:1px solid #3a3a3a;background:#262626;color:#bbb;font:inherit;font-size:13px;cursor:pointer}
-        .fc i{font-style:normal;color:#777;font-size:11px;margin-left:2px}.fc.on{border-color:${G};color:${G}}.fc.on i{color:${G}}.fq{flex:1;min-width:140px;height:32px;padding:0 12px;border-radius:16px;border:1px solid #3a3a3a;background:#1b1b1b;color:#eee;font:inherit;font-size:13px}
+        .fc i{font-style:normal;color:#777;font-size:11px;margin-left:2px}.fc.on{border-color:${G};color:${G}}.fc.on i{color:${G}}.fq{flex:1;min-width:140px;height:32px;padding:0 12px;border-radius:16px;border:1px solid #3a3a3a;background:var(--fp-bg3,#2b2b2b);color:#eee;font:inherit;font-size:13px}
         .row[hidden]{display:none}
         .list{background:#262626;border:1px solid #2f2f2f;border-radius:12px;overflow:hidden}
         .row{display:grid;grid-template-columns:minmax(200px,1fr) auto 56px;gap:16px;align-items:start;padding:14px;border-top:1px solid #313131}.row:first-child{border-top:none}
