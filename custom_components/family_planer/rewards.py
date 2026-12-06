@@ -6,7 +6,7 @@ requests: {qid: {"rid", "pid", "cost", "title", "status": pending|approved|denie
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 from datetime import date, datetime, timedelta
 import hashlib
@@ -246,12 +246,14 @@ def decide(data: dict[str, Any], qid: str, approve: bool, now: datetime) -> dict
     if req is None:
         raise KeyError(qid)
     if req["status"] != "pending":
-        return req
+        return cast("dict[str, Any]", req)
+
     req["status"] = "approved" if approve else "denied"
     req["decided"] = now.isoformat()
     if approve:
         _add(data["ledger"], req["pid"], -req["cost"], "reward", f"req:{qid}", req["title"], now.isoformat())
-    return req
+    return cast("dict[str, Any]", req)
+
 
 
 def trim(data: dict[str, Any], keep_days: int, today: date) -> None:

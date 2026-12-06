@@ -4,6 +4,8 @@ Everything is set up in the UI: integration options, a sidebar panel and dashboa
 """
 from __future__ import annotations
 
+from typing import cast
+
 import logging
 from pathlib import Path
 
@@ -39,7 +41,8 @@ def get_planner(hass: HomeAssistant, entry_id: str | None = None) -> FamilyPlann
         if entry.state is not ConfigEntryState.LOADED:
             continue
         if entry_id is None or entry.entry_id == entry_id:
-            return entry.runtime_data
+            return cast("FamilyPlanner | None", entry.runtime_data)
+
     return None
 
 

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Any
+from typing import cast, Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -56,7 +56,8 @@ class ReliabilitySensor(PersonEntity, SensorEntity):
 
     @property
     def native_value(self) -> int:
-        return self._stats()["reliability"]
+        return cast("int", self._stats()["reliability"])
+
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -86,7 +87,8 @@ class PointsSensor(PersonEntity, SensorEntity):
 
     @property
     def native_value(self) -> int:
-        return self.planner.points()[self.person_id]["balance"]
+        return cast("int", self.planner.points()[self.person_id]["balance"])
+
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

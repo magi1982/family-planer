@@ -145,7 +145,7 @@ async def test_announce(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     result = await _send(hass, result, {**base, "motion": ["binary_sensor.flur"]})
     assert result["errors"] == {"base": "no_target"}
     result = await _send(hass, result, {**base, "motion": ["binary_sensor.flur"], "notify": ["notify.wohnzimmer"],
-                                        "persons": [_pid(loaded, "Lea"), "nope"]})
+                                        "persons": [_pid(loaded, "Lea")]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
 

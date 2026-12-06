@@ -11,7 +11,7 @@ import re
 SIZE_WORDS = {"klein": "s", "small": "s", "mittel": "m", "medium": "m", "gross": "l", "groß": "l", "big": "l", "large": "l"}
 
 
-def _re(name: str) -> re.Pattern:
+def _re(name: str) -> re.Pattern[str]:
     return re.compile(r"(^|[^\w])" + re.escape(name) + r"s?(?![\w])", re.I | re.U)
 
 
@@ -46,7 +46,7 @@ def match(summary: str, persons: dict[str, Any]) -> tuple[list[str], str, str | 
                 break
         else:
             break
-    hits = lead_pids or ([min(first, key=first.get)] if first else [])
+    hits = lead_pids or ([min(first, key=lambda k: first[k])] if first else [])
     size = None
     m = re.search(r"[\s,(\-]*\(?\b(" + "|".join(SIZE_WORDS) + r")\)?\s*[.!]*$", clean, re.I | re.U)
     if m and hits:

@@ -21,7 +21,7 @@ State in ``data["awards"]``::
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 import secrets
 from datetime import date, timedelta
@@ -162,7 +162,8 @@ def _rate(s: dict[str, Any], fair: bool) -> float:
 
 
 def _enough(s: dict[str, Any], fair: bool, n: int) -> bool:
-    return (s["days"] if fair else s["total"]) >= n
+    return cast("bool", (s["days"] if fair else s["total"]) >= n)
+
 
 
 def _best(stats: dict[str, dict[str, Any]], fair: bool, minimum: int) -> list[str]:
@@ -173,7 +174,9 @@ def _best(stats: dict[str, dict[str, Any]], fair: bool, minimum: int) -> list[st
     if top <= 0:
         return []
     cand = [p for p in cand if _rate(stats[p], fair) == top]
-    amount = (lambda p: stats[p]["frac"]) if fair else (lambda p: stats[p]["done"])
+    def amount(p: str) -> float:
+        return float(stats[p]["frac"] if fair else stats[p]["done"])
+
     most = max(amount(p) for p in cand)
     return [p for p in cand if amount(p) == most]
 
@@ -186,8 +189,10 @@ def week_winners(history: dict[str, Any], persons: list[str], monday: date, fair
     prev = {p: period_stats(history, p, monday - timedelta(days=7), monday - timedelta(days=1)) for p in persons}
     won: dict[str, list[str]] = {}
     won["crown"] = _best(stats, fair, 3)
-    amount = (lambda s: s["frac"]) if fair else (lambda s: s["done"])
-    most = max([amount(s) for s in stats.values()] or [0])
+    def amount(s: dict[str, Any]) -> float:
+        return float(s["frac"] if fair else s["done"])
+
+    most = max([amount(s) for s in stats.values()] or [0.0])
     bees = [p for p, s in stats.items() if most >= (3 if fair else 5) and amount(s) == most]
     won["bee"] = bees if len(bees) == 1 else []
     won["perfect"] = [p for p, s in stats.items() if s["total"] >= 5 and s["done"] == s["total"]]
@@ -231,7 +236,8 @@ def _state(data: dict[str, Any]) -> dict[str, Any]:
             if e.get("kind") == "award" and ref.startswith("award:") and ref.count(":") >= 3:
                 aid = ref.split(":")[1]
                 st["wins"][ref] = {"pid": e.get("pid"), "aid": aid, "day": str(e.get("ts") or "")[:10]}
-    return st
+    return cast("dict[str, Any]", st)
+
 
 
 def log_win(st: dict[str, Any], ref: str, pid: str, aid: str, today: date) -> None:
@@ -421,13 +427,16 @@ def open_awards(data: dict[str, Any], today: date, streaks: dict[str, int], fair
     for aid in IDS:
         if not cfg["items"][aid]["on"] or st["holders"].get(aid):
             continue
-        leader, value = None, None
+        leader: str | None = None
+        value: float | None = None
         if aid in ("crown", "climber", "perfect", "weekend"):
             best = _best(week, fair, 1)
             leader = best[0] if best else None
             value = round(_rate(week[leader], fair) * 100) if leader else None
         elif aid == "bee":
-            amount = (lambda p: week[p]["frac"]) if fair else (lambda p: week[p]["done"])
+            def amount(p: str) -> float:
+                return float(week[p]["frac"] if fair else week[p]["done"])
+
             leader = max(persons, key=amount, default=None)
             value = amount(leader) if leader else None
         elif aid == "ontime":
@@ -436,11 +445,13 @@ def open_awards(data: dict[str, Any], today: date, streaks: dict[str, int], fair
             value = round(rate[leader] * 100) if leader and rate[leader] >= 0 else None
         elif aid in ("volunteer", "rescue"):
             w = [v for v in st["vol"].values() if v.get("day", "") >= monday.isoformat() and v.get("pid") in persons]
-            key = (lambda v: 1) if aid == "volunteer" else (lambda v: v.get("wait", 0))
+            def key(v: dict[str, Any]) -> int:
+                return 1 if aid == "volunteer" else int(v.get("wait", 0))
+
             score: dict[str, int] = {}
             for v in w:
                 score[v["pid"]] = score.get(v["pid"], 0) + key(v) if aid == "volunteer" else max(score.get(v["pid"], 0), key(v))
-            leader = max(score, key=score.get, default=None)
+            leader = max(score, key=lambda p: score[p], default=None)
             value = score.get(leader) if leader else None
         elif aid == "trophy":
             best = _best(month, fair, 1)

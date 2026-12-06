@@ -46,7 +46,8 @@ def matches(title: str, words: list[str]) -> bool:
     return False
 
 
-def _parse(value: Any) -> tuple[datetime | date, bool]:
+def _parse(value: Any) -> tuple[Any, bool]:
+    """A date (all-day, True) or a datetime (timed, False). Typed as Any: callers branch on the flag."""
     s = str(value)
     if len(s) == 10:
         return date.fromisoformat(s), True
@@ -102,8 +103,8 @@ def _long(ev: dict[str, Any], min_hours: float) -> bool:
     except (KeyError, ValueError):
         return False
     if all_day:
-        return (e - s).days >= 2
-    return (e - s).total_seconds() >= min_hours * 3600
+        return bool((e - s).days >= 2)
+    return bool((e - s).total_seconds() >= min_hours * 3600)
 
 
 def found(events_by_owner: dict[str | None, list[dict[str, Any]]], persons: dict[str, Any], words: list[str], scope: str,
@@ -292,7 +293,7 @@ def review(entries: list[dict[str, Any]], decisions: dict[str, Any], today: date
 
 def discover(events: list[dict[str, Any]]) -> list[str]:
     """How this calendar names time off: known words found in multi-day / all-day event titles."""
-    found: Counter = Counter()
+    found: Counter[str] = Counter()
     for ev in events:
         if not covered_days(ev.get("start"), ev.get("end")):
             continue
@@ -302,7 +303,7 @@ def discover(events: list[dict[str, Any]]) -> list[str]:
                 continue
             if matches(title, [stem]):
                 found[stem] += 1
-    words = []
+    words: list[str] = []
     for stem, _n in found.most_common():
         nice = "OOO" if stem == "ooo" else ("Out of office" if stem == "out of office" else stem.capitalize())
         # a compound stem ("Schulferien") is already covered by the shorter stem ("Ferien")

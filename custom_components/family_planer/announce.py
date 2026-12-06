@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime, time, timedelta
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import cast, TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_ON
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
@@ -204,7 +204,8 @@ class Announcer:
     # ---------------------------------------------------------------- queue
     @property
     def queue(self) -> list[dict[str, Any]]:
-        return self.planner.data.setdefault("queue", [])
+        return cast("list[dict[str, Any]]", self.planner.data.setdefault("queue", []))
+
 
     def enqueue(self, text: str, until: datetime, key: str | None = None, rooms: list[str] | None = None,
                 item: str | None = None) -> dict[str, Any] | None:

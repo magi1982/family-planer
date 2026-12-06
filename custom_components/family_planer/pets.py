@@ -23,7 +23,7 @@ Growth only comes from points the child puts in, pills and the wheel; evolving i
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 import random
 import re
@@ -206,7 +206,8 @@ def add_item(st: dict[str, Any], item: str, n: int = 1) -> int:
     put = max(0, min(n, CAPS[item] - have))
     if put:
         st["inv"][item] = have + put
-    return put
+    return cast("int", put)
+
 
 
 def gift_items(st: dict[str, Any], item: str, n: int) -> dict[str, Any]:
@@ -229,7 +230,8 @@ def _pet(st: dict[str, Any], pet_id: str) -> dict[str, Any]:
     pet = st["pets"].get(pet_id)
     if pet is None:
         raise PetError("no_pet")
-    return pet
+    return cast("dict[str, Any]", pet)
+
 
 
 # ------------------------------------------------------------------ points and drops
@@ -247,7 +249,8 @@ def sync_points(st: dict[str, Any], lifetime_coins: int) -> int:
     if not st["on"] or not delta:
         return 0
     st["pts"] += delta
-    return delta
+    return cast("int", delta)
+
 
 
 def grant(st: dict[str, Any], points: int) -> int:
@@ -256,7 +259,8 @@ def grant(st: dict[str, Any], points: int) -> int:
     if not -1000 <= points <= 1000:
         raise PetError("bad_amount")
     st["pts"] = max(0, st["pts"] + points) if points < 0 else st["pts"] + points
-    return st["pts"]
+    return cast("int", st["pts"])
+
 
 
 def _grow_pill(pts: int) -> str:
@@ -349,7 +353,8 @@ def spend(st: dict[str, Any], pet_id: str, amount: int, speed: str = "normal") -
         raise PetError("no_points")
     st["pts"] -= amt
     pet["g"] += amt
-    return amt
+    return cast("int", amt)
+
 
 
 def use(st: dict[str, Any], pet_id: str, item: str, now: datetime, speed: str = "normal", wish: str | None = None) -> dict[str, Any]:
@@ -422,7 +427,8 @@ def art(pet: dict[str, Any]) -> dict[str, Any]:
     a.setdefault("sight", False)
     a.setdefault("skin", "")
     a.setdefault("aura_on", False)
-    return a
+    return cast("dict[str, Any]", a)
+
 
 
 def _use_artefact(st: dict[str, Any], pet: dict[str, Any], item: str, now: datetime, speed: str, wish: str | None) -> dict[str, Any]:
@@ -509,7 +515,8 @@ def hatch(st: dict[str, Any], pet_id: str, rng: random.Random, speed: str = "nor
     pet["kind"] = pet.pop("wish") if pet.get("wish") in KINDS else rng.choice(sorted(pick))
     pet["step"] = 1
     st["stats"]["evos"] += 1
-    return pet["kind"]
+    return cast("str", pet["kind"])
+
 
 
 _LOOK_KEY = re.compile(r"^[a-z_]{1,16}$")
@@ -579,7 +586,8 @@ def set_active(st: dict[str, Any], pet_id: str) -> None:
 def set_nick(st: dict[str, Any], pet_id: str, nick: Any) -> str:
     pet = _pet(st, pet_id)
     pet["nick"] = clean_name(nick, 16)
-    return pet["nick"]
+    return cast("str", pet["nick"])
+
 
 
 def set_on(st: dict[str, Any], on: bool) -> None:

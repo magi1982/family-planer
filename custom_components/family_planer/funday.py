@@ -130,7 +130,7 @@ def uk_days(year: int, is_plain: Any) -> list[date]:
     return sorted(out)
 
 
-def dedicate(fun: dict[str, Any], name: str) -> dict[str, Any]:
+def dedicate(fun: dict[str, Any] | None, name: str) -> dict[str, Any] | None:
     """British Day for someone: "This day is for <name> – a keepsake of the British roots." (name from the settings)"""
     if not fun or fun.get("key") != "uk" or not name:
         return fun

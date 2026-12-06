@@ -8,7 +8,7 @@ state data["levels"][pid] = {"season": iso, "level": n, "best": {season: n}, "un
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 from datetime import date
 
@@ -49,7 +49,8 @@ def days_for(level: int) -> float:
     if level <= 1:
         return 0.0
     if level <= 16:
-        return DIAMOND_DAYS * ((level - 1) / 15) ** 1.6
+        return cast("float", DIAMOND_DAYS * ((level - 1) / 15) ** 1.6)
+
     if level <= 21:
         return DIAMOND_DAYS + (RUBY_DAYS - DIAMOND_DAYS) * (level - 16) / 5
     return RUBY_DAYS + RUBY_STEP * (level - 21)

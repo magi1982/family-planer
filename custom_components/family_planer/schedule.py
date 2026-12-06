@@ -9,7 +9,7 @@ A chore with a schedule also has: "persons": [pid], "rotate": bool, "window": da
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 import calendar
 from datetime import date, timedelta
@@ -64,7 +64,8 @@ def validate(sched: dict[str, Any] | None, today: date) -> dict[str, Any] | None
             day = _int(sched.get("day"), -1, 31, 1)
             out.update(mode="day", day=day if day != 0 else 1)
         return out
-    dates = sched.get("dates") if isinstance(sched.get("dates"), list) else []
+    raw_dates = sched.get("dates")
+    dates: list[Any] = raw_dates if isinstance(raw_dates, list) else []
     if t == "yearly":
         clean = sorted({str(x) for x in dates if MD_RE.match(str(x))})
     else:
@@ -95,7 +96,8 @@ def occurrence(sched: dict[str, Any], d: date) -> int | None:
         mb = months_between(s, d)
         if mb % period or add_months(s, mb) != d:
             return None
-        return mb // period
+        return cast("int | None", mb // period)
+
     if t == "monthly":
         s = date.fromisoformat(sched["start"])
         mb = months_between(s, d)

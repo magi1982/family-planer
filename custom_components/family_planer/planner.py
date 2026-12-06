@@ -11,7 +11,7 @@ import secrets
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import cast, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
@@ -635,7 +635,8 @@ class FamilyPlanner:
 
     @property
     def settings(self) -> dict[str, Any]:
-        return self.data["settings"]
+        return cast("dict[str, Any]", self.data["settings"])
+
 
     @property
     def lang(self) -> str:
@@ -703,7 +704,8 @@ class FamilyPlanner:
         low = (name or "").strip().lower()
         for pid, p in self.data["persons"].items():
             if p.get("name", "").lower() == low:
-                return pid
+                return cast("str | None", pid)
+
         return None
 
     def _add_person(self, name: str, **extra: Any) -> str:

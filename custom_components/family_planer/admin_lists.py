@@ -154,11 +154,11 @@ def persons_by_name(v: str, persons: dict[str, Any]) -> list[str]:
                 names[n.strip().lower()] = pid
     out: list[str] = []
     for part in [x.strip() for x in re.split(r"[,;/+&]|\bund\b|\band\b", v, flags=re.I) if x.strip()]:
-        pid = names.get(part.lower())
-        if pid is None:
+        found = names.get(part.lower())
+        if found is None:
             raise ParseError("who", part)
-        if pid not in out:
-            out.append(pid)
+        if found not in out:
+            out.append(found)
     return out
 
 
@@ -283,14 +283,14 @@ def format_sonder(df: dict[str, Any], persons: dict[str, Any]) -> str:
     elif t == "yearly":
         when = f"jährlich {a.get('md')}"
     elif t == "weather":
-        when = f"Wetter {WEATHER_DE.get(a.get('c'), 'Regen')}"
+        when = f"Wetter {WEATHER_DE.get(str(a.get('c')), 'Regen')}"
     elif t == "temp":
         when = f"ab {a.get('min')}°C"
     else:  # events, birthdays, Advent … – shown, but edited in the planner
         when = f"({t})"
     out = [f"Wann: {when}"]
-    out.append(f"Grösse: {df.get('pts')}" if df.get("size") == "own" else f"Grösse: {SIZE_DE.get(df.get('size'), 'mittel')}")
-    mode = df.get("mode")
+    out.append(f"Grösse: {df.get('pts')}" if df.get("size") == "own" else f"Grösse: {SIZE_DE.get(str(df.get('size')), 'mittel')}")
+    mode = str(df.get("mode"))
     out.append("Wer: " + {"free": "alle", "each": "jedes Kind", "surprise": "Überraschung"}.get(
         mode, _names(df.get("persons") or [], persons) or "alle"))
     if int(df.get("span") or 1) != 1 and not df.get("end_md"):
@@ -368,16 +368,16 @@ def parse_chore(title: str, description: str | None, persons: dict[str, Any], to
         if ":" not in raw:
             continue
         k, v = (x.strip() for x in raw.split(":", 1))
-        pid = next((p for p, x in persons.items()
-                    if k.lower() in {n.strip().lower() for n in [x.get("name") or ""] + list(x.get("aliases") or []) if n}), None)
-        if pid:
+        line_pid = next((p for p, x in persons.items()
+                         if k.lower() in {n.strip().lower() for n in [x.get("name") or ""] + list(x.get("aliases") or []) if n}), None)
+        if line_pid:
             m = re.search(r"\(?\s*alle\s+(\d+)\s+wochen?\s*\)?|\(?\s*every\s+(\d+)\s+weeks?\s*\)?", v, re.I)
             r = dict(rule)
             if m:
                 n = max(1, min(8, int(m.group(1) or m.group(2))))
                 r.update(every=n, offset=week_index % n)
                 v = v[:m.start()] + v[m.end():]
-            assign[pid] = {str(d): dict(r) for d in days(v)}
+            assign[line_pid] = {str(d): dict(r) for d in days(v)}
     if not assign:
         raise ParseError("who", kv.get("who", ""))
     chore["assign"] = assign

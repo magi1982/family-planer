@@ -49,7 +49,7 @@ def _days(today: date, n: int) -> list[str]:
 
 def _today_rec(items: dict[str, Any], pid: str, today: date) -> dict[str, Any]:
     """Today's assigned chores of a person as a history-like record (done ones count at once, open ones not yet)."""
-    rec = {"done": 0, "total": 0, "missed": [], "titles": [], "hours": []}
+    rec: dict[str, Any] = {"done": 0, "total": 0, "missed": [], "titles": [], "hours": []}
     for _, it in engine.active_items(items, pid, today):
         rec["total"] += 1
         if it.get("done"):

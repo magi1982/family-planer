@@ -9,7 +9,7 @@ which creates categories from the knowledge base or an AI suggestion but never e
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 from dataclasses import dataclass, field
 import re
@@ -163,7 +163,8 @@ def clamp_max(value: Any) -> int:
 def ensure_other(lst: dict[str, Any], lang: str) -> dict[str, Any]:
     for cat in lst["categories"]:
         if cat["id"] == OTHER:
-            return cat
+            return cast("dict[str, Any]", cat)
+
     cat = {"id": OTHER, "name": other_name(lang), "icon": "mdi:dots-horizontal-circle-outline", "kb": None,
            "keywords": [], "last_used": None}
     lst["categories"].append(cat)
@@ -176,7 +177,8 @@ def categorize(lst: dict[str, Any], name: str) -> str | None:
     cats = {c["id"]: c for c in lst["categories"]}
     cid = lst["assignments"].get(text)
     if cid in cats:
-        return cid
+        return cast("str | None", cid)
+
     best, score = None, 0
     for cat in lst["categories"]:
         for kw in cat.get("keywords", []):
@@ -184,12 +186,14 @@ def categorize(lst: dict[str, Any], name: str) -> str | None:
             if sc > score:
                 best, score = cat["id"], sc
     if best:
-        return best
+        return cast("str | None", best)
+
     key = kb_lookup(text)
     if key:
         for cat in lst["categories"]:
             if cat.get("kb") == key:
-                return cat["id"]
+                return cast("str | None", cat["id"])
+
     return None
 
 
@@ -197,12 +201,14 @@ def _match_existing(lst: dict[str, Any], label: str) -> str | None:
     low = label.strip().lower()
     for cat in lst["categories"]:
         if cat["name"].lower() == low:
-            return cat["id"]
+            return cast("str | None", cat["id"])
+
     for key, de, en, _icon, _w in KB:
         if low in (de.lower(), en.lower()):
             for cat in lst["categories"]:
                 if cat.get("kb") == key:
-                    return cat["id"]
+                    return cast("str | None", cat["id"])
+
     return None
 
 
@@ -238,7 +244,7 @@ def optimize(lst: dict[str, Any], items: list[str], lang: str, today: str, ai: d
         cid = kb or ("c" + secrets.token_hex(3))
         while any(c["id"] == cid for c in lst["categories"]):
             cid = "c" + secrets.token_hex(3)
-        cat = {"id": cid, "name": name, "icon": icon or "mdi:tag-outline", "kb": kb, "keywords": [], "last_used": today}
+        cat: dict[str, Any] = {"id": cid, "name": name, "icon": icon or "mdi:tag-outline", "kb": kb, "keywords": [], "last_used": today}
         lst["categories"].insert(len(lst["categories"]) - 1, cat)  # keep "other" last
         res.created.append(name)
         return cid

@@ -54,10 +54,10 @@ def _bool(data: dict[str, Any], key: str, cur: Any) -> bool:
 
 def general(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     panel = cur.get("panel") or {}
-    patch = {
+    patch: dict[str, Any] = {
         "modules": {m: _bool(data.get("modules") or {}, m, (cur.get("modules") or {}).get(m, True)) for m in MODULES},
         "language": data.get("language") if data.get("language") in LANGUAGES else (cur.get("language") or "auto"),
-        "theme": data.get("theme") if data.get("theme") in THEMES else THEME_MIGRATE.get(cur.get("theme"), cur.get("theme") if cur.get("theme") in THEMES else "ha"),
+        "theme": data.get("theme") if data.get("theme") in THEMES else THEME_MIGRATE.get(str(cur.get("theme")), cur.get("theme") if cur.get("theme") in THEMES else "ha"),
         "style": data.get("style") if data.get("style") in STYLES else (cur.get("style") if cur.get("style") in STYLES else "standard"),
         "nav": clean_nav(data["nav"]) if "nav" in data else clean_nav(cur.get("nav")),
         "nav_title": _bool(data, "nav_title", cur.get("nav_title", False)),
@@ -169,7 +169,7 @@ def pets(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set
 
 
 SCREEN_STYLES = ("black", "clock")
-SCREEN_DEFAULT = {"enabled": False, "minutes": 5, "style": "black", "motion": []}
+SCREEN_DEFAULT: dict[str, Any] = {"enabled": False, "minutes": 5, "style": "black", "motion": []}
 
 
 def clean_screen(raw: Any) -> dict[str, Any]:
@@ -224,23 +224,23 @@ def points(data: dict[str, Any], cur_game: dict[str, Any], cur_mode: str, cur_no
            cur_value: float = 20, cur_currency: str = "CHF", cur_awards: dict[str, Any] | None = None,
            cur_levels: dict[str, Any] | None = None, cur_coin: dict[str, Any] | None = None,
            cur_stats: dict[str, Any] | None = None) -> tuple[dict[str, Any], set[str]]:
-    game = {k: validate.integer(data.get(k, v), 0, 1000, v) for k, v in cur_game.items()}
+    game: dict[str, Any] = {k: validate.integer(data.get(k, v), 0, 1000, v) for k, v in cur_game.items()}
     game["mode"] = data.get("mode") if data.get("mode") in MODES else cur_mode
     notify = validate.entities(data.get("reward_notify", cur_notify), ("notify",))
     value = validate.number(data.get("reward_value", cur_value), 0, 100000, cur_value)
     currency = validate.currency(data.get("currency", cur_currency), cur_currency)
     from .awards import clean_settings
     cur_aw = cur_awards or clean_settings(None)
-    raw = data.get("awards") if isinstance(data.get("awards"), dict) else {}
+    raw: dict[str, Any] = data["awards"] if isinstance(data.get("awards"), dict) else {}
     aw = clean_settings({"items": {**cur_aw["items"], **(raw.get("items") or {})},
                          "ontime_time": raw.get("ontime_time", cur_aw.get("ontime_time", "20:00")),
                          "confetti": raw.get("confetti", cur_aw["confetti"])})
     cur_lv = clean_levels(cur_levels)
-    raw_lv = data.get("levels") if isinstance(data.get("levels"), dict) else {}
+    raw_lv: dict[str, Any] = data["levels"] if isinstance(data.get("levels"), dict) else {}
     lv = clean_levels({**cur_lv, **raw_lv})
-    raw_coin = data.get("coin") if isinstance(data.get("coin"), dict) else {}
+    raw_coin: dict[str, Any] = data["coin"] if isinstance(data.get("coin"), dict) else {}
     coin = clean_coin({**clean_coin(cur_coin), **raw_coin})
-    raw_stats = data.get("stats") if isinstance(data.get("stats"), dict) else {}
+    raw_stats: dict[str, Any] = data["stats"] if isinstance(data.get("stats"), dict) else {}
     stats = clean_stats({**clean_stats(cur_stats), **raw_stats})
     return ({"gamification": game, "reward_notify": notify, "reward_value": value, "currency": currency, "awards": aw,
              "levels": lv, "coin": coin, "stats": stats},

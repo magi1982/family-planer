@@ -8,7 +8,7 @@
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 from datetime import date
 
@@ -110,7 +110,8 @@ class AdminTodo(TodoListEntity):
 
     @property
     def _persons(self) -> dict[str, Any]:
-        return self.planner.data["persons"]
+        return cast("dict[str, Any]", self.planner.data["persons"])
+
 
 
 class SonderAdminTodo(AdminTodo):

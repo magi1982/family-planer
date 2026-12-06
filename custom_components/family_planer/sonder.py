@@ -7,7 +7,7 @@ which is why they live outside the normal chore items.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 from datetime import date, timedelta
 import hashlib
@@ -38,7 +38,8 @@ def _hhmm(v: Any) -> str:
 # (id, emoji, de, en, size, anchor, off, span, extra) – off: first visible day relative to the anchor,
 # span: number of days it stays open. extra: from/until (HH:MM), season ("jz:sommer" / "vis:weihnachten"),
 # mode ("each" = every child gets one), secret (birthday child / parents don't see what it is), next_wd, on.
-_W = lambda *d: {"t": "weekly", "days": list(d)}  # noqa: E731
+def _W(*d: int) -> dict[str, Any]:  # noqa: N802 – short name keeps the catalogue table readable
+    return {"t": "weekly", "days": list(d)}
 CATALOGUE = [
     ("socken", "🧦", "Socken-Detektiv: alle einzelnen Socken finden und Paare machen", "Sock detective: find all single socks and pair them", "m", _W(5), 0, 3, {"on": False}),
     ("witz", "😂", "Witz des Tages beim Znacht erzählen", "Tell the joke of the day at dinner", "s", {"t": "daily"}, 0, 1, {"from": "12:00", "until": "19:00", "on": False}),
@@ -113,7 +114,7 @@ CATALOGUE = [
     ("weggutmachen", "👏", "Mama etwas sagen, das sie gut macht", "Tell Mum something she does well", "s", {"t": "daily"}, 0, 1, {"until": "21:00", "away": ["any"], "mode": "each", "on": False}),
     ("bdaylied", "🎵", "Geburtstagslied am Morgen singen", "Sing happy birthday in the morning", "s", {"t": "bday"}, -1, 2, {"until": "09:00", "secret": True}),
 ]
-TEMPLATES = {t[0]: t for t in CATALOGUE}
+TEMPLATES: dict[str, tuple[Any, ...]] = {t[0]: t for t in CATALOGUE}
 
 
 def from_template(tid: str) -> dict[str, Any]:
@@ -264,8 +265,10 @@ def _season_ok(df: dict[str, Any], d: date, ctx: dict[str, Any]) -> bool:
     if not s:
         return True
     if s.startswith("jz:"):
-        return seasons.jahreszeit(d) == s[3:]
-    return ctx.get("vis") == s[4:]
+        return cast("bool", seasons.jahreszeit(d) == s[3:])
+
+    return cast("bool", ctx.get("vis") == s[4:])
+
 
 
 def _eligible(df: dict[str, Any], persons: dict[str, Any]) -> list[str]:
@@ -417,7 +420,8 @@ def claim(insts: dict[str, Any], defs: dict[str, Any], persons: dict[str, Any], 
         raise ValueError("not_allowed")
     inst["pid"] = pid
     inst["claimed_at"] = ts
-    return inst
+    return cast("dict[str, Any]", inst)
+
 
 
 def points(df: dict[str, Any], size_points: dict[str, Any]) -> int:

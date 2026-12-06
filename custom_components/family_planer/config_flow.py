@@ -6,7 +6,7 @@ Options are grouped by module:
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
@@ -197,7 +197,8 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
         return self.config_entry.runtime_data
 
     def _de(self) -> bool:
-        return self._planner.lang == "de"
+        return cast("bool", self._planner.lang == "de")
+
 
     def _done(self, reload: bool) -> ConfigFlowResult:
         if reload:

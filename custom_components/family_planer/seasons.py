@@ -5,7 +5,7 @@ knows when each event takes place, how many days before it starts to show, and w
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 from datetime import date, timedelta
 import re
@@ -113,7 +113,9 @@ def _ranges(year: int) -> dict[str, tuple[date, date]]:
     """(first, last) day of every date-based event of one year (Fasnacht and long seasons span several days)."""
     e = easter(year)
     a1 = advent(year, 1)
-    one = lambda d: (d, d)  # noqa: E731
+    def one(d: date) -> tuple[date, date]:
+        return (d, d)
+
     return {
         "neujahr": one(date(year, 1, 1)), "berchtoldstag": one(date(year, 1, 2)), "dreikoenig": one(date(year, 1, 6)),
         "valentin": one(date(year, 2, 14)), "fasnacht": (e - timedelta(days=52), e - timedelta(days=47)),
@@ -250,7 +252,7 @@ def clean_settings(raw: Any) -> dict[str, Any]:
     events = {}
     for key, val in ev_in.items():
         if key in EVENTS and isinstance(val, dict):
-            item = {"on": bool(val.get("on", True))}
+            item: dict[str, Any] = {"on": bool(val.get("on", True))}
             if val.get("lead") is not None:
                 item["lead"] = validate.integer(val.get("lead"), 0, 30, 3)
             events[key] = item
@@ -286,19 +288,23 @@ def clean_settings(raw: Any) -> dict[str, Any]:
 def _lead(cfg: dict[str, Any], key: str) -> int:
     ov = (cfg.get("events") or {}).get(key) or {}
     if "lead" in ov:
-        return ov["lead"]
+        return cast("int", ov["lead"])
+
     kind = EVENTS[key][0]
     if key == "advent":  # the Christmas season starts on the 1st Advent itself
         return 0
     if kind == "school":
-        return cfg["lead_school"]
+        return cast("int", cfg["lead_school"])
+
     if kind in ("holiday", "custom", "couple"):
-        return cfg["lead_day"]
+        return cast("int", cfg["lead_day"])
+
     return 0
 
 
 def _on(cfg: dict[str, Any], key: str) -> bool:
-    return ((cfg.get("events") or {}).get(key) or {}).get("on", True)
+    return cast("bool", ((cfg.get("events") or {}).get(key) or {}).get("on", True))
+
 
 
 # ---------------------------------------------------------------------------------------------- resolution
@@ -306,7 +312,7 @@ def _on(cfg: dict[str, Any], key: str) -> bool:
 
 def occurrences(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | None = None, persons: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Every event that is shown today (lead included): [{"key", "kind", "start", "end", "show", "pid"?}]."""
-    out = []
+    out: list[dict[str, Any]] = []
     for year in (today.year - 1, today.year, today.year + 1):
         for key, (s, e) in _ranges(year).items():
             if key in ("weihnachten", "advent") and cfg.get("christmas_start") == "dec1":
@@ -335,6 +341,7 @@ def occurrences(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] |
                 out.append({"key": "hochzeitstag" if key == "wedding" else "kennenlerntag", "start": d, "end": d,
                             "years": (year - md[2]) if md[2] else None})
     shown = []
+    o: dict[str, Any]
     for o in out:
         if not _on(cfg, o["key"]):
             continue
@@ -429,7 +436,7 @@ def resolve(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | Non
 def upcoming(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | None = None, persons: dict[str, Any] | None = None, days: int = 400) -> list[dict[str, Any]]:
     """Next events (settings page / year list): [{"key", "start", "end", "show", "kind"}]."""
     cfg = clean_settings(cfg)
-    out = []
+    out: list[dict[str, Any]] = []
     for year in (today.year, today.year + 1):
         for key, (s, e) in _ranges(year).items():
             if key in ("weihnachten", "advent") and cfg.get("christmas_start") == "dec1":
@@ -443,7 +450,7 @@ def upcoming(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | No
             s = date.fromisoformat(r["start"])
             out.append({"key": r["key"], "kind": "school", "start": r["start"], "end": r["end"],
                         "show": (s - timedelta(days=_lead(cfg, r["key"]))).isoformat(), "on": _on(cfg, r["key"])})
-    out.sort(key=lambda o: o["start"])
+    out.sort(key=lambda o: str(o["start"]))
     return out[:80]
 
 

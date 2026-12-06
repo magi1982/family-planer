@@ -13,7 +13,7 @@ history:  {iso_date: {person_id: {"done": n, "total": n, "missed": [titles], "ti
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import cast, Any
 
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -49,7 +49,8 @@ def day_rule(rule: dict[str, Any] | None) -> dict[str, Any]:
 
 def rule_active(rule: dict[str, Any], d: date) -> bool:
     r = day_rule(rule)
-    return week_index(d) % r["every"] == r["offset"]
+    return cast("bool", week_index(d) % r["every"] == r["offset"])
+
 
 
 @dataclass(frozen=True)
@@ -257,7 +258,8 @@ def awards(stats: dict[str, dict[str, Any]], fair: bool = False) -> dict[str, li
     """
     wk, mk = ("week_fair", "month_fair") if fair else ("week", "month")
     res: dict[str, list[dict[str, Any]]] = {pid: [] for pid in stats}
-    rate = lambda x: x[0] / x[1] if x[1] else -1  # noqa: E731
+    def rate(x: tuple[int, int] | list[int]) -> float:
+        return x[0] / x[1] if x[1] else -1
 
     def best(key: str, min_total: int) -> list[str]:
         cand = [p for p, s in stats.items() if s[key][1] >= min_total]
@@ -298,7 +300,7 @@ def validate_chore(chore: dict[str, Any], persons: dict[str, Any]) -> dict[str, 
             if str(day) in {"1", "2", "3", "4", "5", "6", "7"}:
                 clean[str(day)] = day_rule(rule)
         assign[pid] = clean
-    out = {"title": title[:120], "assign": assign}
+    out: dict[str, Any] = {"title": title[:120], "assign": assign}
     sched = _schedule.validate(chore.get("schedule"), date.today())
     if sched:
         out.update(assign={}, schedule=sched, rotate=bool(chore.get("rotate")),
