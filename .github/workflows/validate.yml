@@ -47,12 +47,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Logic tests first (without the Home Assistant test plugin), coverage collected
+        run: pip install pytest pytest-cov && pytest -q tests -p no:cacheprovider --cov
       - name: Install Home Assistant test tools
         run: pip install -r requirements_test.txt
       - name: Tests inside Home Assistant (coverage ≥ 95 %, setup dialog 100 %)
         run: >-
-          pytest -q tests tests_ha -p no:cacheprovider
-          --cov --cov-report=term-missing --cov-fail-under=95
+          pytest -q tests_ha -p no:cacheprovider
+          --cov --cov-append --cov-report=term-missing --cov-fail-under=95
       - name: Setup dialog fully covered
         if: always()
         run: coverage report --include="*/config_flow.py" --fail-under=100
