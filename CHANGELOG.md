@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.1 – 2026-12-06
+### Fixed
+- **Chore plan:** the search field was black in the light design. It now uses the colours of the chosen design.
+### Tests
+- The search field of the chore plan follows the design colours.
+
 ## 0.24.0 – 2026-12-06
 ### Changed
 - **Quality scale Platinum (self-assessed):** strict typing of the whole integration (`mypy --strict`), more than 95 % test coverage inside Home Assistant and 100 % for the setup and options dialogs. The CI checks all three on every change.

@@ -130,3 +130,11 @@ def test_all_view_also_hides_done_special_chores_and_todos():
     assert "const hideDone = isT && modeX === 'alle'" in CARDS  # never in "Chores" / "Extras"
     assert "const HIDE_DONE_MS = 30000;" in CARDS  # done items stay 30 s, then leave
     assert CARDS.count("this._markDone(") >= 3  # chores, special chores and to-dos
+
+
+def test_plan_search_field_follows_the_design():
+    # 0.24.1: the search field in the chore plan was always black (also in the light design)
+    import re
+    fields = re.findall(r"\.fq\{[^}]*\}", CARDS)
+    assert fields and all("background:var(--fp-bg3" in f for f in fields)
+    assert "#1b1b1b" not in "".join(fields)
