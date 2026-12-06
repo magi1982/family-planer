@@ -59,8 +59,13 @@ async def test_holidays_from_calendar(hass: HomeAssistant, loaded: MockConfigEnt
     await planner.async_update_person(lea, {"calendar": "calendar.lea"})
     await planner.async_refresh_away(apply=True, rescan=True)
     await hass.async_block_till_done()
-    assert planner.away.get(lea)
     assert planner.vacation_settings()["words"]
+    assert planner.vacation_review, planner.vacation_review
+    key = planner.vacation_review[0]["key"]
+    await planner.async_vacation_decide(key, "away", family=True, label="ferien")
+    await planner.async_refresh_away(apply=True)
+    assert planner.away.get(lea)
+    await planner.async_vacation_decide(key, None)
     # the timer for the next change and its retry run without errors
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(days=4))
     await hass.async_block_till_done()
