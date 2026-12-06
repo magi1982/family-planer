@@ -37,7 +37,7 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-04-tierchen.png" width="100%" alt="Tierchen"><br><b>Tierchen</b><br><sub>Jedes Kind zieht mit den Punkten aus erledigten Ämtli ein Tierchen gross.</sub></td>
-    <td width="50%"></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-05-stundenplan.png" width="100%" alt="Schule &amp; Stundenplan"><br><b>Schule &amp; Stundenplan</b><br><sub>Jede Lektion mit Zimmer, aus dem Schulkalender oder aus festen Zeiten. An Ferientagen nichts.</sub></td>
   </tr>
 </table>
 
