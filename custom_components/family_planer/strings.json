@@ -84,9 +84,9 @@
           "reliability_days": "Calculate reliability over",
           "school_gap": "Lunch at home from",
           "todo_confirm": "To-dos: confirm completion",
-          "todo_points": "To-dos: default coins",
           "todo_keep_days": "To-dos: show finished ones for",
-          "school_window": "Show school only around school time"
+          "school_window": "Show school only around school time",
+          "todo_size": "To-dos: default size"
         },
         "data_description": {
           "rollover_time": "Until this time the previous day's chores can still be ticked off; afterwards open ones count as missed and the new day starts.",
@@ -96,9 +96,9 @@
           "reliability_days": "Number of days for each person's percentage (default 30).",
           "school_gap": "From this many minutes between two lessons the school day is split into two blocks (leave/home per block). 0 = automatic: at least 45 minutes or twice the travel time plus 15 minutes.",
           "todo_confirm": "To-dos without a date are only ticked off after the question \"Mark as done?\" (chores still with one tap).",
-          "todo_points": "Coins for a finished to-do (0 = none). Own coins per to-do only with the parent PIN. To-dos do not count towards the fair day value.",
           "todo_keep_days": "How long finished to-dos stay visible (0 = until the next day change).",
-          "school_window": "Minutes before leaving and after being home in which the school block is shown in the planner (\"All\" view). Outside this window it is hidden. 0 = always show."
+          "school_window": "Minutes before leaving and after being home in which the school block is shown in the planner (\"All\" view). Outside this window it is hidden. 0 = always show.",
+          "todo_size": "How many coins a new to-do gives. Small, medium and large follow the coins of a full day of chores."
         }
       },
       "person_add": {
@@ -462,6 +462,14 @@
         "standard": "Standard",
         "transparent": "Transparent",
         "glass": "Glass (frosted, like Apple)"
+      }
+    },
+    "todo_size": {
+      "options": {
+        "none": "No coins",
+        "s": "Small",
+        "m": "Medium",
+        "l": "Large"
       }
     }
   },

@@ -21,11 +21,13 @@ State in ``data["awards"]``::
 """
 from __future__ import annotations
 
+from typing import cast, Any
+
 import secrets
 from datetime import date, timedelta
 
 # id: icon, colour (confetti / medal), frame metal (avatar ring), confetti size, default points size, period
-META: dict[str, dict] = {
+META: dict[str, dict[str, Any]] = {
     "trophy": {"icon": "mdi:trophy", "color": "#D9E4F0", "metal": "platinum", "fx": "l", "size": "l", "period": "month"},
     "crown": {"icon": "mdi:crown", "color": "#F5C542", "metal": "gold", "fx": "m", "size": "m", "period": "week"},
     "perfect": {"icon": "mdi:star-four-points", "color": "#C9D1D9", "metal": "silver", "fx": "m", "size": "m", "period": "week"},
@@ -58,7 +60,7 @@ def new_id() -> str:
 
 
 # ------------------------------------------------------------------ settings
-def clean_settings(raw: dict | None) -> dict:
+def clean_settings(raw: dict[str, Any] | None) -> dict[str, Any]:
     """{"items": {id: {"on": bool, "size": size}}, "ontime_time": "HH:MM", "confetti": bool}"""
     raw = raw or {}
     items = raw.get("items") or {}
@@ -85,19 +87,19 @@ def _step(size: str, n: int) -> str:
 
 
 # ------------------------------------------------------------------ statistics over a date range
-def _range(start: date, end: date):
+def _range(start: date, end: date) -> Any:
     d = start
     while d <= end:
         yield d
         d += timedelta(days=1)
 
 
-def ontime_count(rec: dict, cutoff: str) -> int:
+def ontime_count(rec: dict[str, Any], cutoff: str) -> int:
     """Chores of a day record done in time: before their last day, or on it by the cutoff time (default 20:00)."""
     return int(rec.get("before", 0)) + sum(1 for t in rec.get("due_times", []) if t and t <= cutoff)
 
 
-def period_stats(history: dict, pid: str, start: date, end: date, cutoff: str = "20:00") -> dict:
+def period_stats(history: dict[str, Any], pid: str, start: date, end: date, cutoff: str = "20:00") -> dict[str, Any]:
     """done/total chores, fair day sum, days with chores, complete days and chores done in time in [start, end]."""
     done = total = days = complete = ontime = 0
     frac = 0.0
@@ -118,11 +120,11 @@ def period_stats(history: dict, pid: str, start: date, end: date, cutoff: str = 
             "ontime": ontime}
 
 
-def _ontime_rate(s: dict) -> float:
+def _ontime_rate(s: dict[str, Any]) -> float:
     return s["ontime"] / s["total"] if s["total"] >= ONTIME_MIN else -1
 
 
-def vol_week(st: dict, persons: list[str], monday: date) -> dict[str, list[str]]:
+def vol_week(st: dict[str, Any], persons: list[str], monday: date) -> dict[str, list[str]]:
     """Volunteer champion (most volunteer chores done) and rescuer (took the one open longest, at least a day)."""
     sunday = (monday + timedelta(days=6)).isoformat()
     week = [v for v in (st.get("vol") or {}).values() if monday.isoformat() <= v.get("day", "") <= sunday
@@ -136,7 +138,7 @@ def vol_week(st: dict, persons: list[str], monday: date) -> dict[str, list[str]]
             "rescue": sorted({v["pid"] for v in week if longest >= 1 and v.get("wait", 0) == longest})}
 
 
-def log_volunteer(data: dict, inst_id: str, inst: dict, done: bool, today: date) -> None:
+def log_volunteer(data: dict[str, Any], inst_id: str, inst: dict[str, Any], done: bool, today: date) -> None:
     """A volunteer chore was ticked off (or undone): remember who did it and how long it waited to be taken."""
     st = _state(data)
     if not done or inst.get("mode") not in ("free", None) or not inst.get("pid"):
@@ -153,17 +155,18 @@ def log_volunteer(data: dict, inst_id: str, inst: dict, done: bool, today: date)
         st["vol"].pop(k, None)
 
 
-def _rate(s: dict, fair: bool) -> float:
+def _rate(s: dict[str, Any], fair: bool) -> float:
     if fair:
         return s["frac"] / s["days"] if s["days"] else -1
     return s["done"] / s["total"] if s["total"] else -1
 
 
-def _enough(s: dict, fair: bool, n: int) -> bool:
-    return (s["days"] if fair else s["total"]) >= n
+def _enough(s: dict[str, Any], fair: bool, n: int) -> bool:
+    return cast("bool", (s["days"] if fair else s["total"]) >= n)
 
 
-def _best(stats: dict[str, dict], fair: bool, minimum: int) -> list[str]:
+
+def _best(stats: dict[str, dict[str, Any]], fair: bool, minimum: int) -> list[str]:
     cand = [p for p, s in stats.items() if _enough(s, fair, minimum)]
     if not cand:
         return []
@@ -171,21 +174,25 @@ def _best(stats: dict[str, dict], fair: bool, minimum: int) -> list[str]:
     if top <= 0:
         return []
     cand = [p for p in cand if _rate(stats[p], fair) == top]
-    amount = (lambda p: stats[p]["frac"]) if fair else (lambda p: stats[p]["done"])
+    def amount(p: str) -> float:
+        return float(stats[p]["frac"] if fair else stats[p]["done"])
+
     most = max(amount(p) for p in cand)
     return [p for p in cand if amount(p) == most]
 
 
-def week_winners(history: dict, persons: list[str], monday: date, fair: bool, cutoff: str = "20:00",
-                 st: dict | None = None) -> dict[str, list[str]]:
+def week_winners(history: dict[str, Any], persons: list[str], monday: date, fair: bool, cutoff: str = "20:00",
+                 st: dict[str, Any] | None = None) -> dict[str, list[str]]:
     """Weekly awards for the week starting on `monday` (Mon–Sun)."""
     sunday = monday + timedelta(days=6)
     stats = {p: period_stats(history, p, monday, sunday, cutoff) for p in persons}
     prev = {p: period_stats(history, p, monday - timedelta(days=7), monday - timedelta(days=1)) for p in persons}
     won: dict[str, list[str]] = {}
     won["crown"] = _best(stats, fair, 3)
-    amount = (lambda s: s["frac"]) if fair else (lambda s: s["done"])
-    most = max([amount(s) for s in stats.values()] or [0])
+    def amount(s: dict[str, Any]) -> float:
+        return float(s["frac"] if fair else s["done"])
+
+    most = max([amount(s) for s in stats.values()] or [0.0])
     bees = [p for p, s in stats.items() if most >= (3 if fair else 5) and amount(s) == most]
     won["bee"] = bees if len(bees) == 1 else []
     won["perfect"] = [p for p, s in stats.items() if s["total"] >= 5 and s["done"] == s["total"]]
@@ -206,14 +213,14 @@ def week_winners(history: dict, persons: list[str], monday: date, fair: bool, cu
     return won
 
 
-def month_winners(history: dict, persons: list[str], first: date, fair: bool) -> list[str]:
+def month_winners(history: dict[str, Any], persons: list[str], first: date, fair: bool) -> list[str]:
     last = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
     stats = {p: period_stats(history, p, first, last) for p in persons}
     return _best(stats, fair, 10)
 
 
 # ------------------------------------------------------------------ evaluation
-def _state(data: dict) -> dict:
+def _state(data: dict[str, Any]) -> dict[str, Any]:
     st = data.setdefault("awards", {})
     for key, default in (("holders", {}), ("since", {}), ("diamond", {}), ("milestone", {}), ("day_done", {}),
                          ("celebrations", []), ("counted", {}), ("vol", {}), ("full_counted", {}), ("full_level", {})):
@@ -229,10 +236,11 @@ def _state(data: dict) -> dict:
             if e.get("kind") == "award" and ref.startswith("award:") and ref.count(":") >= 3:
                 aid = ref.split(":")[1]
                 st["wins"][ref] = {"pid": e.get("pid"), "aid": aid, "day": str(e.get("ts") or "")[:10]}
-    return st
+    return cast("dict[str, Any]", st)
 
 
-def log_win(st: dict, ref: str, pid: str, aid: str, today: date) -> None:
+
+def log_win(st: dict[str, Any], ref: str, pid: str, aid: str, today: date) -> None:
     """Remember a win for the statistics (idempotent per ref); keeps WINS_KEEP_DAYS."""
     wins = st.setdefault("wins", {})
     if ref not in wins:
@@ -242,7 +250,7 @@ def log_win(st: dict, ref: str, pid: str, aid: str, today: date) -> None:
         wins.pop(k, None)
 
 
-def _celebrate(st: dict, pid: str | None, kind: str, fx: str, color: str, ts: str, today: date, value=None) -> dict | None:
+def _celebrate(st: dict[str, Any], pid: str | None, kind: str, fx: str, color: str, ts: str, today: date, value: Any=None) -> dict[str, Any] | None:
     if fx in ("none", None):
         return None
     if fx in ("m", "l") and pid is not None:
@@ -258,8 +266,8 @@ def _celebrate(st: dict, pid: str | None, kind: str, fx: str, color: str, ts: st
     return c
 
 
-def _win(data: dict, st: dict, aid: str, pid: str, period: str, cfg: dict, day_points: int, ts: str, today: date,
-         ledger_add, value=None, color: str | None = None, size: str | None = None, fx: str | None = None) -> None:
+def _win(data: dict[str, Any], st: dict[str, Any], aid: str, pid: str, period: str, cfg: dict[str, Any], day_points: int, ts: str, today: date,
+         ledger_add: Any, value: Any=None, color: str | None = None, size: str | None = None, fx: str | None = None) -> None:
     item = cfg["items"][aid]
     pts = points_for(size or item["size"], day_points)
     ref = f"award:{aid}:{period}:{pid}"
@@ -270,8 +278,8 @@ def _win(data: dict, st: dict, aid: str, pid: str, period: str, cfg: dict, day_p
         _celebrate(st, pid, aid, fx or META[aid]["fx"], color or META[aid]["color"], ts, today, value)
 
 
-def evaluate(data: dict, today: date, streaks: dict[str, int], cfg: dict, fair: bool, day_points: int, ts: str,
-             ledger_add) -> dict:
+def evaluate(data: dict[str, Any], today: date, streaks: dict[str, int], cfg: dict[str, Any], fair: bool, day_points: int, ts: str,
+             ledger_add: Any) -> dict[str, Any]:
     """Hand out due awards (idempotent). `ledger_add(ledger, pid, pts, kind, ref, text, ts)` books points."""
     st = _state(data)
     history = data.get("history", {})
@@ -368,7 +376,7 @@ def evaluate(data: dict, today: date, streaks: dict[str, int], cfg: dict, fair: 
     return st
 
 
-def day_done(data: dict, pid: str, today: date, color: str, ts: str, cfg: dict) -> dict | None:
+def day_done(data: dict[str, Any], pid: str, today: date, color: str, ts: str, cfg: dict[str, Any]) -> dict[str, Any] | None:
     """Small confetti with the name when somebody finished every chore of the day (once per day)."""
     st = _state(data)
     if st["day_done"].get(pid) == today.isoformat():
@@ -380,10 +388,10 @@ def day_done(data: dict, pid: str, today: date, color: str, ts: str, cfg: dict) 
 
 
 # ------------------------------------------------------------------ display
-def person_awards(data: dict, streaks: dict[str, int]) -> dict[str, list[dict]]:
+def person_awards(data: dict[str, Any], streaks: dict[str, int]) -> dict[str, list[dict[str, Any]]]:
     """Awards per person for the dashboards, most valuable first, plus the frame metal of the avatar."""
     st = _state(data)
-    out: dict[str, list[dict]] = {pid: [] for pid in data.get("persons", {})}
+    out: dict[str, list[dict[str, Any]]] = {pid: [] for pid in data.get("persons", {})}
     for aid in IDS:
         for pid in st["holders"].get(aid, []):
             if pid not in out:
@@ -401,12 +409,12 @@ def person_awards(data: dict, streaks: dict[str, int]) -> dict[str, list[dict]]:
     return out
 
 
-def frame(awards_of_person: list[dict]) -> str | None:
+def frame(awards_of_person: list[dict[str, Any]]) -> str | None:
     metals = [META[a["id"]]["metal"] for a in awards_of_person if a["id"] in META and META[a["id"]]["metal"]]
     return max(metals, key=lambda m: METAL_RANK[m]) if metals else None
 
 
-def open_awards(data: dict, today: date, streaks: dict[str, int], fair: bool, cfg: dict) -> list[dict]:
+def open_awards(data: dict[str, Any], today: date, streaks: dict[str, int], fair: bool, cfg: dict[str, Any]) -> list[dict[str, Any]]:
     """Awards without a holder right now, with the person closest to winning (current week/month so far)."""
     st = _state(data)
     history = data.get("history", {})
@@ -419,13 +427,16 @@ def open_awards(data: dict, today: date, streaks: dict[str, int], fair: bool, cf
     for aid in IDS:
         if not cfg["items"][aid]["on"] or st["holders"].get(aid):
             continue
-        leader, value = None, None
+        leader: str | None = None
+        value: float | None = None
         if aid in ("crown", "climber", "perfect", "weekend"):
             best = _best(week, fair, 1)
             leader = best[0] if best else None
             value = round(_rate(week[leader], fair) * 100) if leader else None
         elif aid == "bee":
-            amount = (lambda p: week[p]["frac"]) if fair else (lambda p: week[p]["done"])
+            def amount(p: str) -> float:
+                return float(week[p]["frac"] if fair else week[p]["done"])
+
             leader = max(persons, key=amount, default=None)
             value = amount(leader) if leader else None
         elif aid == "ontime":
@@ -434,11 +445,13 @@ def open_awards(data: dict, today: date, streaks: dict[str, int], fair: bool, cf
             value = round(rate[leader] * 100) if leader and rate[leader] >= 0 else None
         elif aid in ("volunteer", "rescue"):
             w = [v for v in st["vol"].values() if v.get("day", "") >= monday.isoformat() and v.get("pid") in persons]
-            key = (lambda v: 1) if aid == "volunteer" else (lambda v: v.get("wait", 0))
+            def key(v: dict[str, Any]) -> int:
+                return 1 if aid == "volunteer" else int(v.get("wait", 0))
+
             score: dict[str, int] = {}
             for v in w:
                 score[v["pid"]] = score.get(v["pid"], 0) + key(v) if aid == "volunteer" else max(score.get(v["pid"], 0), key(v))
-            leader = max(score, key=score.get, default=None)
+            leader = max(score, key=lambda p: score[p], default=None)
             value = score.get(leader) if leader else None
         elif aid == "trophy":
             best = _best(month, fair, 1)

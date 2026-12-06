@@ -5,6 +5,8 @@ knows when each event takes place, how many days before it starts to show, and w
 """
 from __future__ import annotations
 
+from typing import cast, Any
+
 from datetime import date, timedelta
 import re
 
@@ -111,7 +113,9 @@ def _ranges(year: int) -> dict[str, tuple[date, date]]:
     """(first, last) day of every date-based event of one year (Fasnacht and long seasons span several days)."""
     e = easter(year)
     a1 = advent(year, 1)
-    one = lambda d: (d, d)  # noqa: E731
+    def one(d: date) -> tuple[date, date]:
+        return (d, d)
+
     return {
         "neujahr": one(date(year, 1, 1)), "berchtoldstag": one(date(year, 1, 2)), "dreikoenig": one(date(year, 1, 6)),
         "valentin": one(date(year, 2, 14)), "fasnacht": (e - timedelta(days=52), e - timedelta(days=47)),
@@ -158,9 +162,9 @@ def ferien_kind(title: str) -> str | None:
     return None
 
 
-def ferien_ranges(events: list[dict]) -> list[dict]:
+def ferien_ranges(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """School holidays from calendar events: [{"key", "start", "end"}] (end inclusive), duplicates merged."""
-    out: dict[tuple[str, str], dict] = {}
+    out: dict[tuple[str, str], dict[str, Any]] = {}
     for ev in events or []:
         key = ferien_kind(ev.get("summary") or "")
         if not key:
@@ -181,7 +185,7 @@ def ferien_ranges(events: list[dict]) -> list[dict]:
     return sorted(out.values(), key=lambda r: r["start"])
 
 
-def _md(value) -> tuple[int, int, int | None] | None:
+def _md(value: Any) -> tuple[int, int, int | None] | None:
     """'YYYY-MM-DD' or 'MM-DD' -> (month, day, year|None)."""
     s = str(value or "")
     m = re.match(r"^(?:(\d{4})-)?(\d{2})-(\d{2})$", s)
@@ -196,7 +200,7 @@ def _md(value) -> tuple[int, int, int | None] | None:
     return mo, d, y
 
 
-def clean_date(value) -> str:
+def clean_date(value: Any) -> str:
     """Birthday / anniversary as entered: 'YYYY-MM-DD' (year optional -> 'MM-DD'); invalid -> ''."""
     p = _md(value)
     if not p:
@@ -226,14 +230,14 @@ SURPRISES = ("off", "rare", "often")
 TAP_HINT = ("off", "activity", "always")   # the hanging "Tap!" neon sign: never, after activity, every 30 s
 
 
-def _short(val) -> str:
+def _short(val: Any) -> str:
     """A short name for the British Day dedication: plain text, no markup, at most 40 characters."""
     if not isinstance(val, str):
         return ""
     return "".join(c for c in val if c.isprintable() and c not in "<>&\"'`{}")[:40].strip()
 
 
-def _frost(val) -> int:
+def _frost(val: Any) -> int:
     """Frost threshold in degrees, -25 … 0, default -1."""
     try:
         num = int(float(val))
@@ -242,13 +246,13 @@ def _frost(val) -> int:
     return max(-25, min(0, num))
 
 
-def clean_settings(raw) -> dict:
+def clean_settings(raw: Any) -> dict[str, Any]:
     raw = raw if isinstance(raw, dict) else {}
     ev_in = raw.get("events") if isinstance(raw.get("events"), dict) else {}
     events = {}
     for key, val in ev_in.items():
         if key in EVENTS and isinstance(val, dict):
-            item = {"on": bool(val.get("on", True))}
+            item: dict[str, Any] = {"on": bool(val.get("on", True))}
             if val.get("lead") is not None:
                 item["lead"] = validate.integer(val.get("lead"), 0, 30, 3)
             events[key] = item
@@ -281,30 +285,34 @@ def clean_settings(raw) -> dict:
     }
 
 
-def _lead(cfg: dict, key: str) -> int:
+def _lead(cfg: dict[str, Any], key: str) -> int:
     ov = (cfg.get("events") or {}).get(key) or {}
     if "lead" in ov:
-        return ov["lead"]
+        return cast("int", ov["lead"])
+
     kind = EVENTS[key][0]
     if key == "advent":  # the Christmas season starts on the 1st Advent itself
         return 0
     if kind == "school":
-        return cfg["lead_school"]
+        return cast("int", cfg["lead_school"])
+
     if kind in ("holiday", "custom", "couple"):
-        return cfg["lead_day"]
+        return cast("int", cfg["lead_day"])
+
     return 0
 
 
-def _on(cfg: dict, key: str) -> bool:
-    return ((cfg.get("events") or {}).get(key) or {}).get("on", True)
+def _on(cfg: dict[str, Any], key: str) -> bool:
+    return cast("bool", ((cfg.get("events") or {}).get(key) or {}).get("on", True))
+
 
 
 # ---------------------------------------------------------------------------------------------- resolution
 
 
-def occurrences(cfg: dict, today: date, ferien: list[dict] | None = None, persons: dict | None = None) -> list[dict]:
+def occurrences(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | None = None, persons: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Every event that is shown today (lead included): [{"key", "kind", "start", "end", "show", "pid"?}]."""
-    out = []
+    out: list[dict[str, Any]] = []
     for year in (today.year - 1, today.year, today.year + 1):
         for key, (s, e) in _ranges(year).items():
             if key in ("weihnachten", "advent") and cfg.get("christmas_start") == "dec1":
@@ -333,6 +341,7 @@ def occurrences(cfg: dict, today: date, ferien: list[dict] | None = None, person
                 out.append({"key": "hochzeitstag" if key == "wedding" else "kennenlerntag", "start": d, "end": d,
                             "years": (year - md[2]) if md[2] else None})
     shown = []
+    o: dict[str, Any]
     for o in out:
         if not _on(cfg, o["key"]):
             continue
@@ -344,7 +353,7 @@ def occurrences(cfg: dict, today: date, ferien: list[dict] | None = None, person
     return shown
 
 
-def resolve(cfg: dict, today: date, ferien: list[dict] | None = None, persons: dict | None = None) -> dict:
+def resolve(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | None = None, persons: dict[str, Any] | None = None) -> dict[str, Any]:
     """The season the planner shows today and everything the frontend needs to draw it."""
     cfg = clean_settings(cfg)
     jz = jahreszeit(today)
@@ -365,7 +374,7 @@ def resolve(cfg: dict, today: date, ferien: list[dict] | None = None, persons: d
     # a birthday lead (person row) only shows on the day itself; long seasons are the fallback layer
     cands = [o for o in occ if not (o["key"] == "geburtstag" and o["start"] != today)]
 
-    def order(o):
+    def order(o: Any) -> Any:
         today_on = o["start"] <= today <= o["end"]
         return (rank.get(o["kind"], 9), not today_on, abs((o["start"] - today).days))
     cands.sort(key=order)
@@ -424,10 +433,10 @@ def resolve(cfg: dict, today: date, ferien: list[dict] | None = None, persons: d
     return base
 
 
-def upcoming(cfg: dict, today: date, ferien: list[dict] | None = None, persons: dict | None = None, days: int = 400) -> list[dict]:
+def upcoming(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | None = None, persons: dict[str, Any] | None = None, days: int = 400) -> list[dict[str, Any]]:
     """Next events (settings page / year list): [{"key", "start", "end", "show", "kind"}]."""
     cfg = clean_settings(cfg)
-    out = []
+    out: list[dict[str, Any]] = []
     for year in (today.year, today.year + 1):
         for key, (s, e) in _ranges(year).items():
             if key in ("weihnachten", "advent") and cfg.get("christmas_start") == "dec1":
@@ -441,11 +450,11 @@ def upcoming(cfg: dict, today: date, ferien: list[dict] | None = None, persons: 
             s = date.fromisoformat(r["start"])
             out.append({"key": r["key"], "kind": "school", "start": r["start"], "end": r["end"],
                         "show": (s - timedelta(days=_lead(cfg, r["key"]))).isoformat(), "on": _on(cfg, r["key"])})
-    out.sort(key=lambda o: o["start"])
+    out.sort(key=lambda o: str(o["start"]))
     return out[:80]
 
 
-def event_dates(today: date, ferien: list[dict] | None = None, cfg: dict | None = None) -> dict[str, list[date]]:
+def event_dates(today: date, ferien: list[dict[str, Any]] | None = None, cfg: dict[str, Any] | None = None) -> dict[str, list[date]]:
     """Start day of every event in the years around today (special chores anchor on these)."""
     cfg = clean_settings(cfg or {})
     out: dict[str, list[date]] = {}

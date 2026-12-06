@@ -184,3 +184,102 @@ def test_todo_without_person_refused():
 
 def test_todo_format():
     assert AL.format_todo({"person_id": "a", "size": "m"}, PERSONS) == "Wer: Lea\nGrösse: mittel"
+
+
+# ------------------------------------------------------------------ more text forms (0.24.0)
+
+@pytest.mark.parametrize(("desc", "key", "value"), [
+    ("Kommentar ohne Doppelpunkt\nWann: täglich", "anchor", {"t": "daily"}),
+    ("Tage: täglich", "anchor", {"t": "weekly", "days": [1, 2, 3, 4, 5, 6, 7]}),
+    ("Wann: einmal 2026-12-24", "anchor", {"t": "once", "d": "2026-12-24"}),
+    ("Wann: jährlich 12-24", "anchor", {"t": "yearly", "md": "12-24"}),
+    ("Wann: Wetter Regen", "anchor", {"t": "weather", "c": "rainy"}),
+    ("Wann: alle 10 Tage ab 2026-12-01", "anchor", {"t": "every", "n": 10, "d": "2026-12-01"}),
+    ("Wann: alle 3", "anchor", {"t": "every", "n": 21, "d": "2026-12-06"}),
+    ("Punkte: 12", "pts", 12),
+    ("Wer: jedes Kind", "mode", "each"),
+    ("Wer: Überraschung", "mode", "surprise"),
+    ("Saison: immer", "season", ""),
+    ("Saison: Sommer", "season", "jz:sommer"),
+])
+def test_sonder_more_forms(desc, key, value):
+    assert AL.parse_sonder("Spiel", desc, PERSONS, TODAY)[key] == value
+
+
+@pytest.mark.parametrize("desc", ["Wann: einmal", "Wann: jährlich bald", "Wann: Wetter Nebel"])
+def test_sonder_bad_when(desc):
+    with pytest.raises(AL.ParseError) as e:
+        AL.parse_sonder("Spiel", desc, PERSONS, TODAY)
+    assert e.value.key == "when"
+
+
+@pytest.mark.parametrize("anchor", [{"t": "daily"}, {"t": "every", "n": 14, "d": "2026-12-01"},
+                                    {"t": "every", "n": 10, "d": "2026-12-01"}, {"t": "once", "d": "2026-12-24"},
+                                    {"t": "yearly", "md": "12-24"}, {"t": "weather", "c": "snowy"}])
+def test_sonder_round_trip(anchor):
+    df = {"title": "X", "anchor": anchor, "size": "own", "pts": 7, "mode": "each"}
+    text = AL.format_sonder(df, PERSONS)
+    assert "Grösse: 7" in text and "Wer: jedes Kind" in text
+    assert AL.parse_sonder("X", text, PERSONS, TODAY)["anchor"]["t"] == anchor["t"]
+
+
+def test_merge_sonder_new_rhythm():
+    cur = {"title": "X", "anchor": {"t": "weekly", "days": [6]}, "end_md": "12-31", "next_wd": 3}
+    parsed = AL.parse_sonder("X", "Wann: Mo", PERSONS, TODAY)
+    out = AL.merge_sonder(cur, parsed, "Wann: Mo")
+    assert out["anchor"] == {"t": "weekly", "days": [1]} and "end_md" not in out and "next_wd" not in out
+
+
+@pytest.mark.parametrize(("when", "sched"), [
+    ("einmalig 2026-12-24", {"type": "once", "dates": ["2026-12-24"]}),
+    ("monatlich 15", {"type": "monthly", "mode": "day", "day": 15, "every": 1, "start": "2026-12-01"}),
+    ("jährlich 12-24", {"type": "yearly", "dates": ["12-24"]}),
+    ("alle 3 Monate ab 2026-12-01", {"type": "interval", "every": 3, "unit": "months", "start": "2026-12-01"}),
+    ("alle 10 Tage", {"type": "interval", "every": 10, "unit": "days", "start": "2026-12-06"}),
+])
+def test_chore_schedules_round_trip(when, sched):
+    c = AL.parse_chore("T", f"Wann: {when}\nWer: Lea\nDauer: 3\nAbwechselnd: ja", PERSONS, TODAY, 0)
+    assert c["schedule"] == sched and c["window"] == 3
+    text = AL.format_chore(c, PERSONS)
+    assert "Abwechselnd: ja" in text and "Dauer: 3 Tage" in text
+    assert AL.parse_chore("T", text, PERSONS, TODAY, 0)["schedule"]["type"] == sched["type"]
+
+
+@pytest.mark.parametrize(("desc", "key"), [
+    ("Wann: einmal\nWer: Lea", "when"), ("Wann: jährlich bald\nWer: Lea", "when"), ("Wann: irgendwann\nWer: Lea", "when"),
+    ("Wann: monatlich 1", "who"), ("Wer: Lea\nTage: Mo\nAlle: 2 Tage", "every"),
+])
+def test_chore_bad_text(desc, key):
+    with pytest.raises(AL.ParseError) as e:
+        AL.parse_chore("T", desc, PERSONS, TODAY, 0)
+    assert e.value.key == key
+
+
+def test_chore_empty_title_and_lines():
+    with pytest.raises(AL.ParseError):
+        AL.parse_chore("  ", "Wer: Lea", PERSONS, TODAY, 0)
+    c = AL.parse_chore("T", "Notiz\nLea: Mo\nNiemand: Di\nPunkte: 3", PERSONS, TODAY, 0)
+    assert set(c["assign"]) == {"a"}
+    text = AL.format_chore({**c, "assign": {**c["assign"], "b": {}}}, PERSONS)
+    assert "Punkte: 3" in text
+
+
+def test_format_chore_other_type_and_groups():
+    assert AL.format_chore({"schedule": {"type": "monthly", "mode": "weekday"}, "persons": ["a"]},
+                           PERSONS).startswith("Wann: (monthly)")
+    rule = {"every": 2, "offset": 0, "window": 1}
+    text = AL.format_chore({"assign": {"a": {"1": rule}, "b": {"3": {"every": 1, "offset": 0, "window": 1}}}}, PERSONS)
+    assert "Lea: Mo (alle 2 Wochen)" in text
+
+
+def test_todo_text_forms():
+    match = PT.match
+    assert AL.parse_todo("Zimmer", "Wer: Lea\nGrösse: keine", PERSONS, match) == (["a"], "Zimmer", "none")
+    assert AL.parse_todo("Lea Zimmer aufräumen", "Grösse: gross", PERSONS, match)[2] == "l"
+    for desc, key in (("Grösse: riesig\nWer: Lea", "size"), ("Wer: Niemand", "who")):
+        with pytest.raises(AL.ParseError) as e:
+            AL.parse_todo("Zimmer", desc, PERSONS, match)
+        assert e.value.key == key
+    with pytest.raises(AL.ParseError) as e:
+        AL.parse_todo("", "Wer: Lea", PERSONS, match)
+    assert e.value.key == "title"

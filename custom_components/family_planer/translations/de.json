@@ -84,9 +84,9 @@
           "reliability_days": "Zuverlässigkeit berechnen über",
           "school_gap": "Heimweg über Mittag ab",
           "todo_confirm": "To-dos: Erledigen bestätigen",
-          "todo_points": "To-dos: Standard-Münzen",
           "todo_keep_days": "To-dos: erledigte anzeigen für",
-          "school_window": "Schule nur rund um die Schulzeit zeigen"
+          "school_window": "Schule nur rund um die Schulzeit zeigen",
+          "todo_size": "To-dos: Standardgrösse"
         },
         "data_description": {
           "rollover_time": "Bis zu dieser Uhrzeit können Ämtli des Vortags noch abgehakt werden; danach zählen offene als „nicht gemacht“ und der neue Tag beginnt.",
@@ -96,9 +96,9 @@
           "reliability_days": "Anzahl Tage für die Prozentzahl bei jeder Person (Standard 30).",
           "school_gap": "Ab so vielen Minuten Pause zwischen zwei Lektionen wird der Schultag in zwei Blöcke geteilt (los/zuhause je Block). 0 = automatisch: mindestens 45 Minuten bzw. doppelter Schulweg plus 15 Minuten.",
           "todo_confirm": "To-dos ohne Datum werden erst nach der Frage „Als erledigt markieren?“ abgehakt (Ämtli weiterhin mit einem Tipp).",
-          "todo_points": "Münzen für ein erledigtes To-do (0 = keine). Eigene Münzen pro To-do nur mit Eltern-PIN. To-dos zählen nicht zum fairen Tageswert.",
           "todo_keep_days": "Wie lange erledigte To-dos noch sichtbar bleiben (0 = bis zum nächsten Tageswechsel).",
-          "school_window": "So viele Minuten vor dem Losgehen bis nach dem Heimkommen erscheint der Schulblock im Planer (Ansicht „Alles“). Sonst ist er ausgeblendet. 0 = immer anzeigen."
+          "school_window": "So viele Minuten vor dem Losgehen bis nach dem Heimkommen erscheint der Schulblock im Planer (Ansicht „Alles“). Sonst ist er ausgeblendet. 0 = immer anzeigen.",
+          "todo_size": "So viele Münzen gibt ein neues To-do. Klein, mittel und gross richten sich nach den Münzen eines ganzen Ämtli-Tages."
         }
       },
       "person_add": {
@@ -462,6 +462,14 @@
         "standard": "Standard",
         "transparent": "Transparent",
         "glass": "Glas (milchig, wie bei Apple)"
+      }
+    },
+    "todo_size": {
+      "options": {
+        "none": "Keine Münzen",
+        "s": "Klein",
+        "m": "Mittel",
+        "l": "Gross"
       }
     }
   },

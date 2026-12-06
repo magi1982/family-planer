@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Any
+from collections.abc import Callable
+from typing import cast, Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -47,7 +48,7 @@ class ReliabilitySensor(PersonEntity, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 0
 
-    def __init__(self, planner, person_id: str) -> None:
+    def __init__(self, planner: Any, person_id: str) -> None:
         super().__init__(planner, person_id, "reliability")
 
     def _stats(self) -> dict[str, Any]:
@@ -56,7 +57,8 @@ class ReliabilitySensor(PersonEntity, SensorEntity):
 
     @property
     def native_value(self) -> int:
-        return self._stats()["reliability"]
+        return cast("int", self._stats()["reliability"])
+
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -81,12 +83,13 @@ class PointsSensor(PersonEntity, SensorEntity):
     _attr_translation_key = "points"
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, planner, person_id: str) -> None:
+    def __init__(self, planner: Any, person_id: str) -> None:
         super().__init__(planner, person_id, "points")
 
     @property
     def native_value(self) -> int:
-        return self.planner.points()[self.person_id]["balance"]
+        return cast("int", self.planner.points()[self.person_id]["balance"])
+
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -100,13 +103,13 @@ class SchoolTimeSensor(PersonEntity, SensorEntity):
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
-    def __init__(self, planner, person_id: str, kind: str) -> None:
+    def __init__(self, planner: Any, person_id: str, kind: str) -> None:
         super().__init__(planner, person_id, f"school_{kind}")
         self.kind = kind
         self._attr_translation_key = f"school_{kind}"
-        self._timer = None
+        self._timer: Callable[[], None] | None = None
 
-    def _block(self) -> dict | None:
+    def _block(self) -> dict[str, Any] | None:
         return fp_school.next_block(self.planner.school_upcoming.get(self.person_id, []), dt_util.now(), self.kind)
 
     @property

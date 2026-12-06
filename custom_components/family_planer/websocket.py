@@ -20,12 +20,12 @@ RULE = vol.Schema({
 })
 
 
-def _planner(hass: HomeAssistant, msg: dict[str, Any]):
+def _planner(hass: HomeAssistant, msg: dict[str, Any]) -> Any:
     from . import get_planner  # avoid import cycle
     return get_planner(hass, msg.get("entry_id"))
 
 
-def _may_edit(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner) -> bool:
+def _may_edit(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner: Any) -> bool:
     """Plan/people/list changes: everyone, or admins only if the planner is set up that way."""
     if planner.settings.get("admin_only_edit") and not connection.user.is_admin:
         connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Only administrators may change this")
@@ -68,7 +68,7 @@ def _pin_error(connection: websocket_api.ActiveConnection, msg: dict[str, Any], 
     connection.send_error(msg["id"], "pin_" + res, PIN_ERRORS.get(res, res))
 
 
-def _unlocked(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner) -> bool:
+def _unlocked(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner: Any) -> bool:
     """Settings and reward changes: always the parent PIN (as a short-lived unlock token)."""
     if planner.pin_default:
         _pin_error(connection, msg, "change_required")
@@ -79,7 +79,7 @@ def _unlocked(connection: websocket_api.ActiveConnection, msg: dict[str, Any], p
     return False
 
 
-async def _parent(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner) -> bool:
+async def _parent(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner: Any) -> bool:
     """Approving rewards and changing points: an administrator, an unlock token or the parent PIN."""
     if connection.user.is_admin or (not planner.pin_default and _token_ok(planner.entry.entry_id, msg.get("token"))):
         return True
@@ -90,7 +90,7 @@ async def _parent(connection: websocket_api.ActiveConnection, msg: dict[str, Any
     return False
 
 
-def _change(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner) -> bool:
+def _change(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner: Any) -> bool:
     """Every change (plan, people, lists, to-dos, design, settings) needs the parent PIN since 0.9.0.
 
     Free without PIN: ticking off chores and to-dos, redeeming (asks the parents anyway), a person's picture.
@@ -488,7 +488,7 @@ ID = vol.All(str, vol.Length(max=40))
 DATA = vol.All(dict, vol.Length(max=60))
 
 
-def _reload_if(hass: HomeAssistant, planner, flags: set[str]) -> None:
+def _reload_if(hass: HomeAssistant, planner: Any, flags: set[str]) -> None:
     if "reload" in flags:
         hass.config_entries.async_schedule_reload(planner.entry.entry_id)
 

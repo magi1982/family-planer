@@ -5,14 +5,16 @@ entry = {"id", "text", "key", "rooms": [motion entity ids] (empty = any), "until
 """
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import datetime
 import secrets
 
 MAX_ENTRIES = 50
 
 
-def add(queue: list[dict], text: str, now: datetime, until: datetime, key: str | None = None,
-        rooms: list[str] | None = None, item: str | None = None) -> dict:
+def add(queue: list[dict[str, Any]], text: str, now: datetime, until: datetime, key: str | None = None,
+        rooms: list[str] | None = None, item: str | None = None) -> dict[str, Any]:
     """Add (or replace by key) a message; oldest entries are dropped beyond MAX_ENTRIES."""
     if key:
         queue[:] = [q for q in queue if q.get("key") != key]
@@ -23,13 +25,13 @@ def add(queue: list[dict], text: str, now: datetime, until: datetime, key: str |
     return entry
 
 
-def remove(queue: list[dict], key: str) -> int:
+def remove(queue: list[dict[str, Any]], key: str) -> int:
     before = len(queue)
     queue[:] = [q for q in queue if q.get("key") != key]
     return before - len(queue)
 
 
-def prune(queue: list[dict], now: datetime, items: dict) -> None:
+def prune(queue: list[dict[str, Any]], now: datetime, items: dict[str, Any]) -> None:
     """Drop expired messages and messages about chores that are already done."""
     keep = []
     for q in queue:
@@ -43,7 +45,7 @@ def prune(queue: list[dict], now: datetime, items: dict) -> None:
     queue[:] = keep
 
 
-def take(queue: list[dict], sensor: str | None, now: datetime, items: dict) -> list[str]:
+def take(queue: list[dict[str, Any]], sensor: str | None, now: datetime, items: dict[str, Any]) -> list[str]:
     """Messages to say now for motion at `sensor`; they are removed from the queue."""
     prune(queue, now, items)
     out, keep = [], []

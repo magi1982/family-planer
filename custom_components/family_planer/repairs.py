@@ -1,6 +1,8 @@
 """Repair issues: tell the user when a configured entity (calendar, list, sensor, speaker) is gone."""
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 
@@ -8,7 +10,7 @@ from .const import DOMAIN
 
 
 @callback
-def async_check_entities(hass: HomeAssistant, planner) -> None:
+def async_check_entities(hass: HomeAssistant, planner: Any) -> None:
     """Create one issue per missing entity, remove issues that are fixed."""
     st = planner.settings
     ann = st.get("announce") or {}
@@ -40,7 +42,7 @@ def async_check_entities(hass: HomeAssistant, planner) -> None:
 
 
 @callback
-def async_check_pin(hass: HomeAssistant, planner) -> None:
+def async_check_pin(hass: HomeAssistant, planner: Any) -> None:
     """Warn while the well-known start PIN 123456 is still active."""
     issue_id = f"default_pin_{planner.entry.entry_id}"
     if planner.pin_default:

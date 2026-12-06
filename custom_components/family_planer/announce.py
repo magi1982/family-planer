@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from datetime import datetime, time, timedelta
 import logging
-from typing import TYPE_CHECKING, Any
+from collections.abc import Callable
+from typing import cast, TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_ON
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
@@ -46,10 +47,10 @@ class Announcer:
     def __init__(self, hass: HomeAssistant, planner: FamilyPlanner) -> None:
         self.hass = hass
         self.planner = planner
-        self._unsub = None
+        self._unsub: Callable[[], None] | None = None
         self._last: datetime | None = None
         self._all_done_day: str | None = None
-        self._timers: list = []
+        self._timers: list[Any] = []
         self._praise_day: str | None = None
         self._bday_said: dict[str, int] = {}
         # with a motion sensor, timed announcements (evening summary, birthday lines) wait for the next motion
@@ -97,7 +98,7 @@ class Announcer:
             cancel()
         self._timers.clear()
 
-    def _home(self) -> list[tuple[str, dict]]:
+    def _home(self) -> list[tuple[str, dict[str, Any]]]:
         """Persons the announcements are for – without those marked away (holiday check)."""
         cfg = self.cfg
         p = self.planner
@@ -203,11 +204,12 @@ class Announcer:
 
     # ---------------------------------------------------------------- queue
     @property
-    def queue(self) -> list[dict]:
-        return self.planner.data.setdefault("queue", [])
+    def queue(self) -> list[dict[str, Any]]:
+        return cast("list[dict[str, Any]]", self.planner.data.setdefault("queue", []))
+
 
     def enqueue(self, text: str, until: datetime, key: str | None = None, rooms: list[str] | None = None,
-                item: str | None = None) -> dict | None:
+                item: str | None = None) -> dict[str, Any] | None:
         """Remember a one-off message for the next motion (only if the queue is switched on)."""
         cfg = self.cfg
         if not (cfg["enabled"] and cfg["queue"]) or not text:
@@ -262,7 +264,7 @@ class Announcer:
             await self._call("tts", "speak", {"entity_id": cfg["tts"], "media_player_entity_id": cfg["media_players"],
                                               "message": message, "cache": False})
 
-    async def _call(self, domain: str, service: str, data: dict) -> None:
+    async def _call(self, domain: str, service: str, data: dict[str, Any]) -> None:
         try:
             await self.hass.services.async_call(domain, service, data, blocking=True)
         except Exception as err:  # noqa: BLE001 - a missing speaker must not break the planner

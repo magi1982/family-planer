@@ -7,6 +7,8 @@ between 1 December and 6 January.
 """
 from __future__ import annotations
 
+from typing import Any
+
 import random
 from datetime import date, timedelta
 
@@ -102,7 +104,7 @@ EVENT_INFO.update({
 })
 # the scene of these events may be replaced by a fun day; holidays, customs, birthdays and anniversaries stay
 SOFT_KINDS = (None, "season", "school")
-_CACHE: dict[tuple, list[date]] = {}
+_CACHE: dict[tuple[Any, ...], list[date]] = {}
 
 
 def fixed_on(today: date) -> str | None:
@@ -113,7 +115,7 @@ def fixed_on(today: date) -> str | None:
     return None
 
 
-def uk_days(year: int, is_plain) -> list[date]:
+def uk_days(year: int, is_plain: Any) -> list[date]:
     """Ten random everyday days of the year (same for the whole year); is_plain(d) says if a day is an everyday day."""
     days = [date(year, 1, 1) + timedelta(days=i) for i in range((date(year + 1, 1, 1) - date(year, 1, 1)).days)]
     random.Random(year * 7919 + 13).shuffle(days)
@@ -128,7 +130,7 @@ def uk_days(year: int, is_plain) -> list[date]:
     return sorted(out)
 
 
-def dedicate(fun: dict, name: str) -> dict:
+def dedicate(fun: dict[str, Any] | None, name: str) -> dict[str, Any] | None:
     """British Day for someone: "This day is for <name> – a keepsake of the British roots." (name from the settings)"""
     if not fun or fun.get("key") != "uk" or not name:
         return fun
@@ -136,7 +138,7 @@ def dedicate(fun: dict, name: str) -> dict:
                             "en": f"This day is for {name} – a keepsake of the British roots. " + fun["info"]["en"]}}
 
 
-def info(key: str) -> dict:
+def info(key: str) -> dict[str, Any]:
     if key == "uk":
         k, icon, de, en, ide, ien = UK
         return {"key": k, "scene": True, "icon": icon, "label": {"de": de, "en": en}, "info": {"de": ide, "en": ien}}
@@ -144,7 +146,7 @@ def info(key: str) -> dict:
     return {"key": key, "scene": scene, "icon": icon, "label": {"de": de, "en": en}, "info": {"de": ide, "en": ien}}
 
 
-def pick(today: date, top_kind: str | None, fun_on: bool, uk_on: bool, is_plain, sig: str = "") -> dict | None:
+def pick(today: date, top_kind: str | None, fun_on: bool, uk_on: bool, is_plain: Any, sig: str = "") -> dict[str, Any] | None:
     """The fun day for today or None. top_kind: kind of the event that decides today's scene."""
     if fun_on:
         key = fixed_on(today)

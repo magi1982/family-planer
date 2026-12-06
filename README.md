@@ -55,6 +55,7 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 - [Custom dashboards](#custom-dashboards)
 - [Security & privacy](#security--privacy)
 - [Migrating from the prototype](#migrating-from-the-prototype)
+- [How it works, limits & troubleshooting](#how-it-works-limits--troubleshooting)
 - [Removal](#removal)
 - [Support](#support)
 
@@ -752,6 +753,38 @@ data:
   history: todo.amtli_verlauf
   settings: todo.familienplaner_einstellungen
 ```
+
+---
+
+## How it works, limits & troubleshooting
+
+### How data updates
+- Everything runs inside Home Assistant. Nothing is sent to the internet.
+- The planner reacts to changes (push). It does not poll.
+- Calendars are read at the day change, after a holiday decision and every 30 minutes (setting *Holidays*).
+- Lists are read when the to-do entity changes. The *Refresh* button reads all calendars and lists again.
+
+### Use cases
+- A wall tablet in the kitchen: today's chores, events and lists for the whole family.
+- Children tick off chores and collect coins for real rewards. Parents approve with the PIN.
+- An automation adds a chore or a to-do through the admin lists or the services.
+
+### Known limitations
+- The planner needs the Home Assistant frontend. A phone or tablet with the companion app works best.
+- AI sorting of lists needs an *AI task* entity. Without it, the planner sorts by keywords only.
+- Holidays are found by words in the event title (for example "Ferien"). Other titles are not found.
+- Photos are stored in `config/family_planer/` and are served without login, with unguessable names.
+
+### Troubleshooting
+- **The cards do not show:** clear the browser cache. Then reload the page.
+- **A calendar or list stays empty:** open *Settings → Status* in the planner. It shows when each sync last worked and the last error. Check the source integration.
+- **Changes ask for a PIN:** this is the parent PIN. The start PIN must be changed first (repair message).
+- **Something else:** download the diagnostics (*Settings → Devices & services → Family Planer → ⋮*). They contain no names. Open an [issue](https://github.com/magi1982/ha-family-planer/issues) and attach them.
+
+### Quality scale
+Family Planer follows the Home Assistant quality scale up to **Platinum** (self-assessed, see
+[quality_scale.yaml](custom_components/family_planer/quality_scale.yaml)): strict typing, more than 95 % test
+coverage inside Home Assistant, translated errors and repairs.
 
 ---
 

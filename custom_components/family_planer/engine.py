@@ -13,6 +13,8 @@ history:  {iso_date: {person_id: {"done": n, "total": n, "missed": [titles], "ti
 """
 from __future__ import annotations
 
+from typing import cast, Any
+
 from dataclasses import dataclass
 from datetime import date, timedelta
 import sys
@@ -36,7 +38,7 @@ def new_id() -> str:
     return uuid.uuid4().hex[:12]
 
 
-def day_rule(rule: dict | None) -> dict:
+def day_rule(rule: dict[str, Any] | None) -> dict[str, Any]:
     """Normalize a weekday rule to {"every", "offset", "window"}."""
     rule = rule or {}
     every = max(1, int(rule.get("every", 1) or 1))
@@ -45,9 +47,10 @@ def day_rule(rule: dict | None) -> dict:
     return {"every": every, "offset": offset, "window": window}
 
 
-def rule_active(rule: dict, d: date) -> bool:
+def rule_active(rule: dict[str, Any], d: date) -> bool:
     r = day_rule(rule)
-    return week_index(d) % r["every"] == r["offset"]
+    return cast("bool", week_index(d) % r["every"] == r["offset"])
+
 
 
 @dataclass(frozen=True)
@@ -62,7 +65,7 @@ class Due:
         return f"{self.chore_id}|{self.person_id}"
 
 
-def due_on(chores: dict, persons: dict, d: date, away: dict | None = None) -> list[Due]:
+def due_on(chores: dict[str, Any], persons: dict[str, Any], d: date, away: dict[str, Any] | None = None) -> list[Due]:
     """All chore assignments that start on date d (persons on holiday are skipped)."""
     wd = str(d.isoweekday())
     iso = d.isoformat()
@@ -85,7 +88,7 @@ def due_on(chores: dict, persons: dict, d: date, away: dict | None = None) -> li
     return out
 
 
-def planned_titles(chores: dict, person_id: str, d: date) -> list[dict]:
+def planned_titles(chores: dict[str, Any], person_id: str, d: date) -> list[dict[str, Any]]:
     """Chores planned to start on d for one person (used for future-day previews)."""
     wd = str(d.isoweekday())
     res = []
@@ -98,7 +101,7 @@ def planned_titles(chores: dict, person_id: str, d: date) -> list[dict]:
     return sorted(res, key=lambda x: x["title"].lower())
 
 
-def rollover(data: dict, today: date, away: dict | None = None) -> bool:
+def rollover(data: dict[str, Any], today: date, away: dict[str, Any] | None = None) -> bool:
     """Bring data up to date for `today`. Idempotent. Returns True if anything changed.
 
     1. Items whose due date lies in the past are booked into history on their due date
@@ -179,7 +182,7 @@ def rollover(data: dict, today: date, away: dict | None = None) -> bool:
     return changed
 
 
-def active_items(items: dict, person_id: str | None, today: date) -> list[tuple[str, dict]]:
+def active_items(items: dict[str, Any], person_id: str | None, today: date) -> list[tuple[str, dict[str, Any]]]:
     """Items that can be worked on today (start <= today <= due)."""
     t = today.isoformat()
     res = [(iid, it) for iid, it in items.items()
@@ -188,7 +191,7 @@ def active_items(items: dict, person_id: str | None, today: date) -> list[tuple[
     return sorted(res, key=lambda x: (x[1].get("title", "").lower(), x[0]))
 
 
-def person_stats(history: dict, items: dict, person_id: str, today: date, days: int = 30, fair: bool = False) -> dict:
+def person_stats(history: dict[str, Any], items: dict[str, Any], person_id: str, today: date, days: int = 30, fair: bool = False) -> dict[str, Any]:
     """Reliability and streak. Items already done today count immediately; misses only count after their deadline.
 
     fair=True (points mode "fair"): every day weighs the same, however many chores it had – the rate is the
@@ -198,7 +201,7 @@ def person_stats(history: dict, items: dict, person_id: str, today: date, days: 
     act_today = active_items(items, person_id, today)
     today_complete = bool(act_today) and all(it.get("done") for _, it in act_today)
 
-    def window_fair(n: int) -> list:
+    def window_fair(n: int) -> list[Any]:
         # today only counts once it is complete (an unfinished day is not a miss yet)
         total, count = (1.0, 1) if today_complete else (0.0, 0)
         for i in range(1, n + 1):
@@ -247,15 +250,16 @@ AWARDS = {
 }
 
 
-def awards(stats: dict[str, dict], fair: bool = False) -> dict[str, list[dict]]:
+def awards(stats: dict[str, dict[str, Any]], fair: bool = False) -> dict[str, list[dict[str, Any]]]:
     """Awards move between persons depending on recent history.
 
     fair=True: crown, trophy and busy bee compare days (average daily rate / sum of daily rates), not chore counts,
     so somebody with 2 chores a day has the same chance as somebody with 6.
     """
     wk, mk = ("week_fair", "month_fair") if fair else ("week", "month")
-    res: dict[str, list[dict]] = {pid: [] for pid in stats}
-    rate = lambda x: x[0] / x[1] if x[1] else -1  # noqa: E731
+    res: dict[str, list[dict[str, Any]]] = {pid: [] for pid in stats}
+    def rate(x: tuple[int, int] | list[int]) -> float:
+        return x[0] / x[1] if x[1] else -1
 
     def best(key: str, min_total: int) -> list[str]:
         cand = [p for p, s in stats.items() if s[key][1] >= min_total]
@@ -282,12 +286,12 @@ def awards(stats: dict[str, dict], fair: bool = False) -> dict[str, list[dict]]:
     return res
 
 
-def validate_chore(chore: dict, persons: dict) -> dict:
+def validate_chore(chore: dict[str, Any], persons: dict[str, Any]) -> dict[str, Any]:
     """Sanitize a chore coming from the UI / services."""
     title = str(chore.get("title", "")).strip()
     if not title:
         raise ValueError("title must not be empty")
-    assign: dict = {}
+    assign: dict[str, Any] = {}
     for pid, days in (chore.get("assign") or {}).items():
         if pid not in persons:
             continue
@@ -296,7 +300,7 @@ def validate_chore(chore: dict, persons: dict) -> dict:
             if str(day) in {"1", "2", "3", "4", "5", "6", "7"}:
                 clean[str(day)] = day_rule(rule)
         assign[pid] = clean
-    out = {"title": title[:120], "assign": assign}
+    out: dict[str, Any] = {"title": title[:120], "assign": assign}
     sched = _schedule.validate(chore.get("schedule"), date.today())
     if sched:
         out.update(assign={}, schedule=sched, rotate=bool(chore.get("rotate")),

@@ -8,6 +8,8 @@ state data["levels"][pid] = {"season": iso, "level": n, "best": {season: n}, "un
 """
 from __future__ import annotations
 
+from typing import cast, Any
+
 from datetime import date
 
 DIAMOND_DAYS = 243   # level 16 after ~10 months at ~80 %
@@ -38,7 +40,7 @@ UNLOCKS = {
 UNLOCK_IDS = {x for v in UNLOCKS.values() for x in v}
 
 
-def full_day(game: dict) -> float:
+def full_day(game: dict[str, Any]) -> float:
     return max(1.0, float(game.get("day_points", 30)) + float(game.get("day_bonus", 0)) + float(game.get("streak_bonus", 0)) / 7)
 
 
@@ -47,13 +49,14 @@ def days_for(level: int) -> float:
     if level <= 1:
         return 0.0
     if level <= 16:
-        return DIAMOND_DAYS * ((level - 1) / 15) ** 1.6
+        return cast("float", DIAMOND_DAYS * ((level - 1) / 15) ** 1.6)
+
     if level <= 21:
         return DIAMOND_DAYS + (RUBY_DAYS - DIAMOND_DAYS) * (level - 16) / 5
     return RUBY_DAYS + RUBY_STEP * (level - 21)
 
 
-def threshold(level: int, game: dict) -> int:
+def threshold(level: int, game: dict[str, Any]) -> int:
     return round(days_for(level) * full_day(game))
 
 
@@ -65,7 +68,7 @@ def tier(level: int) -> tuple[str, str]:
     return name, color
 
 
-def level_for(xp: int, game: dict) -> int:
+def level_for(xp: int, game: dict[str, Any]) -> int:
     n = 1
     while xp >= threshold(n + 1, game) and n < 999:
         n += 1
@@ -92,13 +95,13 @@ def season_start(today: date, start_md: str = "08-01") -> date:
 XP_KINDS = ("chore", "fair", "bonus", "streak", "todo", "sonder", "award", "adjust")
 
 
-def xp(ledger: list[dict], pid: str, start: date) -> int:
+def xp(ledger: list[dict[str, Any]], pid: str, start: date) -> int:
     """Points earned in this season (level bonuses and redeemed rewards do not count)."""
     s = start.isoformat()
     return sum(e["pts"] for e in ledger if e["pid"] == pid and e["kind"] in XP_KINDS and e["pts"] > 0 and e["ts"][:10] >= s)
 
 
-def info(points: int, game: dict, lang: str) -> dict:
+def info(points: int, game: dict[str, Any], lang: str) -> dict[str, Any]:
     n = level_for(points, game)
     floor, nxt = threshold(n, game), threshold(n + 1, game)
     t, color = tier(n)
@@ -106,7 +109,7 @@ def info(points: int, game: dict, lang: str) -> dict:
             "progress": round((points - floor) / max(1, nxt - floor) * 100)}
 
 
-def evaluate(data: dict, today: date, game: dict, start_md: str, ts: str, add, bonus_on: bool = True) -> list[dict]:
+def evaluate(data: dict[str, Any], today: date, game: dict[str, Any], start_md: str, ts: str, add: Any, bonus_on: bool = True) -> list[dict[str, Any]]:
     """Level ups since the last call: bonus points (kind "level", idempotent per season and level) and unlocks.
 
     Returns [{"pid", "level", "tier", "color", "bonus", "unlocks"}] for the celebrations. The very first run only
@@ -148,7 +151,7 @@ def evaluate(data: dict, today: date, game: dict, start_md: str, ts: str, add, b
     return ups
 
 
-def view(data: dict, pid: str, game: dict, today: date, start_md: str, lang: str) -> dict:
+def view(data: dict[str, Any], pid: str, game: dict[str, Any], today: date, start_md: str, lang: str) -> dict[str, Any]:
     st = (data.get("levels") or {}).get(pid) or {}
     pts = xp(data.get("ledger", []), pid, season_start(today, start_md))
     return {**info(pts, game, lang), "xp": pts, "unlocked": list(st.get("unlocked") or []),

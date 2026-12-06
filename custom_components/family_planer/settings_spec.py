@@ -19,7 +19,7 @@ NAV_IDS = ("planer", "listen", "belohnungen", "statistik", "tierchen", "einstell
 NAV_DEFAULT = {"order": ["planer", "listen", "belohnungen", "statistik", "tierchen", "einstellungen", "aemtliplan"], "hidden": ["aemtliplan"]}
 
 
-def clean_nav(raw) -> dict:
+def clean_nav(raw: Any) -> dict[str, Any]:
     """Order and visibility of the navigation buttons; settings can never be hidden (way back in)."""
     raw = raw if isinstance(raw, dict) else {}
     order = list(dict.fromkeys(x for x in (raw.get("order") or []) if x in NAV_IDS))
@@ -48,16 +48,16 @@ class SettingsError(ValueError):
         self.key = key
 
 
-def _bool(data: dict, key: str, cur: Any) -> bool:
+def _bool(data: dict[str, Any], key: str, cur: Any) -> bool:
     return bool(data[key]) if key in data else bool(cur)
 
 
-def general(data: dict, cur: dict) -> tuple[dict, set[str]]:
+def general(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     panel = cur.get("panel") or {}
-    patch = {
+    patch: dict[str, Any] = {
         "modules": {m: _bool(data.get("modules") or {}, m, (cur.get("modules") or {}).get(m, True)) for m in MODULES},
         "language": data.get("language") if data.get("language") in LANGUAGES else (cur.get("language") or "auto"),
-        "theme": data.get("theme") if data.get("theme") in THEMES else THEME_MIGRATE.get(cur.get("theme"), cur.get("theme") if cur.get("theme") in THEMES else "ha"),
+        "theme": data.get("theme") if data.get("theme") in THEMES else THEME_MIGRATE.get(str(cur.get("theme")), cur.get("theme") if cur.get("theme") in THEMES else "ha"),
         "style": data.get("style") if data.get("style") in STYLES else (cur.get("style") if cur.get("style") in STYLES else "standard"),
         "nav": clean_nav(data["nav"]) if "nav" in data else clean_nav(cur.get("nav")),
         "nav_title": _bool(data, "nav_title", cur.get("nav_title", False)),
@@ -93,7 +93,7 @@ def general(data: dict, cur: dict) -> tuple[dict, set[str]]:
     return patch, flags
 
 
-def vacation(data: dict, cur: dict) -> tuple[dict, set[str]]:
+def vacation(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     words = data.get("words", cur.get("words", []))
     if isinstance(words, str):
         words = words.replace(";", ",").split(",")
@@ -112,7 +112,7 @@ def vacation(data: dict, cur: dict) -> tuple[dict, set[str]]:
     return {"vacation": new}, flags
 
 
-def clean_levels(raw) -> dict:
+def clean_levels(raw: Any) -> dict[str, Any]:
     """{"season_start": "MM-DD" (start of the school year), "bonus": bool (extra points per level)}"""
     raw = raw if isinstance(raw, dict) else {}
     md = str(raw.get("season_start") or "08-01")
@@ -132,7 +132,7 @@ _COIN_LETTER = re.compile(r"^[A-Za-z0-9ÄÖÜ]$")
 STATS_PERIODS = ("w", "m", "q")
 
 
-def clean_stats(raw) -> dict:
+def clean_stats(raw: Any) -> dict[str, Any]:
     """Statistics page: {"compare": kids see "who did what" for everybody, "practice": show "still practising",
     "period": default period w/m/q}"""
     raw = raw if isinstance(raw, dict) else {}
@@ -140,7 +140,7 @@ def clean_stats(raw) -> dict:
             "period": raw.get("period") if raw.get("period") in STATS_PERIODS else "w"}
 
 
-def clean_coin(raw) -> dict:
+def clean_coin(raw: Any) -> dict[str, Any]:
     """{"show": bool (points as a coin), "letter": one letter or digit on the coin, "" = small star}"""
     raw = raw if isinstance(raw, dict) else {}
     letter = str(raw.get("letter") or "").strip()[:1].upper()
@@ -153,7 +153,7 @@ PET_EGGS = ("rare", "normal", "often")
 PETS_DEFAULT = {"enabled": True, "adults": False, "wheel": True, "speed": "normal", "decay": "slow", "eggs": "normal"}
 
 
-def clean_pets(raw) -> dict:
+def clean_pets(raw: Any) -> dict[str, Any]:
     """Tierchen: on/off for the family, start state for grown-ups, daily wheel, growth speed, how fast needs sink, new eggs."""
     raw = raw if isinstance(raw, dict) else {}
     d = PETS_DEFAULT
@@ -164,15 +164,15 @@ def clean_pets(raw) -> dict:
             "eggs": raw.get("eggs") if raw.get("eggs") in PET_EGGS else d["eggs"]}
 
 
-def pets(data: dict, cur: dict) -> tuple[dict, set[str]]:
+def pets(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     return {"pets": clean_pets({**cur, **{k: v for k, v in (data or {}).items() if k in PETS_DEFAULT}})}, set()
 
 
 SCREEN_STYLES = ("black", "clock")
-SCREEN_DEFAULT = {"enabled": False, "minutes": 5, "style": "black", "motion": []}
+SCREEN_DEFAULT: dict[str, Any] = {"enabled": False, "minutes": 5, "style": "black", "motion": []}
 
 
-def clean_screen(raw) -> dict:
+def clean_screen(raw: Any) -> dict[str, Any]:
     """Screen saver: black after some minutes without touch or motion; a motion sensor or a tap wakes it."""
     raw = raw if isinstance(raw, dict) else {}
     d = SCREEN_DEFAULT
@@ -185,7 +185,7 @@ def clean_screen(raw) -> dict:
             "motion": validate.entities(raw.get("motion", d["motion"]), ("binary_sensor",), limit=10)}
 
 
-def screen(data: dict, cur: dict) -> tuple[dict, set[str]]:
+def screen(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     return {"screen": clean_screen({**cur, **{k: v for k, v in (data or {}).items() if k in SCREEN_DEFAULT}})}, set()
 
 
@@ -210,44 +210,44 @@ HOUSE_DEFAULT = {"wall": "creme", "roof": "ziegel", "windows": "steg", "shutters
                  "width": "normal", "floors": "2", "roofform": "sattel", "chimney": "ja"}
 
 
-def clean_house(raw) -> dict:
+def clean_house(raw: Any) -> dict[str, Any]:
     """The house in the header: one choice per part; anything unknown falls back to today's house."""
     raw = raw if isinstance(raw, dict) else {}
     return {k: raw.get(k) if raw.get(k) in HOUSE_OPTIONS[k] else d for k, d in HOUSE_DEFAULT.items()}
 
 
-def house(data: dict, cur: dict) -> tuple[dict, set[str]]:
+def house(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     return {"house": clean_house({**cur, **{k: v for k, v in (data or {}).items() if k in HOUSE_DEFAULT}})}, set()
 
 
-def points(data: dict, cur_game: dict, cur_mode: str, cur_notify: list,
-           cur_value: float = 20, cur_currency: str = "CHF", cur_awards: dict | None = None,
-           cur_levels: dict | None = None, cur_coin: dict | None = None,
-           cur_stats: dict | None = None) -> tuple[dict, set[str]]:
-    game = {k: validate.integer(data.get(k, v), 0, 1000, v) for k, v in cur_game.items()}
+def points(data: dict[str, Any], cur_game: dict[str, Any], cur_mode: str, cur_notify: list[Any],
+           cur_value: float = 20, cur_currency: str = "CHF", cur_awards: dict[str, Any] | None = None,
+           cur_levels: dict[str, Any] | None = None, cur_coin: dict[str, Any] | None = None,
+           cur_stats: dict[str, Any] | None = None) -> tuple[dict[str, Any], set[str]]:
+    game: dict[str, Any] = {k: validate.integer(data.get(k, v), 0, 1000, v) for k, v in cur_game.items()}
     game["mode"] = data.get("mode") if data.get("mode") in MODES else cur_mode
     notify = validate.entities(data.get("reward_notify", cur_notify), ("notify",))
     value = validate.number(data.get("reward_value", cur_value), 0, 100000, cur_value)
     currency = validate.currency(data.get("currency", cur_currency), cur_currency)
     from .awards import clean_settings
     cur_aw = cur_awards or clean_settings(None)
-    raw = data.get("awards") if isinstance(data.get("awards"), dict) else {}
+    raw: dict[str, Any] = data["awards"] if isinstance(data.get("awards"), dict) else {}
     aw = clean_settings({"items": {**cur_aw["items"], **(raw.get("items") or {})},
                          "ontime_time": raw.get("ontime_time", cur_aw.get("ontime_time", "20:00")),
                          "confetti": raw.get("confetti", cur_aw["confetti"])})
     cur_lv = clean_levels(cur_levels)
-    raw_lv = data.get("levels") if isinstance(data.get("levels"), dict) else {}
+    raw_lv: dict[str, Any] = data["levels"] if isinstance(data.get("levels"), dict) else {}
     lv = clean_levels({**cur_lv, **raw_lv})
-    raw_coin = data.get("coin") if isinstance(data.get("coin"), dict) else {}
+    raw_coin: dict[str, Any] = data["coin"] if isinstance(data.get("coin"), dict) else {}
     coin = clean_coin({**clean_coin(cur_coin), **raw_coin})
-    raw_stats = data.get("stats") if isinstance(data.get("stats"), dict) else {}
+    raw_stats: dict[str, Any] = data["stats"] if isinstance(data.get("stats"), dict) else {}
     stats = clean_stats({**clean_stats(cur_stats), **raw_stats})
     return ({"gamification": game, "reward_notify": notify, "reward_value": value, "currency": currency, "awards": aw,
              "levels": lv, "coin": coin, "stats": stats},
             {"rebook"})
 
 
-def _times(raw) -> list[str]:
+def _times(raw: Any) -> list[str]:
     """'12:30, 18:30' or a list -> sorted unique HH:MM values (max 6)."""
     if isinstance(raw, str):
         raw = raw.split(",")
@@ -255,7 +255,7 @@ def _times(raw) -> list[str]:
     return sorted({x for x in out if x})[:6]
 
 
-def announce(data: dict, cur: dict, persons: dict) -> tuple[dict, set[str]]:
+def announce(data: dict[str, Any], cur: dict[str, Any], persons: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     new = {
         "enabled": _bool(data, "enabled", cur.get("enabled")),
         "motion": validate.entities(data.get("motion", cur.get("motion")), ("binary_sensor",)),
@@ -291,7 +291,7 @@ def announce(data: dict, cur: dict, persons: dict) -> tuple[dict, set[str]]:
     return {"announce": new}, {"reload"}
 
 
-def lists_settings(data: dict, cur: dict) -> tuple[dict, set[str]]:
+def lists_settings(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     patch = {
         "optimize_time": validate.hhmm(data.get("optimize_time"), cur.get("optimize_time") or "03:00"),
         "ai_task": validate.entity(data.get("ai_task", cur.get("ai_task")), ("ai_task",)),
@@ -300,7 +300,7 @@ def lists_settings(data: dict, cur: dict) -> tuple[dict, set[str]]:
     return patch, ({"reload"} if patch["optimize_time"] != (cur.get("optimize_time") or "03:00") else set())
 
 
-def todos(data: dict, cur: dict) -> tuple[dict, set[str]]:
+def todos(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     new = {"confirm": _bool(data, "confirm", cur.get("confirm", True)),
            "size": data.get("size") if data.get("size") in TODO_SIZES else cur.get("size", "s"),
            "keep_days": validate.integer(data.get("keep_days", cur.get("keep_days")), 0, 30, 1),
@@ -313,7 +313,7 @@ def todos(data: dict, cur: dict) -> tuple[dict, set[str]]:
 SUG_DEFAULTS = {"sug_enabled": True, "sug_from": "12:00", "pool": None, "pool_min": 24, "jacuzzi": None, "jacuzzi_min": 34}
 
 
-def seasons(data: dict, cur: dict) -> tuple[dict, set[str]]:
+def seasons(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     """Seasons & weather: design layer, lead days, weather entity, anniversaries and suggestions."""
     merged = {**cur, **{k: v for k, v in data.items() if k in seasons_mod.DEFAULTS}}
     clean = seasons_mod.clean_settings(merged)
@@ -328,11 +328,11 @@ def seasons(data: dict, cur: dict) -> tuple[dict, set[str]]:
     return {"seasons": clean}, {"season"}
 
 
-def sonder(data: dict, cur: dict) -> tuple[dict, set[str]]:
+def sonder(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
     return {"sonder_settings": sonder_mod.clean_settings({**cur, **data})}, {"sonder"}
 
 
-def school(data: dict) -> dict:
+def school(data: dict[str, Any]) -> dict[str, Any]:
     """{"calendar", "times": {"1": [[start, end], ...]}, "travel"} – overlapping or reversed blocks are refused."""
     times: dict[str, list[list[str]]] = {}
     for day, spans in (data.get("times") or {}).items():

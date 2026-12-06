@@ -23,6 +23,8 @@ Growth only comes from points the child puts in, pills and the wheel; evolving i
 """
 from __future__ import annotations
 
+from typing import cast, Any
+
 import random
 import re
 import secrets
@@ -96,7 +98,7 @@ FABEL_PITY_DAYS = 60    # a fable egg at the latest after this many spins withou
 DEV_PITY_SPINS = 24     # an evolution pill at the latest after this many spins without one (balance: tests/test_pets_balance.py)
 
 
-def prizes(eggs: str = "normal") -> tuple:
+def prizes(eggs: str = "normal") -> tuple[Any, ...]:
     """The 24 fields for an egg setting: egg fields are taken from (or given back to) the food fields."""
     want = EGG_MODES.get(eggs, 1)
     out = []
@@ -143,7 +145,7 @@ def thresholds(speed: str = "normal") -> tuple[int, ...]:
     return tuple(round(s * f) for s in STEPS)
 
 
-def next_need(pet: dict, speed: str = "normal") -> int | None:
+def next_need(pet: dict[str, Any], speed: str = "normal") -> int | None:
     """Growth needed for the next step (None = fully grown)."""
     if pet.get("end") or pet["step"] >= LAST_STEP:
         return None
@@ -151,7 +153,7 @@ def next_need(pet: dict, speed: str = "normal") -> int | None:
     return th[pet["step"] + 1] if pet["step"] + 1 < len(th) else None
 
 
-def ready(pet: dict, speed: str = "normal") -> bool:
+def ready(pet: dict[str, Any], speed: str = "normal") -> bool:
     need = next_need(pet, speed)
     return need is not None and pet["g"] >= need
 
@@ -160,19 +162,19 @@ def _now_iso(now: datetime) -> str:
     return now.replace(microsecond=0).isoformat()
 
 
-def new_egg(now: datetime, fabel: bool = False) -> dict:
+def new_egg(now: datetime, fabel: bool = False) -> dict[str, Any]:
     return {"kind": None, "fabel": bool(fabel), "step": 0, "g": 0, "look": {}, "name": "", "nick": "",
             "since": now.date().isoformat(), "v": {n: 70 for n in NEEDS}, "vt": _now_iso(now)}
 
 
-def new_state(now: datetime, on: bool = True) -> dict:
+def new_state(now: datetime, on: bool = True) -> dict[str, Any]:
     eid = new_id()
     return {"on": bool(on), "pts": 0, "base": None, "active": eid, "pets": {eid: new_egg(now)},
             "inv": {"futter": 3, "wasser": 3}, "wheel": "", "luck": {"fabel": 0, "dev": 0}, "drops": [],
             "stats": {"fed": 0, "spins": 0, "evos": 0}}
 
 
-def gift_toy(st: dict, rng: random.Random) -> str:
+def gift_toy(st: dict[str, Any], rng: random.Random) -> str:
     """One-time present (0.19.8): a random toy for everyone, one they don't have yet if possible. '' = already given."""
     if st.get("gift_toy"):
         return ""
@@ -182,7 +184,7 @@ def gift_toy(st: dict, rng: random.Random) -> str:
     return toy if add_item(st, toy) else ""
 
 
-def ensure(data: dict, persons: dict, now: datetime, adults_default: bool = False) -> bool:
+def ensure(data: dict[str, Any], persons: dict[str, Any], now: datetime, adults_default: bool = False) -> bool:
     """Every person gets a state (kids switched on, adults as set); removed persons are dropped. True = changed."""
     store = data.setdefault("pets", {})
     changed = False
@@ -196,7 +198,7 @@ def ensure(data: dict, persons: dict, now: datetime, adults_default: bool = Fals
     return changed
 
 
-def add_item(st: dict, item: str, n: int = 1) -> int:
+def add_item(st: dict[str, Any], item: str, n: int = 1) -> int:
     """Put n of an item into the inventory (up to its maximum); returns how many really went in."""
     if item not in CAPS or n <= 0:
         return 0
@@ -204,10 +206,11 @@ def add_item(st: dict, item: str, n: int = 1) -> int:
     put = max(0, min(n, CAPS[item] - have))
     if put:
         st["inv"][item] = have + put
-    return put
+    return cast("int", put)
 
 
-def gift_items(st: dict, item: str, n: int) -> dict:
+
+def gift_items(st: dict[str, Any], item: str, n: int) -> dict[str, Any]:
     """Items given by a parent (service add_pet_items): up to the item's maximum. Raises PetError for unknown items."""
     if item not in CAPS:
         raise PetError("unknown_item")
@@ -215,7 +218,7 @@ def gift_items(st: dict, item: str, n: int) -> dict:
     return {"given": put, "have": st["inv"].get(item, 0)}
 
 
-def _take(st: dict, item: str) -> None:
+def _take(st: dict[str, Any], item: str) -> None:
     if st["inv"].get(item, 0) <= 0:
         raise PetError("no_item")
     st["inv"][item] -= 1
@@ -223,15 +226,16 @@ def _take(st: dict, item: str) -> None:
         del st["inv"][item]
 
 
-def _pet(st: dict, pet_id: str) -> dict:
+def _pet(st: dict[str, Any], pet_id: str) -> dict[str, Any]:
     pet = st["pets"].get(pet_id)
     if pet is None:
         raise PetError("no_pet")
-    return pet
+    return cast("dict[str, Any]", pet)
+
 
 
 # ------------------------------------------------------------------ points and drops
-def sync_points(st: dict, lifetime_coins: int) -> int:
+def sync_points(st: dict[str, Any], lifetime_coins: int) -> int:
     """Turn newly earned coins into Tierchen-Punkte; returns the points added (may be negative after un-ticking).
 
     While pets are off, earnings are only remembered (base moves on) – switching on again does not pay them out,
@@ -245,23 +249,25 @@ def sync_points(st: dict, lifetime_coins: int) -> int:
     if not st["on"] or not delta:
         return 0
     st["pts"] += delta
-    return delta
+    return cast("int", delta)
 
 
-def grant(st: dict, points: int) -> int:
+
+def grant(st: dict[str, Any], points: int) -> int:
     """Pet points given by a parent (service add_pet_points): only pet points, no coins. Returns the new total."""
     points = int(points)
     if not -1000 <= points <= 1000:
         raise PetError("bad_amount")
     st["pts"] = max(0, st["pts"] + points) if points < 0 else st["pts"] + points
-    return st["pts"]
+    return cast("int", st["pts"])
+
 
 
 def _grow_pill(pts: int) -> str:
     return "wachs_s" if pts < 10 else "wachs_m" if pts < 20 else "wachs_l"
 
 
-def drops(st: dict, entries: list[dict], rng: random.Random) -> list[str]:
+def drops(st: dict[str, Any], entries: list[dict[str, Any]], rng: random.Random) -> list[str]:
     """Things found when chores are done: always food or a drink, sometimes a pill.
 
     entries: new ledger entries (chore / todo / sonder) of this person. Every ref drops only once, so
@@ -292,7 +298,7 @@ def drops(st: dict, entries: list[dict], rng: random.Random) -> list[str]:
 
 
 # ------------------------------------------------------------------ needs (they sink slowly, never below the floor)
-def decay(pet: dict, now: datetime, mode: str = "normal", paused: bool = False) -> None:
+def decay(pet: dict[str, Any], now: datetime, mode: str = "normal", paused: bool = False) -> None:
     """Bring the care values up to now. Away (holidays) = paused: values stay as they were."""
     try:
         then = datetime.fromisoformat(pet["vt"])
@@ -334,7 +340,7 @@ def decay(pet: dict, now: datetime, mode: str = "normal", paused: bool = False) 
 
 
 # ------------------------------------------------------------------ actions (each raises PetError with a reason code)
-def spend(st: dict, pet_id: str, amount: int, speed: str = "normal") -> int:
+def spend(st: dict[str, Any], pet_id: str, amount: int, speed: str = "normal") -> int:
     """Put points into a pet's growth (at most SPEND_MAX per tap, never more than it still needs)."""
     pet = _pet(st, pet_id)
     need = next_need(pet, speed)
@@ -347,10 +353,11 @@ def spend(st: dict, pet_id: str, amount: int, speed: str = "normal") -> int:
         raise PetError("no_points")
     st["pts"] -= amt
     pet["g"] += amt
-    return amt
+    return cast("int", amt)
 
 
-def use(st: dict, pet_id: str, item: str, now: datetime, speed: str = "normal", wish: str | None = None) -> dict:
+
+def use(st: dict[str, Any], pet_id: str, item: str, now: datetime, speed: str = "normal", wish: str | None = None) -> dict[str, Any]:
     """Use an item on a pet. Nothing is used up when the pet does not need it."""
     pet = _pet(st, pet_id)
     if item not in CAPS:
@@ -412,7 +419,7 @@ LEVEL_ARTEFACTS = {4: "sternenstein", 8: "regenbogenfeder", 13: "weitblick", 18:
                    27: "sternenstein"}
 
 
-def art(pet: dict) -> dict:
+def art(pet: dict[str, Any]) -> dict[str, Any]:
     """What artefacts did to this pet: unlocked colours, star aura, far-sight – and what is switched on."""
     a = pet.setdefault("art", {})
     a.setdefault("skins", [])
@@ -420,10 +427,11 @@ def art(pet: dict) -> dict:
     a.setdefault("sight", False)
     a.setdefault("skin", "")
     a.setdefault("aura_on", False)
-    return a
+    return cast("dict[str, Any]", a)
 
 
-def _use_artefact(st: dict, pet: dict, item: str, now: datetime, speed: str, wish: str | None) -> dict:
+
+def _use_artefact(st: dict[str, Any], pet: dict[str, Any], item: str, now: datetime, speed: str, wish: str | None) -> dict[str, Any]:
     if item == "traumkristall":
         # the child picks an animal and gets the egg of exactly that animal right away
         if wish not in KINDS:
@@ -461,7 +469,7 @@ def _use_artefact(st: dict, pet: dict, item: str, now: datetime, speed: str, wis
     return {"art": dict(a)}
 
 
-def set_art(st: dict, pet_id: str, skin: str | None, aura: bool | None) -> dict:
+def set_art(st: dict[str, Any], pet_id: str, skin: str | None, aura: bool | None) -> dict[str, Any]:
     """The child switches unlocked artefact effects on or off (in the evolution tree)."""
     pet = _pet(st, pet_id)
     a = art(pet)
@@ -476,7 +484,7 @@ def set_art(st: dict, pet_id: str, skin: str | None, aura: bool | None) -> dict:
     return {"art": dict(a)}
 
 
-def level_gifts(st: dict, levels_reached: list[int], season: str) -> list[str]:
+def level_gifts(st: dict[str, Any], levels_reached: list[int], season: str) -> list[str]:
     """Artefacts for levels reached (once per level and season); returns the items given."""
     got = []
     done = st.setdefault("level_gifts", [])
@@ -490,7 +498,7 @@ def level_gifts(st: dict, levels_reached: list[int], season: str) -> list[str]:
     return got
 
 
-def hatch(st: dict, pet_id: str, rng: random.Random, speed: str = "normal") -> str:
+def hatch(st: dict[str, Any], pet_id: str, rng: random.Random, speed: str = "normal") -> str:
     """The egg hatches (growth full): the kind is a missing one (fable eggs: a missing fable)."""
     pet = _pet(st, pet_id)
     if pet["step"] != 0:
@@ -507,7 +515,8 @@ def hatch(st: dict, pet_id: str, rng: random.Random, speed: str = "normal") -> s
     pet["kind"] = pet.pop("wish") if pet.get("wish") in KINDS else rng.choice(sorted(pick))
     pet["step"] = 1
     st["stats"]["evos"] += 1
-    return pet["kind"]
+    return cast("str", pet["kind"])
+
 
 
 _LOOK_KEY = re.compile(r"^[a-z_]{1,16}$")
@@ -515,9 +524,9 @@ _LOOK_VAL = re.compile(r"^[a-z0-9_-]{0,24}$")
 _CTRL = re.compile(r"[\x00-\x1f<>\"&]")
 
 
-def clean_look(raw) -> dict:
+def clean_look(raw: Any) -> dict[str, Any]:
     """The look chosen in the evolution tree: only short plain words (it is drawn, never shown as HTML)."""
-    out: dict = {}
+    out: dict[str, Any] = {}
     if not isinstance(raw, dict):
         return out
     for k, v in list(raw.items())[:16]:
@@ -530,11 +539,11 @@ def clean_look(raw) -> dict:
     return out
 
 
-def clean_name(raw, limit: int) -> str:
+def clean_name(raw: Any, limit: int) -> str:
     return _CTRL.sub("", str(raw or "")).strip()[:limit]
 
 
-def evolve(st: dict, pet_id: str, look, name, now: datetime, speed: str = "normal", end: bool = False) -> dict:
+def evolve(st: dict[str, Any], pet_id: str, look: Any, name: Any, now: datetime, speed: str = "normal", end: bool = False) -> dict[str, Any]:
     """The child evolves its pet (bar full): next step with the look chosen in the tree. Reaching Gross brings a new egg.
 
     end: the chosen form is the last one of its way in the tree – the pet is fully grown afterwards."""
@@ -556,7 +565,7 @@ def evolve(st: dict, pet_id: str, look, name, now: datetime, speed: str = "norma
     return {"step": pet["step"], "egg": egg}
 
 
-def settle(st: dict, pet_id: str) -> bool:
+def settle(st: dict[str, Any], pet_id: str) -> bool:
     """The pet stands at the end of its way in the tree (seen by the browser): fully grown from now on.
 
     Only marks the pet – nothing is taken away (growth, points and items stay). Returns whether it changed."""
@@ -569,24 +578,25 @@ def settle(st: dict, pet_id: str) -> bool:
     return True
 
 
-def set_active(st: dict, pet_id: str) -> None:
+def set_active(st: dict[str, Any], pet_id: str) -> None:
     _pet(st, pet_id)
     st["active"] = pet_id
 
 
-def set_nick(st: dict, pet_id: str, nick) -> str:
+def set_nick(st: dict[str, Any], pet_id: str, nick: Any) -> str:
     pet = _pet(st, pet_id)
     pet["nick"] = clean_name(nick, 16)
-    return pet["nick"]
+    return cast("str", pet["nick"])
 
 
-def set_on(st: dict, on: bool) -> None:
+
+def set_on(st: dict[str, Any], on: bool) -> None:
     """Switching off or on never loses anything (pets, inventory and points stay)."""
     st["on"] = bool(on)
 
 
 # ------------------------------------------------------------------ the garden
-def garden_grow(st: dict, today: date, paused: bool = False, speed: str = "normal") -> int:
+def garden_grow(st: dict[str, Any], today: date, paused: bool = False, speed: str = "normal") -> int:
     """Once a day the other pets in the garden grow a little by themselves (babies and young ones only).
 
     Never past a full bar (the child still evolves them), at most GARDEN_MAX_DAYS at once, nothing while off or
@@ -613,7 +623,7 @@ def garden_grow(st: dict, today: date, paused: bool = False, speed: str = "norma
 
 
 # ------------------------------------------------------------------ the daily wheel
-def spin(st: dict, today: date, rng: random.Random, eggs: str = "normal") -> dict:
+def spin(st: dict[str, Any], today: date, rng: random.Random, eggs: str = "normal") -> dict[str, Any]:
     """One spin per day (reset at midnight). Every spin brings food and a drink for the day plus the field's prize."""
     if not st["on"]:
         raise PetError("off")
@@ -632,7 +642,7 @@ def spin(st: dict, today: date, rng: random.Random, eggs: str = "normal") -> dic
     elif st["luck"]["dev"] >= DEV_PITY_SPINS and fields[idx] not in ("dev", "star"):
         idx = fields.index("dev")
     field = fields[idx]
-    res: dict = {"field": idx, "prize": field, "items": []}
+    res: dict[str, Any] = {"field": idx, "prize": field, "items": []}
     if field == "grow":
         it = rng.choice(("wachs_s", "wachs_s", "wachs_m", "wachs_m", "wachs_l"))
         if add_item(st, it):
@@ -685,7 +695,7 @@ def spin(st: dict, today: date, rng: random.Random, eggs: str = "normal") -> dic
 
 
 # ------------------------------------------------------------------ what the planer gets
-def view(st: dict, speed: str = "normal", today: date | None = None) -> dict:
+def view(st: dict[str, Any], speed: str = "normal", today: date | None = None) -> dict[str, Any]:
     """A copy for the browser: with the growth needed for the next step and whether the bar is full.
 
     "spun" is only true on the day of the spin – the wheel is free again on the next planner day."""

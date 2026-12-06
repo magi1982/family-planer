@@ -9,6 +9,8 @@ A chore with a schedule also has: "persons": [pid], "rotate": bool, "window": da
 """
 from __future__ import annotations
 
+from typing import cast, Any
+
 import calendar
 from datetime import date, timedelta
 import re
@@ -18,14 +20,14 @@ UNITS = ("days", "weeks", "months", "years")
 MD_RE = re.compile(r"^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 
 
-def _date(value, fallback: date) -> date:
+def _date(value: Any, fallback: date) -> date:
     try:
         return date.fromisoformat(str(value)[:10])
     except (TypeError, ValueError):
         return fallback
 
 
-def _int(value, lo: int, hi: int, fallback: int) -> int:
+def _int(value: Any, lo: int, hi: int, fallback: int) -> int:
     try:
         return max(lo, min(hi, int(value)))
     except (TypeError, ValueError):
@@ -43,7 +45,7 @@ def months_between(a: date, b: date) -> int:
     return (b.year - a.year) * 12 + b.month - a.month
 
 
-def validate(sched: dict | None, today: date) -> dict | None:
+def validate(sched: dict[str, Any] | None, today: date) -> dict[str, Any] | None:
     """Sanitize a schedule coming from the UI; None if invalid."""
     if not isinstance(sched, dict) or sched.get("type") not in TYPES:
         return None
@@ -62,7 +64,8 @@ def validate(sched: dict | None, today: date) -> dict | None:
             day = _int(sched.get("day"), -1, 31, 1)
             out.update(mode="day", day=day if day != 0 else 1)
         return out
-    dates = sched.get("dates") if isinstance(sched.get("dates"), list) else []
+    raw_dates = sched.get("dates")
+    dates: list[Any] = raw_dates if isinstance(raw_dates, list) else []
     if t == "yearly":
         clean = sorted({str(x) for x in dates if MD_RE.match(str(x))})
     else:
@@ -77,7 +80,7 @@ def _nth_weekday(y: int, m: int, nth: int, weekday: int) -> date | None:
     return days[nth - 1] if 0 < nth <= len(days) else None
 
 
-def occurrence(sched: dict, d: date) -> int | None:
+def occurrence(sched: dict[str, Any], d: date) -> int | None:
     """Occurrence number if the schedule fires on d (used for rotation), else None."""
     t = sched["type"]
     if t == "interval":
@@ -93,7 +96,8 @@ def occurrence(sched: dict, d: date) -> int | None:
         mb = months_between(s, d)
         if mb % period or add_months(s, mb) != d:
             return None
-        return mb // period
+        return cast("int | None", mb // period)
+
     if t == "monthly":
         s = date.fromisoformat(sched["start"])
         mb = months_between(s, d)
@@ -117,7 +121,7 @@ def occurrence(sched: dict, d: date) -> int | None:
     return None
 
 
-def assignees(chore: dict, persons: dict, d: date, away: dict | None = None) -> list[str]:
+def assignees(chore: dict[str, Any], persons: dict[str, Any], d: date, away: dict[str, Any] | None = None) -> list[str]:
     """Persons who get this chore on d (respecting rotation and absences)."""
     sched = chore.get("schedule")
     if not sched:
@@ -142,7 +146,7 @@ def assignees(chore: dict, persons: dict, d: date, away: dict | None = None) -> 
     return present
 
 
-def upcoming(chore: dict, persons: dict, today: date, count: int = 3, horizon: int = 800) -> list[dict]:
+def upcoming(chore: dict[str, Any], persons: dict[str, Any], today: date, count: int = 3, horizon: int = 800) -> list[dict[str, Any]]:
     """Next occurrences (date + persons) for previews."""
     out = []
     for i in range(horizon):
