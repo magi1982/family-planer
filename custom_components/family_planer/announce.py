@@ -93,7 +93,7 @@ class Announcer:
     def stop(self) -> None:
         if self._unsub:
             self._unsub()
-            self._unsub: Callable[[], None] | None = None
+            self._unsub = None
         for cancel in self._timers:
             cancel()
         self._timers.clear()

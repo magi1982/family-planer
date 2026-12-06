@@ -223,7 +223,7 @@ class FamilyPlanner:
         self._unsubs.clear()
         if self._away_timer:
             self._away_timer()
-            self._away_timer: Callable[[], None] | None = None
+            self._away_timer = None
         if self._list_unsub:
             self._list_unsub()
             self._list_unsub = None
@@ -296,7 +296,7 @@ class FamilyPlanner:
         try:
             res = await self.hass.services.async_call("weather", "get_forecasts", {"entity_id": ent, "type": "daily"},
                                                       blocking=True, return_response=True)
-            fc = (cast("dict[str, Any]", res or {}).get(ent) or {}).get("forecast") or []
+            fc = (cast("dict[str, Any]", res or {}).get(str(ent)) or {}).get("forecast") or []
             if fc:
                 wx["tmax"] = fc[0].get("temperature")
                 wx["day_cond"] = fc[0].get("condition")
@@ -387,14 +387,14 @@ class FamilyPlanner:
         """Refresh badges and special chores exactly when an absence starts or ends."""
         if self._away_timer:
             self._away_timer()
-            self._away_timer: Callable[[], None] | None = None
+            self._away_timer = None
         nxt = vacation.next_change(self.away_spans, dt_util.now())
         if nxt is None or nxt - dt_util.now() > timedelta(days=3):
             return
 
         @callback
         def fire(_now: datetime) -> None:
-            self._away_timer: Callable[[], None] | None = None
+            self._away_timer = None
             if self.module_on(MODULE_WEEK):
                 self.refresh_sonder()
             self._changed()
@@ -454,7 +454,7 @@ class FamilyPlanner:
         self.refresh_sonder()
         self._changed()
         await self._store.async_save(self.data)
-        return cast("str", sid)
+        return sid
 
     async def async_sonder_delete(self, sid: str) -> None:
         self.data["sonder"].pop(sid, None)
@@ -1441,7 +1441,8 @@ class FamilyPlanner:
         if len(self._pin_fail) >= 5:
             return "locked"
         stored: str | None = self.settings.get("pin_hash")
-        if pin and await self.hass.async_add_executor_job(rewards.check_pin, stored, pin):
+        ok: bool = bool(pin) and await self.hass.async_add_executor_job(rewards.check_pin, stored, pin)
+        if ok:
             self._pin_fail.clear()
             return "change_required" if self.pin_default else "ok"
         if pin:  # an empty PIN (e.g. no token yet) is not a wrong guess
@@ -1900,7 +1901,7 @@ class FamilyPlanner:
 
         for it in await items(plan):
             m = desc(it)
-            z = m.get("z") if isinstance(m.get("z"), dict) else ({m["k"]: m.get("t", [])} if m.get("k") else {})
+            z: dict[str, Any] = m["z"] if isinstance(m.get("z"), dict) else ({m["k"]: m.get("t", [])} if m.get("k") else {})
             assign: dict[str, Any] = {}
             for name, days in z.items():
                 pid = pid_for(name)
