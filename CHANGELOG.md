@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.4 – 2026-12-06
+### Changed
+- **Release zip for HACS:** every release now has the file `family_planer.zip`. HACS downloads this file (`hacs.json`: `zip_release`). GitHub counts the downloads per release. Install and update stay the same.
+### Tests
+- `hacs.json` and the release workflow are checked for the zip.
+
 ## 0.24.3 – 2026-12-06
 ### Docs
 - **Marketplace ready:** README (English and German) with "At a glance" (what it does, who it is for, what it replaces), quick start, compatibility and FAQ.

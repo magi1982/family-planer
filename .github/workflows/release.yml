@@ -71,6 +71,17 @@ jobs:
           EOF
           cat release_notes.md
 
+      - name: Build the HACS zip
+        if: steps.v.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          # HACS downloads this file (hacs.json: zip_release). GitHub counts every download.
+          python3 -c "import json,os,sys; v=json.load(open('custom_components/family_planer/manifest.json'))['version']; sys.exit(0 if v==os.environ['VERSION'] else 'manifest version != tag')"
+          (cd custom_components/family_planer && zip -r -X "$GITHUB_WORKSPACE/family_planer.zip" . -x '*__pycache__*' '*.pyc')
+          unzip -l family_planer.zip
+          unzip -l family_planer.zip | grep -q ' manifest.json$'
+
       - name: Create release
         if: steps.v.outputs.exists == 'false'
         run: |
@@ -78,4 +89,5 @@ jobs:
             --target "$SHA" \
             --title "${{ steps.v.outputs.version }}" \
             --notes-file release_notes.md \
-            --latest
+            --latest \
+            "family_planer.zip"

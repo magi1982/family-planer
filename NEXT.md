@@ -1002,7 +1002,7 @@ Hausform (Giebel/Flachdach/Chalet/Bungalow/Stadthaus), Wand- und Dachfarbe, Anba
 ## #79 Eltern schenken Tierchen-Gegenstände (05.12.; „mach“ 05.12.; ✅ 0.22.2)
 - Neuer Admin-Dienst `family_planer.add_pet_items` (Personen, Gegenstände, Anzahl 1–30, höchstens bis zum Maximum) – wie `add_pet_points`, aber für Futter, Wasser, Spielzeug usw.
 
-## #80 Downloads zählen über Release-zip (Idee 06.12.; noch kein Code)
+## #80 Downloads zählen über Release-zip (Idee 06.12.; „mach es“ 06.12.; ✅ 0.24.4)
 - **Was:** Bei jedem Release hängt ein Workflow automatisch ein zip an (`family_planer.zip` mit dem Inhalt von `custom_components/family_planer`). In `hacs.json` kommen `"zip_release": true` und `"filename": "family_planer.zip"`. HACS lädt dann genau dieses zip.
 - **Warum:** Heute zählt GitHub keine Installationen (keine Release-Dateien → 0 Downloads; HACS lädt das Repo-Archiv, das wird nicht gezählt). Mit dem zip zählt GitHub jeden Download pro Release (`download_count` über die API).
 - **Grenzen:** zählt Downloads, nicht Nutzer – jedes Update zählt neu; manuelle Installationen fehlen. Für aktive Installationen zusätzlich die Home-Assistant-Analytics anschauen (nur Nutzer mit eingeschalteten Analytics, also eine Untergrenze).
