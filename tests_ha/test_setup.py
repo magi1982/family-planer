@@ -10,7 +10,15 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.family_planer.const import CONF_ENTITY, CONF_MAX_CATEGORIES, CONF_MODULES, CONF_NAME, CONF_PERSONS, CONF_TITLE, DOMAIN
+from custom_components.family_planer.const import (
+    CONF_ENTITY,
+    CONF_MAX_CATEGORIES,
+    CONF_MODULES,
+    CONF_NAME,
+    CONF_PERSONS,
+    CONF_TITLE,
+    DOMAIN,
+)
 
 
 async def _start(hass: HomeAssistant) -> dict:
