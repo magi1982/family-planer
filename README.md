@@ -2,15 +2,14 @@
   <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/banner.png" width="100%" alt="Family Planer – chores, coins and calendars for the wall tablet">
 </p>
 
-# Family Planer for Home Assistant
+<h1 align="center">Chores, coins and calendars – finally fun for the whole family.</h1>
 
 <p align="center">
-  <a href="https://github.com/magi1982/ha-family-planer/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-family-planer%2Fmain%2Fcustom_components%2Ffamily_planer%2Fmanifest.json&amp;query=%24.version&amp;label=version&amp;color=1E63E9" alt="Version"></a>
-  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-18A0D8" alt="Home Assistant"></a>
-  <a href="https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml"><img src="https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml"><img src="https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml/badge.svg" alt="Security"></a>
-  <a href="https://github.com/magi1982/ha-family-planer/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
-  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-family-planer%2Fmain%2Fcustom_components%2Ffamily_planer%2Fmanifest.json&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-18A0D8?style=for-the-badge" alt="Home Assistant"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/magi1982/ha-family-planer/validate.yml?branch=main&amp;label=CI&amp;style=for-the-badge" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/actions/workflows/security.yml"><img src="https://img.shields.io/github/actions/workflow/status/magi1982/ha-family-planer/security.yml?branch=main&amp;label=Security&amp;style=for-the-badge" alt="Security"></a>
+  <a href="https://github.com/magi1982/ha-family-planer/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
 The family planner for your wall tablet: **chores** with points and real rewards, everyone's **events and school
@@ -18,27 +17,29 @@ timetable** at a glance, **holidays** that pause chores automatically, **spoken 
 home – and **shopping and to-do lists that sort themselves**. On top, a **living header** shows your house in the real
 weather and time of day, through the seasons, Swiss customs and special days. Everything is set up in the UI, **no YAML**.
 
-🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
+<p align="center">
+  <a href="README.md"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/pill-en-on.png" height="32" alt="English"></a>
+  <a href="README.de.md"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/pill-de-off.png" height="32" alt="Deutsch"></a>
+</p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-heute-dark.png">
-  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-01-planer-heute.png" width="100%" alt="Planner – today">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/stats-en-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/stats-en-light.png" width="100%" alt="Key figures">
 </picture>
 
 > The screenshots show the German interface with sample data. With Home Assistant set to English, everything appears in English.
 
 ## Highlights
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-02-aemtliplan.png" width="100%" alt="Chore plan"><br><b>Chore plan</b><br><sub>Who does what on which weekday – with a week overview per person.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-03-belohnungen.png" width="100%" alt="Coins &amp; rewards"><br><b>Coins &amp; rewards</b><br><sub>Coins, levels and rewards per person – and awards to win.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-04-tierchen.png" width="100%" alt="Pets"><br><b>Pets</b><br><sub>Each child grows a pet with the points from finished chores.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-05-stundenplan.png" width="100%" alt="School &amp; timetable"><br><b>School &amp; timetable</b><br><sub>Every lesson with its room, from the school calendar or fixed times. Nothing on holidays.</sub></td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/tiles-en-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/tiles-en-light.png" width="100%" alt="Highlights">
+</picture>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-family-planer&category=integration"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/btn-install-en.png" height="48" alt="Add to Home Assistant"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/btn-coffee-en.png" height="48" alt="Buy me a coffee"></a>
+</p>
 
 ---
 
@@ -455,22 +456,16 @@ Everything that the Home Assistant dialogs offer, in one clear page – also on 
 
 ## Installation
 
-<table>
-  <tr>
-    <td width="58%" valign="top">
-      <ul>
-        <li><b>Home Assistant 2026.11 and newer:</b> <i>Settings → Marketplace</i> → search “Family Planer” → install. Not in the catalogue yet? <i>Marketplace → Add from link</i> → <code>https://github.com/magi1982/ha-family-planer</code></li>
-        <li><b>Home Assistant 2026.3 – 2026.10:</b> HACS → ⋮ → <i>Custom repositories</i> → <code>https://github.com/magi1982/ha-family-planer</code>, type <i>Integration</i> → install → restart Home Assistant.</li>
-      </ul>
-      <p><b>Then:</b> <i>Settings → Devices &amp; services → Add integration → Family Planer</i>.</p>
-    </td>
-    <td width="42%" valign="top">
-      <b>☕ Buy me a coffee</b>
-      <p>Enjoy Family Planer? A coffee keeps magi builds going – thank you!</p>
-      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-family-planer&category=integration"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/btn-install-en.png" height="48" alt="Add to Home Assistant"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/btn-coffee-en.png" height="48" alt="Buy me a coffee"></a>
+</p>
+
+  <ul>
+    <li><b>Home Assistant 2026.11 and newer:</b> <i>Settings → Marketplace</i> → search “Family Planer” → install. Not in the catalogue yet? <i>Marketplace → Add from link</i> → <code>https://github.com/magi1982/ha-family-planer</code></li>
+    <li><b>Home Assistant 2026.3 – 2026.10:</b> HACS → ⋮ → <i>Custom repositories</i> → <code>https://github.com/magi1982/ha-family-planer</code>, type <i>Integration</i> → install → restart Home Assistant.</li>
+  </ul>
+  <p><b>Then:</b> <i>Settings → Devices &amp; services → Add integration → Family Planer</i>.</p>
 
 ---
 
@@ -829,17 +824,17 @@ coverage inside Home Assistant, translated errors and repairs.
 If Family Planer makes your family life a little easier, I'd be happy about a
 [☕ coffee](https://buymeacoffee.com/magibuilds). Thank you!
 
-<a href="https://buymeacoffee.com/magibuilds"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+<a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/btn-coffee-en.png" height="48" alt="Buy me a coffee"></a>
 
 Bugs and feature requests: [Issues](https://github.com/magi1982/ha-family-planer/issues) · License: MIT
 
 <!-- magi-builds-more:start:en -->
 ## More from magi builds
 
-| Project | What it does |
-|---|---|
-| [Family Lists](https://github.com/magi1982/ha-family-lists) | Every to-do and shopping list, sorted like the aisles of your shop – with an optional secure web page. |
-| [Loxone Logger](https://github.com/magi1982/ha-loxone-logger) | Any Loxone value in Home Assistant through the Loxone UDP logger – no virtual outputs needed. |
-| [Bifrost](https://github.com/magi1982/ha-bifrost) | Local, explainable presence detection: is the house empty? With confidence and reasons. |
-| [Worldmap](https://github.com/magi1982/ha-worldmap) | All your trips on one map – from GPS, photos and Google Timeline, with a travel film and postcards. |
+<p>
+  <a href="https://github.com/magi1982/ha-family-lists"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/more-fl-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/more-fl-en-light.png" width="49%" alt="Family Lists"></picture></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/more-ll-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/more-ll-en-light.png" width="49%" alt="Loxone Logger"></picture></a>
+  <a href="https://github.com/magi1982/ha-bifrost"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/more-bf-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/more-bf-en-light.png" width="49%" alt="Bifrost"></picture></a>
+  <a href="https://github.com/magi1982/ha-worldmap"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/more-wm-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/more-wm-en-light.png" width="49%" alt="Worldmap"></picture></a>
+</p>
 <!-- magi-builds-more:end:en -->
