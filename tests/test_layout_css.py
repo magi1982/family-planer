@@ -50,3 +50,16 @@ def test_volunteer_is_a_toolbar_button_not_a_column():
     assert 'class="tcol volc"' not in js
     assert "['extra', 'Extras']" in js
     assert "data-todos " not in js  # the To-dos counter button is gone; "+" opens the to-do overview
+
+
+def test_cards_take_the_width_of_their_slot_not_of_their_content():
+    """0.24.2: next to a sidebar column (layout-card `76px 1fr`) the planner was cut off on the right.
+
+    `contain: inline-size` gives the cards no content-based minimum width, so a grid or flex slot
+    can never grow wider than the screen because of the planner inside it.
+    """
+    card = NAV.split("class FamilyPlanerCard", 1)[1].split("setConfig(c) {", 1)[1].split("this._cfg", 1)[0]
+    assert "this.style.contain = 'inline-size'" in card and "this.style.display = 'block'" in card
+    assert ":host{display:block;contain:inline-size;margin-bottom:8px}" in NAV
+    built = (Path(__file__).parents[1] / "custom_components/family_planer/frontend/family-planer-cards.js").read_text()
+    assert built.count("contain = 'inline-size'") == 1 and built.count(":host{display:block;contain:inline-size;") == 1

@@ -800,6 +800,7 @@ data:
 
 ### Troubleshooting
 - **The cards do not show:** clear the browser cache. Then reload the page.
+- **The planner is cut off on the right** (dashboard with a button column on the left): update to 0.24.2 or later. In your own grid, use `minmax(0, 1fr)` instead of `1fr` for the planner column, for example `grid-template-columns: 76px minmax(0, 1fr)`.
 - **A calendar or list stays empty:** open *Settings → Status* in the planner. It shows when each sync last worked and the last error. Check the source integration.
 - **Changes ask for a PIN:** this is the parent PIN. The start PIN must be changed first (repair message).
 - **Something else:** download the diagnostics (*Settings → Devices & services → Family Planer → ⋮*). They contain no names. Open an [issue](https://github.com/magi1982/ha-family-planer/issues) and attach them.

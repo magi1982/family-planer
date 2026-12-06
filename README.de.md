@@ -802,6 +802,7 @@ data:
 
 ### Hilfe bei Problemen
 - **Die Karten erscheinen nicht:** Browser-Cache leeren. Dann die Seite neu laden.
+- **Der Planer ist rechts abgeschnitten** (Dashboard mit einer Knopf-Spalte links): Aktualisiere auf 0.24.2 oder neuer. Nutze in deinem eigenen Raster `minmax(0, 1fr)` statt `1fr` für die Planer-Spalte, zum Beispiel `grid-template-columns: 76px minmax(0, 1fr)`.
 - **Ein Kalender oder eine Liste bleibt leer:** Öffne im Planer *Einstellungen → Status*. Dort steht, wann jeder Abgleich zuletzt ging, und der letzte Fehler. Prüfe die Quell-Integration.
 - **Änderungen fragen nach einem PIN:** Das ist der Eltern-PIN. Der Start-PIN muss zuerst geändert werden (Reparatur-Meldung).
 - **Etwas anderes:** Lade die Diagnose herunter (*Einstellungen → Geräte & Dienste → Family Planer → ⋮*). Sie enthält keine Namen. Öffne ein [Issue](https://github.com/magi1982/ha-family-planer/issues) und hänge sie an.

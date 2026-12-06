@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.2 – 2026-12-06
+### Fixed
+- **Planner cut off on the right next to a sidebar:** in a dashboard with a button column on the left (for example layout-card with `grid-template-columns: 76px 1fr`), the planner card could grow wider than the screen. The planner and navigation cards now always take the width of their place in the dashboard and never the width of their content.
+### Docs
+- README (English and German): new troubleshooting tip for cards next to a sidebar column.
+### Tests
+- The planner and navigation cards keep `contain: inline-size`, in the source and in the built file.
+
 ## 0.24.1 – 2026-12-06
 ### Fixed
 - **Chore plan:** the search field was black in the light design. It now uses the colours of the chosen design.

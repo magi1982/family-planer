@@ -224,6 +224,9 @@
   class FamilyPlanerCard extends HTMLElement {
     static getStubConfig() { return { view: 'week' }; }
     setConfig(c) {
+      // the card takes the width of its slot, never the width of its content: next to a sidebar
+      // column (e.g. layout-card `76px 1fr`) the planner was wider than the screen and cut off on the right
+      this.style.display = 'block'; this.style.contain = 'inline-size';
       this._cfg = { view: 'week', ...(c || {}) };
       if (!INNER[this._cfg.view]) throw new Error('view: week | plan | lists | rewards | settings');
       this._sig = null; this._inner = null; this.innerHTML = ''; this._attach();
@@ -643,7 +646,7 @@
       if (keepScn) keepScn.remove();
       this._wxNow = sc.wx || null; if (sc.wx && ['rainy', 'pouring', 'lightning'].includes(sc.wx.kind)) this._rainAt = Date.now();
       this.shadowRoot.innerHTML = `<style>${window.FPSEASON ? window.FPSEASON.CSS : ''}${this._tapCss && window.FPTAPS ? window.FPTAPS.css() : ''}
-        :host{display:block;margin-bottom:8px}
+        :host{display:block;contain:inline-size;margin-bottom:8px}
         .bar::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
         .t{display:flex;align-items:center;gap:10px;min-width:0}
         .clk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;white-space:nowrap}.dl{display:flex;align-items:center;gap:8px;min-width:0}.clk b{font-size:26px;font-weight:300;font-variant-numeric:tabular-nums;color:var(--fp-accent);line-height:1}

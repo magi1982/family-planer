@@ -3,6 +3,16 @@
 > Arbeitsweise: Ideen werden hier gesammelt. Code wird erst geschrieben, wenn der Maintainer „mach es“ sagt.
 > Jedes Update durchläuft die Release-Checkliste unten. **Vor jedem Release wird gefragt**; Release Notes und CHANGELOG sind auf Englisch.
 
+
+## Umgesetzt in 0.24.2
+
+### Karten neben einer Seitenleiste
+**Status:** ✅ umgesetzt in 0.24.2
+
+- Problem: In einem Dashboard mit einer Knopf-Spalte links (z. B. layout-card `76px 1fr`) wurde der Planer breiter als der Bildschirm und rechts abgeschnitten.
+- Lösung: Die Planer-Karte und die Navigations-Karte haben `contain: inline-size`. Sie nehmen immer die Breite ihres Platzes, nie die Breite ihres Inhalts. Das hilft allen Nutzern, egal wie ihr Dashboard aufgebaut ist.
+- Keine Einstellung nötig: Das Verhalten ist immer richtig.
+
 ## Umgesetzt in 0.6.0
 
 ### 1. To-dos im Ämtliplan (ohne Ablaufdatum)
