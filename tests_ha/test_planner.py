@@ -33,7 +33,8 @@ def _fake_calendar(hass: HomeAssistant, events: list[dict[str, Any]]) -> list[Se
 
     async def get_events(call: ServiceCall) -> ServiceResponse:
         calls.append(call)
-        return {e: {"events": events} for e in call.data["entity_id"]}
+        ids = call.data["entity_id"]
+        return {e: {"events": events} for e in ([ids] if isinstance(ids, str) else ids)}
 
     hass.services.async_register("calendar", "get_events", get_events, supports_response=SupportsResponse.ONLY)
     return calls
@@ -195,13 +196,14 @@ async def test_weather(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     planner = _planner(hass, loaded)
 
     async def forecasts(call: ServiceCall) -> ServiceResponse:
-        return {e: {"forecast": [{"temperature": 31, "condition": "sunny"}]} for e in call.data["entity_id"]}
+        ids = call.data["entity_id"]
+        return {e: {"forecast": [{"temperature": 31, "condition": "sunny"}]} for e in ([ids] if isinstance(ids, str) else ids)}
 
     hass.services.async_register("weather", "get_forecasts", forecasts, supports_response=SupportsResponse.ONLY)
     hass.states.async_set("weather.home", "sunny", {"temperature": 28})
     await planner.async_save_section("seasons", {"weather": "weather.home"})
     await planner._weather()
-    assert planner._wx.get("tmax") in (31, None)
+    assert planner._wx.get("tmax") == 31
     await planner.async_refresh_season(force=True)
 
 

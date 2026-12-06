@@ -7,10 +7,15 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components.family_planer import get_planner
-from custom_components.family_planer.diagnostics import async_get_config_entry_diagnostics
+from custom_components.family_planer.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
 
 
 def _planner(hass: HomeAssistant, entry: MockConfigEntry) -> Any:
