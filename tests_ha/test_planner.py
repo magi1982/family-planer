@@ -215,3 +215,33 @@ async def test_timers_and_shutdown(hass: HomeAssistant, loaded: MockConfigEntry)
     assert planner is not None
     assert await hass.config_entries.async_unload(loaded.entry_id)
     assert get_planner(hass, loaded.entry_id) is None
+
+
+async def test_ai_categories(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    planner = _planner(hass, loaded)
+    items = [{"uid": "a", "summary": "Blorpf", "status": "needs_action"},
+             {"uid": "b", "summary": "Zwirbel", "status": "needs_action"}]
+    _fake_todo(hass, {"todo.einkauf": items})
+    hass.states.async_set("todo.einkauf", "2")
+    hass.states.async_set("ai_task.helper", "ok")
+    answers: list[Any] = [{"Blorpf": "Diverses"}, '```json\n{"Zwirbel": "Diverses"}\n```']
+
+    async def generate(call: ServiceCall) -> ServiceResponse:
+        if not answers:
+            raise RuntimeError("AI offline")
+        return {"data": answers.pop(0)}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    planner.settings["ai_task"] = "ai_task.helper"
+    lid = await planner.async_save_list(None, {"name": "Einkauf", "entity": "todo.einkauf", "icon": "mdi:cart",
+                                               "max_categories": 10, "auto": True, "person_todos": False})
+    await planner.async_refresh_list(lid, use_ai=True)
+    planner._ai_last.clear()
+    res = await planner.async_refresh_list(lid, use_ai=True, ai_background=True)
+    await hass.async_block_till_done()
+    assert res["ai_pending"] in (True, False)
+    planner._ai_last.clear()
+    await planner.async_refresh_list(lid, use_ai=True)  # the AI fails: keywords only, no error
+    assert planner.start_list_optimize(lid)
+    assert not planner.start_list_optimize(lid)  # already running
+    await hass.async_block_till_done()

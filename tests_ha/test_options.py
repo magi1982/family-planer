@@ -219,3 +219,14 @@ async def test_lists(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     result = await _send(hass, result, {"optimize_time": "03:30:00", "prune_days": 40})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
+
+
+async def test_reward_removed_while_editing(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    planner = loaded.runtime_data
+    reward = {"title": "Kino", "icon": "mdi:movie", "cost": 200, "approval": True, "persons": [], "per_week": 1}
+    first = await planner.async_save_reward(None, reward)
+    await planner.async_save_reward(None, {**reward, "title": "Glace"})
+    result = await _open(hass, loaded, "week", "rewards", "reward_select")
+    planner.data["rewards"].pop(first)
+    result = await _send(hass, result, {"reward": first})
+    assert result["reason"] == "no_rewards"

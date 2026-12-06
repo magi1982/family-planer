@@ -180,3 +180,10 @@ def test_volunteer_points_count_for_pace():
     ledger = [{"pid": "a", "pts": 30, "kind": "chore", "ts": "2026-11-10T10:00"},
               {"pid": "a", "pts": 40, "kind": "sonder", "ts": "2026-11-10T12:00"}]
     assert R.pace(ledger, ["a"], today)["persons"]["a"] == 70.0
+
+
+def test_season_av_keeps_keys_only():
+    raw = {"weihnachten": {"x": ["zipfel", "zipfel", "<b>"], "fx": "glow"}, "bad key!": {"x": []},
+           "ostern": "nope", "sommer": {"x": "kein Array", "fx": "<script>"}}
+    assert V.season_av(raw) == {"weihnachten": {"x": ["zipfel"], "fx": "glow"}, "sommer": {"x": [], "fx": ""}}
+    assert V.season_av("nope") == {}
