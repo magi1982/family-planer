@@ -771,3 +771,14 @@ Wenn der Family Planer euren Familienalltag etwas leichter macht, freue ich mich
 <a href="https://buymeacoffee.com/magibuilds"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
 
 Fehler und Wünsche: [Issues](https://github.com/magi1982/ha-family-planer/issues)
+
+<!-- magi-builds-more:start:de -->
+## Mehr von magi builds
+
+| Projekt | Was es macht |
+|---|---|
+| [Family Lists](https://github.com/magi1982/ha-family-lists) | Alle To-do- und Einkaufslisten, sortiert wie die Gänge im Laden – mit optionaler sicherer Webseite. |
+| [Loxone Logger](https://github.com/magi1982/ha-loxone-logger) | Jeder Loxone-Wert in Home Assistant über den Loxone-UDP-Logger – ohne virtuelle Ausgänge. |
+| [Bifrost](https://github.com/magi1982/ha-bifrost) | Lokale, erklärbare Anwesenheitserkennung: Ist das Haus leer? Mit Sicherheit und Begründung. |
+| [Worldmap](https://github.com/magi1982/ha-worldmap) | Alle Reisen auf einer Karte – aus GPS, Fotos und Google Timeline, mit Reisefilm und Postkarten. |
+<!-- magi-builds-more:end:de -->
