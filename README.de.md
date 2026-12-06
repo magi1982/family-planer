@@ -30,6 +30,14 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 
 > Die Bilder zeigen die deutsche Oberfläche mit Beispieldaten.
 
+<!-- magi-glance:start -->
+### Auf einen Blick
+
+- **Was es macht:** Family Planer ist eine Home-Assistant-Integration für das Familienleben: Ämtli mit fairen Punkten und echten Belohnungen, Familienkalender, Stundenplan, Ferien, Durchsagen und Einkaufslisten in einer Ansicht für das Wand-Tablet.
+- **Für wen:** Familien mit Home Assistant, die einen gemeinsamen Plan auf Tablet oder Handy wollen – für Eltern und Kinder.
+- **Was es ersetzt:** Eine lokale Alternative zu Familien-Apps in der Cloud und zu Ämtli-Plänen auf Papier. Alle Daten bleiben in Home Assistant.
+<!-- magi-glance:end -->
+
 ## Das Wichtigste
 
 <picture>
@@ -830,6 +838,45 @@ Wenn der Family Planer euren Familienalltag etwas leichter macht, freue ich mich
 <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/readme/btn-coffee-de.png" height="48" alt="Kaffee spendieren"></a>
 
 Fehler und Wünsche: [Issues](https://github.com/magi1982/ha-family-planer/issues)
+
+<!-- magi-marketplace:start -->
+## Schnellstart
+
+1. Installiere **Family Planer** im Marketplace (*Einstellungen → Marketplace*) oder mit dem Knopf oben.
+2. Öffne *Einstellungen → Geräte & Dienste → Integration hinzufügen → Family Planer* und folge dem Dialog.
+3. Öffne **Family Planer** in der Seitenleiste und trage die Familie und die ersten Ämtli ein.
+
+## Kompatibilität
+
+| Punkt | Details |
+|---|---|
+| Home Assistant | 2026.3 oder neuer (Marketplace: ab 2026.11; ältere Versionen: HACS) |
+| Installationsarten | Home Assistant OS, Container, Core und Supervised. Keine App (Add-on) nötig. |
+| Geräte | Jeder Browser oder die Companion-App. Am besten auf einem Wand-Tablet oder Handy. |
+| Kalender und Listen | Jede `calendar.*`- und `todo.*`-Entität (zum Beispiel Microsoft 365, Google, CalDAV, lokaler Kalender). |
+| Sprachen | Deutsch und Englisch. |
+| Grenzen | Ferien werden über Wörter im Termintitel erkannt. KI-Sortierung braucht eine *AI-Task*-Entität. |
+
+## Häufige Fragen
+
+### Wie mache ich in Home Assistant einen Ämtli-Plan für meine Kinder?
+
+Installiere Family Planer. Trage jedes Kind und die Ämtli pro Wochentag ein. Die Kinder haken die Ämtli auf dem Tablet ab und sammeln Punkte für Belohnungen. Eltern bestätigen mit einer PIN.
+
+### Wie zeige ich einen Familienkalender mit Home Assistant auf einem Wand-Tablet?
+
+Family Planer liest deine Kalender-Entitäten und zeigt die Termine jeder Person neben den Ämtli. Öffne den Planer auf dem Tablet und schalte mit einem Doppeltipp auf Vollbild.
+
+### Können Ämtli in den Schulferien pausieren?
+
+Ja. Family Planer findet Ferien in einem Kalender und fragt dich einmal. Danach pausieren die Ämtli bis zum Ende der Ferien.
+
+### Braucht Family Planer ein Cloud-Konto?
+
+Nein. Alles läuft in Home Assistant. Nur Kalender und Listen, die du selbst verbindest, können aus einem Cloud-Dienst kommen.
+
+Dokumentation als Webseite: [https://magi1982.github.io/ha-family-planer/](https://magi1982.github.io/ha-family-planer/) · Zusammenfassung für KI-Assistenten: [llms.txt](llms.txt)
+<!-- magi-marketplace:end -->
 
 <!-- magi-builds-more:start:de -->
 ## Mehr von magi builds

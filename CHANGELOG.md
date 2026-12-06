@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.3 – 2026-12-06
+### Docs
+- **Marketplace ready:** README (English and German) with "At a glance" (what it does, who it is for, what it replaces), quick start, compatibility and FAQ.
+- **`llms.txt`:** a short summary for AI assistants. A documentation website on GitHub Pages (English and German) is built from the README.
+- Issue templates for bugs and ideas.
+### Tests
+- Version, changelog and the new findability files are checked.
+
 ## 0.24.2 – 2026-12-06
 ### Fixed
 - **Planner cut off on the right next to a sidebar:** in a dashboard with a button column on the left (for example layout-card with `grid-template-columns: 76px 1fr`), the planner card could grow wider than the screen. The planner and navigation cards now always take the width of their place in the dashboard and never the width of their content.

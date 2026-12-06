@@ -1,0 +1,47 @@
+# Family Planer
+
+> Family Planer is a Home Assistant integration for family life: chores with fair points and real rewards, the family calendar, school timetable, holidays, announcements and shopping lists on one wall-tablet view.
+
+Family Planer is a Home Assistant custom integration by magi1982 (magi builds). License: MIT. Languages: English and German.
+Who it is for: Families who use Home Assistant and want one shared plan on a tablet or phone – for parents and children.
+What it replaces: A local alternative to cloud family-organiser apps and paper chore charts. All data stays in Home Assistant.
+
+## Features
+- Chores per weekday and by date, with fair points, levels, awards and real rewards
+- Family calendar per person from any Home Assistant calendar
+- School timetable and school holidays (chores pause automatically)
+- Announcements on motion (for example on Alexa or another speaker)
+- Shopping and to-do lists from any todo entity
+- Parent PIN, diagnostics, repairs, German and English, wall-tablet mode
+
+## Installation
+- Home Assistant 2026.11+: Settings → Marketplace → search "Family Planer" (or add https://github.com/magi1982/ha-family-planer by link).
+- Older Home Assistant (2026.3+): HACS → Custom repositories → https://github.com/magi1982/ha-family-planer (type Integration).
+- My Home Assistant link: https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-family-planer&category=integration
+- Then: Settings → Devices & services → Add integration → Family Planer.
+
+## Compatibility
+- Home Assistant: 2026.3 or newer (Marketplace: 2026.11 or newer; older versions: HACS)
+- Install types: Home Assistant OS, Container, Core and Supervised. No app (add-on) needed.
+- Devices: Any browser or the Companion app. Best on a wall tablet or phone.
+- Calendars and lists: Every `calendar.*` and `todo.*` entity (for example Microsoft 365, Google, CalDAV, local calendar).
+- Languages: German and English.
+- Limits: Holidays are found by words in the event title. AI sorting needs an *AI task* entity.
+
+## FAQ
+- How do I make a chore chart for my kids in Home Assistant? → Install Family Planer. Add each child and the chores per weekday. Children tick off chores on the tablet and collect points for rewards. Parents confirm with a PIN.
+- How do I show a family calendar on a wall tablet with Home Assistant? → Family Planer reads your calendar entities and shows the events of each person next to the chores. Open the planner on the tablet and turn on full screen with a double tap.
+- Can chores pause during school holidays? → Yes. Family Planer finds holidays in a calendar and asks you once. Chores then pause until the holidays end.
+- Does Family Planer need a cloud account? → No. Everything runs inside Home Assistant. Only the calendars and lists that you connect yourself can come from a cloud service.
+
+## Links
+- [README (English)](https://github.com/magi1982/ha-family-planer#readme)
+- [README (Deutsch)](https://github.com/magi1982/ha-family-planer/blob/main/README.de.md)
+- [Documentation website](https://magi1982.github.io/ha-family-planer/)
+- [Changelog](https://github.com/magi1982/ha-family-planer/blob/main/CHANGELOG.md)
+- [Issues](https://github.com/magi1982/ha-family-planer/issues)
+- [Releases](https://github.com/magi1982/ha-family-planer/releases)
+- [Security policy](https://github.com/magi1982/ha-family-planer/blob/main/SECURITY.md)
+
+## Keywords
+home assistant family planner, chore chart, chores for kids, family calendar, wall tablet dashboard, school timetable, todo, shopping list, local, no cloud
