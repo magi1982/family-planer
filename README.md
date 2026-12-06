@@ -36,7 +36,7 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-04-tierchen.png" width="100%" alt="Pets"><br><b>Pets</b><br><sub>Each child grows a pet with the points from finished chores.</sub></td>
-    <td width="50%"></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/images/screenshot-05-stundenplan.png" width="100%" alt="School &amp; timetable"><br><b>School &amp; timetable</b><br><sub>Every lesson with its room, from the school calendar or fixed times. Nothing on holidays.</sub></td>
   </tr>
 </table>
 
