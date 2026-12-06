@@ -11,6 +11,8 @@ Reliability only ever looks at assigned chores – special chores and to-dos nev
 """
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import date, timedelta
 
 from . import awards, engine
@@ -23,9 +25,9 @@ SOURCE_ORDER = ("chore", "sonder", "todo", "bonus", "streak", "award", "level", 
 
 
 # --------------------------------------------------------------------------------------------- activity log
-def log(data: dict, ref: str, entry: dict | None, today: date) -> None:
+def log(data: dict[str, Any], ref: str, entry: dict[str, Any] | None, today: date) -> None:
     """Remember (entry) or forget (None) a ticked-off to-do / special chore.
-    entry: {"k": "todo"|"sonder", "pid", "t": title, "src": list name, "h": hour}"""
+    entry: {"k": "todo"|"sonder", "pid", "t": title, "src": list[Any] name, "h": hour}"""
     lg = data.setdefault("stats_log", {})
     if entry is None:
         lg.pop(ref, None)
@@ -45,7 +47,7 @@ def _days(today: date, n: int) -> list[str]:
     return [(today - timedelta(days=i)).isoformat() for i in range(n)]
 
 
-def _today_rec(items: dict, pid: str, today: date) -> dict:
+def _today_rec(items: dict[str, Any], pid: str, today: date) -> dict[str, Any]:
     """Today's assigned chores of a person as a history-like record (done ones count at once, open ones not yet)."""
     rec = {"done": 0, "total": 0, "missed": [], "titles": [], "hours": []}
     for _, it in engine.active_items(items, pid, today):
@@ -59,7 +61,7 @@ def _today_rec(items: dict, pid: str, today: date) -> dict:
     return rec
 
 
-def _rec(data: dict, pid: str, day: str, today: date) -> dict | None:
+def _rec(data: dict[str, Any], pid: str, day: str, today: date) -> dict[str, Any] | None:
     if day == today.isoformat():
         r = _today_rec(data.get("items", {}), pid, today)
         return r if r["total"] else None
@@ -67,14 +69,14 @@ def _rec(data: dict, pid: str, day: str, today: date) -> dict | None:
     return r if r and r.get("total") else None
 
 
-def _missed(r: dict | None, day: str, today: date) -> int:
+def _missed(r: dict[str, Any] | None, day: str, today: date) -> int:
     """-1 = no chores that day; today's open chores are not missed yet."""
     if not r:
         return -1
     return 0 if day == today.isoformat() else max(0, r["total"] - r.get("done", 0))
 
 
-def _count(xs) -> list[list]:
+def _count(xs: Any) -> list[list[Any]]:
     out: dict[str, int] = {}
     for x in xs:
         if x:
@@ -92,7 +94,7 @@ def _streaks(flags: list[bool]) -> tuple[int, int]:
 
 
 # --------------------------------------------------------------------------------------------- per person
-def person(data: dict, pid: str, today: date, per: str, fair: bool, cutoff: str) -> dict:
+def person(data: dict[str, Any], pid: str, today: date, per: str, fair: bool, cutoff: str) -> dict[str, Any]:
     n = PERIODS.get(per, 30)
     days = _days(today, n)
     prev = [(today - timedelta(days=n + i)).isoformat() for i in range(n)]
@@ -164,7 +166,7 @@ def person(data: dict, pid: str, today: date, per: str, fair: bool, cutoff: str)
 
 
 # --------------------------------------------------------------------------------------------- family
-def family(data: dict, pids: list[str], today: date, per: str, fair: bool, cutoff: str) -> dict:
+def family(data: dict[str, Any], pids: list[str], today: date, per: str, fair: bool, cutoff: str) -> dict[str, Any]:
     ppl = [person(data, p, today, per, fair, cutoff) for p in pids]
     # days where everybody with chores did all of them
     flags = []
@@ -177,7 +179,7 @@ def family(data: dict, pids: list[str], today: date, per: str, fair: bool, cutof
             flags.append(all(r.get("done") == r["total"] for r in recs))
     cur, best = _streaks(flags)
     # who did which chore how often: {title: {pid: n}}
-    matrix: dict[str, dict] = {"chore": {}, "sonder": {}, "todo": {}}
+    matrix: dict[str, dict[str, Any]] = {"chore": {}, "sonder": {}, "todo": {}}
     for p in ppl:
         for kind in matrix:
             for title, n in p["types"][kind]:

@@ -4,6 +4,8 @@
 """
 from __future__ import annotations
 
+from typing import Any
+
 import re
 
 SIZE_WORDS = {"klein": "s", "small": "s", "mittel": "m", "medium": "m", "gross": "l", "groß": "l", "big": "l", "large": "l"}
@@ -13,7 +15,7 @@ def _re(name: str) -> re.Pattern:
     return re.compile(r"(^|[^\w])" + re.escape(name) + r"s?(?![\w])", re.I | re.U)
 
 
-def match(summary: str, persons: dict) -> tuple[list[str], str, str | None]:
+def match(summary: str, persons: dict[str, Any]) -> tuple[list[str], str, str | None]:
     """(person ids, title, size or None). Several names -> one to-do for each of them.
 
     Names at the start decide ("Lea und Mia Tisch decken" -> both) and are removed from the title; a name later in
@@ -59,7 +61,7 @@ def match(summary: str, persons: dict) -> tuple[list[str], str, str | None]:
 _EMAIL = re.compile(r"^\s*([^\s@]+)@[^\s@]+\.[^\s@]+\s*(.*)$", re.U)
 
 
-def list_label(friendly_name: str, persons: dict) -> str:
+def list_label(friendly_name: str, persons: dict[str, Any]) -> str:
     """Short label of a to-do list for chips: never an e-mail address.
 
     Account lists are often named "<e-mail> <list>" (e.g. "lea@example.org To-do-Liste"). The label is then the

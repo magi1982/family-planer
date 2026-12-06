@@ -152,7 +152,7 @@ async def test_announce(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
 
 async def test_week_settings(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     data = {"rollover_time": "04:00:00", "match_names": True, "show_owner": False, "admin_only_edit": False,
-            "reliability_days": 30, "school_gap": 0, "school_window": 60, "todo_confirm": True, "todo_points": 0,
+            "reliability_days": 30, "school_gap": 0, "school_window": 60, "todo_confirm": True, "todo_size": "s",
             "todo_keep_days": 1}
     result = await _open(hass, loaded, "week", "week_settings")
     result = await _send(hass, result, data)

@@ -14,6 +14,8 @@ values that cannot be understood raise ParseError with the offending key, so the
 """
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import date, timedelta
 import re
 
@@ -115,7 +117,7 @@ def days(v: str) -> list[int]:
     return sorted(out)
 
 
-def day_text(ds) -> str:
+def day_text(ds: Any) -> str:
     ds = sorted(set(ds))
     return "täglich" if ds == [1, 2, 3, 4, 5, 6, 7] else ", ".join(DAYS_DE[d - 1] for d in ds)
 
@@ -143,7 +145,7 @@ def _int(key: str, v: str, lo: int, hi: int) -> int:
     return max(lo, min(hi, int(m.group(0))))
 
 
-def persons_by_name(v: str, persons: dict) -> list[str]:
+def persons_by_name(v: str, persons: dict[str, Any]) -> list[str]:
     """'Lea, Mia' -> person ids by name or nickname; an unknown name raises ParseError('who')."""
     names: dict[str, str] = {}
     for pid, p in persons.items():
@@ -160,17 +162,17 @@ def persons_by_name(v: str, persons: dict) -> list[str]:
     return out
 
 
-def _names(pids, persons: dict) -> str:
+def _names(pids: Any, persons: dict[str, Any]) -> str:
     return ", ".join(str((persons.get(p) or {}).get("name") or p) for p in pids)
 
 
 # --------------------------------------------------------------------------------------------- special chores
 
 
-def parse_sonder(title: str, description: str | None, persons: dict, today: date) -> dict:
+def parse_sonder(title: str, description: str | None, persons: dict[str, Any], today: date) -> dict[str, Any]:
     """Raw definition for sonder.clean_def. Defaults: once a week on Saturday, medium, first come first served."""
     kv = lines(description)
-    spec: dict = {"title": validate.text(title, 80), "size": "m", "mode": "free", "span": 1,
+    spec: dict[str, Any] = {"title": validate.text(title, 80), "size": "m", "mode": "free", "span": 1,
                   "anchor": {"t": "weekly", "days": [6]}, "on": True}
     if not spec["title"]:
         raise ParseError("title", title)
@@ -233,7 +235,7 @@ def _every_days(v: str) -> int:
     return min(365, max(2, n * 7))  # a bare number means weeks
 
 
-def _anchor(v: str, today: date) -> dict:
+def _anchor(v: str, today: date) -> dict[str, Any]:
     low = v.strip().lower()
     if low in ("täglich", "taeglich", "daily", "jeden tag", "every day"):
         return {"t": "daily"}
@@ -266,7 +268,7 @@ def _anchor(v: str, today: date) -> dict:
     return {"t": "weekly", "days": days(v) or [6]}
 
 
-def format_sonder(df: dict, persons: dict) -> str:
+def format_sonder(df: dict[str, Any], persons: dict[str, Any]) -> str:
     a = df.get("anchor") or {}
     t = a.get("t")
     if t == "weekly":
@@ -309,7 +311,7 @@ def format_sonder(df: dict, persons: dict) -> str:
     return "\n".join(out)
 
 
-def merge_sonder(current: dict, parsed: dict, description: str | None) -> dict:
+def merge_sonder(current: dict[str, Any], parsed: dict[str, Any], description: str | None) -> dict[str, Any]:
     """Keep what the text does not mention (e.g. a birthday anchor or an end date) when an item is edited."""
     kv = lines(description)
     out = {**current, "title": parsed["title"]}
@@ -330,7 +332,7 @@ def merge_sonder(current: dict, parsed: dict, description: str | None) -> dict:
 # --------------------------------------------------------------------------------------------- chore plan
 
 
-def parse_chore(title: str, description: str | None, persons: dict, today: date, week_index: int) -> dict:
+def parse_chore(title: str, description: str | None, persons: dict[str, Any], today: date, week_index: int) -> dict[str, Any]:
     """Raw chore for engine.validate_chore.
 
     Weekly:   'Wer: Lea, Mia' + 'Tage: Mo, Do' (+ 'Alle: 2 Wochen', 'Dauer: 2 Tage')
@@ -346,7 +348,7 @@ def parse_chore(title: str, description: str | None, persons: dict, today: date,
         raise ParseError("every", kv["every"])  # weekly plan repeats in weeks; use 'Wann: alle N Tage'
     window = _int("span", kv["span"], 1, 14) if "span" in kv else 1
     rule = {"every": every, "offset": week_index % every, "window": window}
-    chore: dict = {"title": title}
+    chore: dict[str, Any] = {"title": title}
     if "points" in kv:
         chore["points"] = _int("points", kv["points"], 0, 1000)
     when = kv.get("when", "").strip()
@@ -357,7 +359,7 @@ def parse_chore(title: str, description: str | None, persons: dict, today: date,
         chore.update(schedule=_schedule(when, today), persons=pids, rotate=_bool("rotate", kv["rotate"]) if "rotate" in kv else False,
                      window=_int("span", kv["span"], 1, 60) if "span" in kv else 1)
         return chore
-    assign: dict = {}
+    assign: dict[str, Any] = {}
     if "who" in kv:
         ds = days(kv.get("days") or when or "täglich")
         for pid in persons_by_name(kv["who"], persons):
@@ -389,7 +391,7 @@ def _looks_weekly(v: str) -> bool:
         return False
 
 
-def _schedule(v: str, today: date) -> dict:
+def _schedule(v: str, today: date) -> dict[str, Any]:
     low = v.strip().lower()
     d = _DATE.search(low)
     if low.startswith(("einmal", "once", "am ")) or (d and not low.startswith(("alle", "every"))):
@@ -411,7 +413,7 @@ def _schedule(v: str, today: date) -> dict:
     raise ParseError("when", v)
 
 
-def format_chore(chore: dict, persons: dict) -> str:
+def format_chore(chore: dict[str, Any], persons: dict[str, Any]) -> str:
     out: list[str] = []
     sched = chore.get("schedule")
     if sched:
@@ -433,7 +435,7 @@ def format_chore(chore: dict, persons: dict) -> str:
         if int(chore.get("window") or 1) > 1:
             out.append(f"Dauer: {chore['window']} Tage")
     else:
-        groups: dict[tuple, list[str]] = {}
+        groups: dict[tuple[Any, ...], list[str]] = {}
         for pid, ds in (chore.get("assign") or {}).items():
             if not ds:
                 continue
@@ -459,7 +461,7 @@ def format_chore(chore: dict, persons: dict) -> str:
 # --------------------------------------------------------------------------------------------- to-dos
 
 
-def parse_todo(title: str, description: str | None, persons: dict, match) -> tuple[list[str], str, str | None]:
+def parse_todo(title: str, description: str | None, persons: dict[str, Any], match: Any) -> tuple[list[str], str, str | None]:
     """(person ids, title, size). 'Wer:' in the description wins; else a name in the title assigns it (match)."""
     kv = lines(description)
     size = None
@@ -483,7 +485,7 @@ def parse_todo(title: str, description: str | None, persons: dict, match) -> tup
     return pids, clean, size
 
 
-def format_todo(todo: dict, persons: dict) -> str:
+def format_todo(todo: dict[str, Any], persons: dict[str, Any]) -> str:
     out = [f"Wer: {_names([todo.get('person_id')], persons)}"]
     size = todo.get("size")
     if size in SIZE_DE:

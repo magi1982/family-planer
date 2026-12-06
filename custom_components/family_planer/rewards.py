@@ -6,6 +6,8 @@ requests: {qid: {"rid", "pid", "cost", "title", "status": pending|approved|denie
 """
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import date, datetime, timedelta
 import hashlib
 import hmac
@@ -38,7 +40,7 @@ def size_points(day_points: int) -> dict[str, int]:
     return {"none": 0, "s": _ceil_div(day, 3), "m": _ceil_div(2 * day, 3), "l": day}
 
 
-def month_points(game: dict) -> int:
+def month_points(game: dict[str, Any]) -> int:
     """What a person earns in a month when every chore of every day is done (incl. day and streak bonuses)."""
     day = int(game.get("day_points", DEFAULTS["day_points"]))
     bonus = int(game.get("day_bonus", DEFAULTS["day_bonus"]))
@@ -46,7 +48,7 @@ def month_points(game: dict) -> int:
     return max(0, MONTH_DAYS * (day + bonus) + (MONTH_DAYS // 7) * streak)
 
 
-def reward_costs(game: dict) -> dict[str, int]:
+def reward_costs(game: dict[str, Any]) -> dict[str, int]:
     """Reward categories: large = one month of complete days; mega = 2×, giant = 5×; small/medium = ¼ and ½."""
     large = max(1, month_points(game))
     return {"s": max(1, _ceil_div(large, 4)), "m": max(1, _ceil_div(large, 2)), "l": large,
@@ -61,7 +63,7 @@ def reward_values(value_large: float) -> dict[str, float]:
     return {k: round(value_large * f, 2) for k, f in REWARD_VALUE_FACTOR.items()}
 
 
-def sync_reward_costs(rewards: dict, game: dict) -> bool:
+def sync_reward_costs(rewards: dict[str, Any], game: dict[str, Any]) -> bool:
     """Rewards with a category follow the current point settings; returns True when a cost changed."""
     costs = reward_costs(game)
     changed = False
@@ -74,11 +76,11 @@ def sync_reward_costs(rewards: dict, game: dict) -> bool:
 
 
 # ------------------------------------------------------------------ balances
-def balance(ledger: list[dict], pid: str) -> int:
+def balance(ledger: list[dict[str, Any]], pid: str) -> int:
     return sum(e["pts"] for e in ledger if e["pid"] == pid)
 
 
-def lifetime(ledger: list[dict], pid: str) -> int:
+def lifetime(ledger: list[dict[str, Any]], pid: str) -> int:
     """Everything ever earned (rewards do not lower the level)."""
     return sum(e["pts"] for e in ledger if e["pid"] == pid and e["kind"] != "reward" and e["pts"] > 0)
 
@@ -87,7 +89,7 @@ PACE_DAYS = 30
 EARN_KINDS = ("chore", "fair", "bonus", "streak", "todo", "sonder", "award", "adjust")
 
 
-def pace(ledger: list[dict], persons: list[str], today, days: int = PACE_DAYS) -> dict:
+def pace(ledger: list[dict[str, Any]], persons: list[str], today: Any, days: int = PACE_DAYS) -> dict[str, Any]:
     """Points earned per day (last `days` days, only since the first booking) – for reward forecasts.
 
     {"persons": {pid: pts_per_day}, "family": average over persons with data}
@@ -107,26 +109,26 @@ def pace(ledger: list[dict], persons: list[str], today, days: int = PACE_DAYS) -
     return {"persons": out, "family": round(sum(active) / len(active), 1) if active else 0.0}
 
 
-def reserved(requests: dict, pid: str) -> int:
+def reserved(requests: dict[str, Any], pid: str) -> int:
     return sum(r["cost"] for r in requests.values() if r["pid"] == pid and r["status"] == "pending")
 
 
-def available(data: dict, pid: str) -> int:
+def available(data: dict[str, Any], pid: str) -> int:
     return balance(data["ledger"], pid) - reserved(data["requests"], pid)
 
 
-def _has(ledger: list[dict], ref: str) -> bool:
+def _has(ledger: list[dict[str, Any]], ref: str) -> bool:
     return any(e.get("ref") == ref for e in ledger)
 
 
-def _add(ledger: list[dict], pid: str, pts: int, kind: str, ref: str, text: str, ts: str) -> dict:
+def _add(ledger: list[dict[str, Any]], pid: str, pts: int, kind: str, ref: str, text: str, ts: str) -> dict[str, Any]:
     entry = {"id": new_id(), "pid": pid, "pts": int(pts), "kind": kind, "ref": ref, "text": text, "ts": ts}
     ledger.append(entry)
     return entry
 
 
 # ------------------------------------------------------------------ earning
-def chore_done(data: dict, item_id: str, item: dict, points: int, ts: str) -> None:
+def chore_done(data: dict[str, Any], item_id: str, item: dict[str, Any], points: int, ts: str) -> None:
     """Book (or un-book) the points of one chore item; idempotent per item."""
     ref = f"item:{item_id}"
     data["ledger"][:] = [e for e in data["ledger"] if e.get("ref") != ref]
@@ -168,7 +170,7 @@ def item_points(items: list[tuple[str, int]], fair: bool, day_points: int, own: 
     return {iid: max(0, int(w)) for iid, w in items}
 
 
-def rebook_fair(data: dict, pid: str, items: list[tuple[str, dict, int]], day_points: int, ts: str,
+def rebook_fair(data: dict[str, Any], pid: str, items: list[tuple[str, dict[str, Any], int]], day_points: int, ts: str,
                 own: set[str] | None = None) -> None:
     """Re-book the chore points of one person's current items (done ones get their fair share; own = own points)."""
     own = own or set()
@@ -185,7 +187,7 @@ def rebook_fair(data: dict, pid: str, items: list[tuple[str, dict, int]], day_po
             _add(data["ledger"], pid, pts, "chore", ref, it.get("title", ""), old["ts"] if old else ts)
 
 
-def day_bonuses(data: dict, day: date, streaks: dict[str, int], settings: dict, ts: str) -> list[dict]:
+def day_bonuses(data: dict[str, Any], day: date, streaks: dict[str, int], settings: dict[str, Any], ts: str) -> list[dict[str, Any]]:
     """Bonus for a fully completed day and every 7th day of a streak (idempotent per person and day)."""
     out = []
     rec_day = data["history"].get(day.isoformat(), {})
@@ -204,7 +206,7 @@ def day_bonuses(data: dict, day: date, streaks: dict[str, int], settings: dict, 
     return out
 
 
-def adjust(data: dict, pid: str, pts: int, text: str, ts: str) -> dict:
+def adjust(data: dict[str, Any], pid: str, pts: int, text: str, ts: str) -> dict[str, Any]:
     if pid not in data["persons"]:
         raise KeyError(pid)
     return _add(data["ledger"], pid, pts, "adjust", f"adj:{new_id()}", text, ts)
@@ -215,7 +217,7 @@ class RewardError(ValueError):
     """Reason in .args[0]: not_enough_points, not_allowed, weekly_limit."""
 
 
-def redeem(data: dict, pid: str, rid: str, now: datetime) -> dict:
+def redeem(data: dict[str, Any], pid: str, rid: str, now: datetime) -> dict[str, Any]:
     reward = data["rewards"].get(rid)
     if reward is None or pid not in data["persons"]:
         raise KeyError(rid)
@@ -239,7 +241,7 @@ def redeem(data: dict, pid: str, rid: str, now: datetime) -> dict:
     return {"id": qid, **req}
 
 
-def decide(data: dict, qid: str, approve: bool, now: datetime) -> dict:
+def decide(data: dict[str, Any], qid: str, approve: bool, now: datetime) -> dict[str, Any]:
     req = data["requests"].get(qid)
     if req is None:
         raise KeyError(qid)
@@ -252,7 +254,7 @@ def decide(data: dict, qid: str, approve: bool, now: datetime) -> dict:
     return req
 
 
-def trim(data: dict, keep_days: int, today: date) -> None:
+def trim(data: dict[str, Any], keep_days: int, today: date) -> None:
     """Fold ledger entries older than keep_days into one carry entry per person; drop old decided requests."""
     limit = (today - timedelta(days=keep_days)).isoformat()
     old = [e for e in data["ledger"] if e["ts"] < limit and e["kind"] != "carry"]

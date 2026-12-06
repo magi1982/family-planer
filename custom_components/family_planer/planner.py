@@ -78,7 +78,7 @@ TEMPLATES_ADULT = {t[0]: True for t in sonder.CATALOGUE if t[8].get("adult")}
 ROLES = ("kid", "adult")
 
 
-def clean_school(value) -> dict:
+def clean_school(value: Any) -> dict[str, Any]:
     """School timetable of a person: calendar, blocks per weekday (e.g. morning + afternoon), travel time (0 = off)."""
     value = value if isinstance(value, dict) else {}
     times = {}
@@ -136,22 +136,22 @@ class FamilyPlanner:
         self.away: dict[str, set[str]] = {}
         self.away_kind: dict[str, dict[str, str]] = {}
         self._rng = random.SystemRandom()
-        self.away_spans: dict[str, list[dict]] = {}
+        self.away_spans: dict[str, list[dict[str, Any]]] = {}
         self._away_timer = None
-        self.vacation_review: list[dict] = []  # holidays found in the calendars, waiting for "away / at home"
+        self.vacation_review: list[dict[str, Any]] = []  # holidays found in the calendars, waiting for "away / at home"
         self._away_known = False
         self._pin_fail: list[datetime] = []
         self._ai_last: dict[str, datetime] = {}
-        self._items_cache: dict[str, tuple[datetime, list[dict]]] = {}
+        self._items_cache: dict[str, tuple[datetime, list[dict[str, Any]]]] = {}
         self._ai_running: set[str] = set()
         self._opt_busy: set[str] = set()          # lists the optimise button is working on (in the background)
         self._opt_result: dict[str, dict[str, Any]] = {}
         self._refresh_last: datetime | None = None
         self.closing = False
-        self.busy: dict[str, list[list]] = {}  # today's timed events per person (suggestions)
+        self.busy: dict[str, list[list[Any]]] = {}  # today's timed events per person (suggestions)
         self._wx: dict[str, Any] = {}  # weather condition and today's maximum (special chores)
         self._ferien_day: str | None = None
-        self.school_upcoming: dict[str, list[dict]] = {}  # next days of school blocks per person (entities)
+        self.school_upcoming: dict[str, list[dict[str, Any]]] = {}  # next days of school blocks per person (entities)
 
     # ------------------------------------------------------------------ lifecycle
     async def async_load(self) -> None:
@@ -331,13 +331,13 @@ class FamilyPlanner:
         start = dt_util.start_of_local_day()
         if force or self._ferien_day != today.isoformat():
             self._ferien_day = today.isoformat()
-            found: list[dict] = []
+            found: list[dict[str, Any]] = []
             for cal in cals:
                 found += await self._events(cal, start - timedelta(days=60), start + timedelta(days=300))
             fer = seasons.ferien_ranges(found)
             if fer != self.data.get("ferien"):
                 self.data["ferien"] = fer[:40]
-        busy: dict[str, list[list]] = {}
+        busy: dict[str, list[list[Any]]] = {}
         for cal, pid in cals.items():
             for ev in await self._events(cal, start, start + timedelta(days=1)):
                 s_, e_ = str(ev.get("start")), str(ev.get("end"))
@@ -402,7 +402,7 @@ class FamilyPlanner:
 
         self._away_timer = async_track_point_in_time(self.hass, fire, nxt + timedelta(seconds=5))
 
-    def sonder_points(self, inst: dict) -> int:
+    def sonder_points(self, inst: dict[str, Any]) -> int:
         df = self.data["sonder"].get(inst.get("sid")) or {}
         return sonder.points(df, rewards.size_points(self.gamification()["day_points"]))
 
@@ -482,7 +482,7 @@ class FamilyPlanner:
                 "min_hours": validate.integer(v.get("min_hours"), 12, 24, 20),
                 "refresh_minutes": validate.integer(v.get("refresh_minutes"), 15, 240, 30)}
 
-    async def _events(self, entity: str, start: datetime, end: datetime) -> list[dict]:
+    async def _events(self, entity: str, start: datetime, end: datetime) -> list[dict[str, Any]]:
         if self.hass.states.get(entity) is None:
             return []
         try:
@@ -534,7 +534,7 @@ class FamilyPlanner:
                                                          notification_id=f"{DOMAIN}_vacation_{self.entry.entry_id}")
         away: dict[str, set[str]] = {}
         if v["enabled"] and calendars:
-            by_owner: dict[str | None, list[dict]] = {}
+            by_owner: dict[str | None, list[dict[str, Any]]] = {}
             for cal, pids in calendars.items():
                 events = await self._events(cal, now - timedelta(days=7), now + timedelta(days=60))
                 for pid in pids:
@@ -585,7 +585,7 @@ class FamilyPlanner:
         st = self.settings
         return {"calendar": bool(st.get("school_calendar", True)), "sensors": bool(st.get("school_sensors", True))}
 
-    async def async_school_blocks(self, person_id: str, start: datetime, end: datetime) -> list[dict]:
+    async def async_school_blocks(self, person_id: str, start: datetime, end: datetime) -> list[dict[str, Any]]:
         """School blocks of one person between start and end (lessons, leave, home)."""
         p = self.data["persons"].get(person_id) or {}
         sc = clean_school(p.get("school"))
@@ -696,7 +696,7 @@ class FamilyPlanner:
     def save_soon(self) -> None:
         self._store.async_delay_save(lambda: self.data, 1)
 
-    def persons_sorted(self) -> list[tuple[str, dict]]:
+    def persons_sorted(self) -> list[tuple[str, dict[str, Any]]]:
         return sorted(self.data["persons"].items(), key=lambda x: (x[1].get("order", 0), x[1].get("name", "")))
 
     def person_by_name(self, name: str) -> str | None:
@@ -901,7 +901,7 @@ class FamilyPlanner:
         mode = (self.settings.get("gamification") or {}).get("mode")
         return mode if mode in rewards.MODES else "fair"
 
-    def own_points_items(self, items: list[tuple[str, dict]]) -> set[str]:
+    def own_points_items(self, items: list[tuple[str, dict[str, Any]]]) -> set[str]:
         """Items of special chores (own rule, ⭐ Spezial): they keep their own points in fair mode."""
         return {iid for iid, it in items if (self.data["chores"].get(it.get("chore_id") or "") or {}).get("schedule")}
 
@@ -916,7 +916,7 @@ class FamilyPlanner:
         return out
 
     @callback
-    def book_points(self, person_ids=None) -> None:
+    def book_points(self, person_ids: Any=None) -> None:
         """Fair mode: everybody can earn the same per day – a complete day counts, not the number of chores."""
         if self.points_mode() != "fair":
             return
@@ -971,7 +971,7 @@ class FamilyPlanner:
                             dt_util.now().isoformat(), self.award_settings())
         self._changed()
 
-    async def async_save_chore(self, chore_id: str | None, chore: dict) -> str:
+    async def async_save_chore(self, chore_id: str | None, chore: dict[str, Any]) -> str:
         clean = engine.validate_chore(chore, self.data["persons"])
         if chore.get("points") is not None:
             clean["points"] = validate.integer(chore["points"], 0, 1000, self.gamification()["default_points"])
@@ -994,7 +994,7 @@ class FamilyPlanner:
         await self._store.async_save(self.data)
         return pid
 
-    async def async_update_person(self, person_id: str, patch: dict) -> None:
+    async def async_update_person(self, person_id: str, patch: dict[str, Any]) -> None:
         person = self.data["persons"].get(person_id)
         if person is None:
             raise KeyError(person_id)
@@ -1115,7 +1115,7 @@ class FamilyPlanner:
 
             self._list_timers[lid] = async_call_later(self.hass, 2, run)
 
-    async def _list_items(self, entity: str, fresh_ok: bool = False) -> list[dict]:
+    async def _list_items(self, entity: str, fresh_ok: bool = False) -> list[dict[str, Any]]:
         if self.hass.states.get(entity) is None:
             return []
         cached = self._items_cache.get(entity)
@@ -1133,7 +1133,7 @@ class FamilyPlanner:
         self._items_cache[entity] = (dt_util.now(), items)
         return items
 
-    async def _ai_suggestions(self, lst: dict, names: list[str]) -> dict[str, str]:
+    async def _ai_suggestions(self, lst: dict[str, Any], names: list[str]) -> dict[str, str]:
         ai_entity = self.settings.get(CONF_AI_TASK)
         if not ai_entity or not names or self.hass.states.get(ai_entity) is None:
             return {}
@@ -1259,7 +1259,7 @@ class FamilyPlanner:
         for entity in self.todo_settings()["name_lists"]:
             await self.async_sync_name_list(entity)
 
-    def _sync_list_todos(self, entity: str, items: list[dict]) -> None:
+    def _sync_list_todos(self, entity: str, items: list[dict[str, Any]]) -> None:
         """Items with a name or nickname become to-dos of that person; ticking off works both ways."""
         todos = self.data["todos"]
         mine = {t.get("src"): (tid, t) for tid, t in todos.items() if str(t.get("src") or "").startswith(entity + "|")}
@@ -1294,7 +1294,7 @@ class FamilyPlanner:
         if changed:
             self._changed()
 
-    def _book_todo(self, todo_id: str, todo: dict, done: bool) -> None:
+    def _book_todo(self, todo_id: str, todo: dict[str, Any], done: bool) -> None:
         todo["done"] = bool(done)
         todo["done_at"] = dt_util.now().isoformat() if done else None
         ref = f"todo:{todo_id}"
@@ -1307,7 +1307,7 @@ class FamilyPlanner:
                                    "src": self._todo_list_name(todo), "h": dt_util.now().hour} if done else None,
                   self.today())
 
-    def _todo_list_name(self, todo: dict) -> str:
+    def _todo_list_name(self, todo: dict[str, Any]) -> str:
         """Name of the list a to-do came from (statistics); to-dos made in the planner: "Planer"."""
         entity = str(todo.get("src") or "").split("|")[0]
         if not entity:
@@ -1390,7 +1390,7 @@ class FamilyPlanner:
         self._changed()
         await self._store.async_save(self.data)
 
-    async def async_set_categories(self, list_id: str, categories: list[dict]) -> None:
+    async def async_set_categories(self, list_id: str, categories: list[dict[str, Any]]) -> None:
         """Rename / reorder / delete / add categories from the dashboard. 'other' always stays last."""
         lst = self.data["lists"][list_id]
         old = {c["id"]: c for c in lst["categories"]}
@@ -1486,7 +1486,7 @@ class FamilyPlanner:
                 "values": rewards.reward_values(value),
                 "currency": validate.currency(self.settings.get("currency"))}
 
-    def todo_points(self, todo: dict) -> int:
+    def todo_points(self, todo: dict[str, Any]) -> int:
         size = todo.get("size")
         if size in rewards.TODO_SIZES:
             return rewards.size_points(self.gamification()["day_points"])[size]
@@ -1675,14 +1675,14 @@ class FamilyPlanner:
                 req["status"] = "denied"
         self._changed()
 
-    async def async_redeem(self, person_id: str, reward_id: str) -> dict:
+    async def async_redeem(self, person_id: str, reward_id: str) -> dict[str, Any]:
         req = rewards.redeem(self.data, person_id, reward_id, dt_util.now())
         self._changed()
         if req["status"] == "pending":
             await self._notify_parents(req)
         return req
 
-    async def async_decide(self, request_id: str, approve: bool) -> dict:
+    async def async_decide(self, request_id: str, approve: bool) -> dict[str, Any]:
         was_pending = self.data["requests"].get(request_id, {}).get("status") == "pending"
         req = rewards.decide(self.data, request_id, approve, dt_util.now())
         if was_pending and self.announcer.cfg.get("queue_rewards"):
@@ -1731,7 +1731,7 @@ class FamilyPlanner:
                        dt_util.now().isoformat())
         self._changed()
 
-    async def _notify_parents(self, req: dict) -> None:
+    async def _notify_parents(self, req: dict[str, Any]) -> None:
         from homeassistant.components import persistent_notification
 
         from . import speech
@@ -1746,7 +1746,7 @@ class FamilyPlanner:
             except Exception as err:
                 _LOGGER.warning("Reward notification via %s failed: %s", ent, err)
 
-    def points(self) -> dict[str, dict]:
+    def points(self) -> dict[str, dict[str, Any]]:
         out = {}
         for pid in self.data["persons"]:
             life = rewards.lifetime(self.data["ledger"], pid)
@@ -1757,13 +1757,13 @@ class FamilyPlanner:
         return out
 
     # ------------------------------------------------------------------ read model
-    def reliability_stats(self) -> dict[str, dict]:
+    def reliability_stats(self) -> dict[str, dict[str, Any]]:
         today = self.today()
         fair = self.points_mode() == "fair"
         return {pid: engine.person_stats(self.data["history"], self.data["items"], pid, today, self.reliability_days(), fair)
                 for pid in self.data["persons"]}
 
-    def _awards_view(self, stats: dict[str, dict]) -> dict[str, dict]:
+    def _awards_view(self, stats: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
         per = awards.person_awards(self.data, {p: s["streak"] for p, s in stats.items()})
         return {pid: {"list": lst, "frame": awards.frame(lst)} for pid, lst in per.items()}
 
@@ -1862,7 +1862,7 @@ class FamilyPlanner:
                                   history: str | None, settings: str | None) -> dict[str, int]:
         """Import the todo-list based prototype (descriptions prefixed with 'fp1:')."""
 
-        async def items(entity: str | None) -> list[dict]:
+        async def items(entity: str | None) -> list[dict[str, Any]]:
             if not entity:
                 return []
             res = await self.hass.services.async_call(
@@ -1870,7 +1870,7 @@ class FamilyPlanner:
                 blocking=True, return_response=True)
             return (res or {}).get(entity, {}).get("items", [])
 
-        def desc(item: dict) -> dict:
+        def desc(item: dict[str, Any]) -> dict[str, Any]:
             d = item.get("description") or ""
             if not d.startswith("fp1:"):
                 return {}
@@ -1898,7 +1898,7 @@ class FamilyPlanner:
         for it in await items(plan):
             m = desc(it)
             z = m.get("z") if isinstance(m.get("z"), dict) else ({m["k"]: m.get("t", [])} if m.get("k") else {})
-            assign: dict = {}
+            assign: dict[str, Any] = {}
             for name, days in z.items():
                 pid = pid_for(name)
                 rules = {}

@@ -70,8 +70,11 @@ COOLDOWN_SELECTOR = selector.NumberSelector(selector.NumberSelectorConfig(
 WEEKLY_SELECTOR = selector.NumberSelector(selector.NumberSelectorConfig(min=0, max=50, step=1,
                                                                          mode=selector.NumberSelectorMode.BOX))
 def num(lo: int, hi: int, unit: str | None = None, step: int = 1) -> selector.NumberSelector:
-    return selector.NumberSelector(selector.NumberSelectorConfig(min=lo, max=hi, step=step, unit_of_measurement=unit,
-                                                                 mode=selector.NumberSelectorMode.BOX))
+    # Never pass unit_of_measurement=None: the selector schema rejects it and the dialog fails with "400: Bad Request".
+    config = selector.NumberSelectorConfig(min=lo, max=hi, step=step, mode=selector.NumberSelectorMode.BOX)
+    if unit:
+        config["unit_of_measurement"] = unit
+    return selector.NumberSelector(config)
 
 
 PIN_SELECTOR = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
@@ -88,7 +91,7 @@ def _hhmm(value: str | None, default: str) -> str:
     return f"{int(parts[0]):02d}:{int(parts[1]) if len(parts) > 1 else 0:02d}"
 
 
-def _list_schema(cur: dict | None, default_name: str) -> vol.Schema:
+def _list_schema(cur: dict[str, Any] | None, default_name: str) -> vol.Schema:
     cur = cur or {}
     return vol.Schema({
         vol.Required(CONF_NAME, default=cur.get("name", default_name)): str,
@@ -177,7 +180,7 @@ class FamilyPlanerConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry) -> OptionsFlow:
+    def async_get_options_flow(config_entry: Any) -> OptionsFlow:
         return FamilyPlanerOptionsFlow()
 
 
@@ -190,7 +193,7 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
         self._reward_id: str | None = None
 
     @property
-    def _planner(self):
+    def _planner(self) -> Any:
         return self.config_entry.runtime_data
 
     def _de(self) -> bool:
@@ -327,7 +330,7 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
                     "calendar": user_input.get("school_calendar"), "times": times,
                     "travel": int(user_input.get("travel_minutes") or 0) if user_input.get("travel") else 0}})
                 return self._done(reload=had_school != (self._person_id in self._planner.school_persons()))
-        fields: dict = {vol.Optional("school_calendar", description={"suggested_value": cur["calendar"]}): CALENDAR_SELECTOR}
+        fields: dict[str, Any] = {vol.Optional("school_calendar", description={"suggested_value": cur["calendar"]}): CALENDAR_SELECTOR}
         for i, d in enumerate(days, start=1):
             spans = cur["times"].get(str(i)) or []
             for n, sfx in enumerate(("", "2")):
@@ -345,7 +348,7 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
         return [selector.SelectOptionDict(value=rid, label=f"{r['title']} ({r['cost']})")
                 for rid, r in self._planner.data["rewards"].items()]
 
-    def _reward_schema(self, cur: dict | None) -> vol.Schema:
+    def _reward_schema(self, cur: dict[str, Any] | None) -> vol.Schema:
         cur = cur or {}
         persons = selector.SelectSelector(selector.SelectSelectorConfig(options=self._person_options(), multiple=True))
         return vol.Schema({
@@ -505,8 +508,11 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
                 "reliability_days": validate.integer(user_input.get("reliability_days"), 7, 90, 30),
                 "school_gap": validate.integer(user_input.get("school_gap"), 0, 240, 0),
                 "school_window": validate.integer(user_input.get("school_window"), 0, 240, 60),
-                "todos": {"confirm": bool(user_input.get("todo_confirm", True)),
-                          "points": validate.integer(user_input.get("todo_points"), 0, 1000, 0),
+                # keep the other to-do settings (shown count, lists by name …) that the planner page sets
+                "todos": {**(st.get("todos") or {}),
+                          "confirm": bool(user_input.get("todo_confirm", True)),
+                          "size": user_input.get("todo_size") if user_input.get("todo_size") in rewards.TODO_SIZES
+                          else self._planner.todo_settings()["size"],
                           "keep_days": validate.integer(user_input.get("todo_keep_days"), 0, 30, 1)},
             })
             if reload:
@@ -521,7 +527,9 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
             vol.Required("school_gap", default=validate.integer(st.get("school_gap"), 0, 240, 0)): num(0, 240, "min"),
             vol.Required("school_window", default=validate.integer(st.get("school_window", 60), 0, 240, 60)): num(0, 240, "min"),
             vol.Required("todo_confirm", default=self._planner.todo_settings()["confirm"]): bool,
-            vol.Required("todo_points", default=self._planner.todo_settings()["points"]): num(0, 1000),
+            vol.Required("todo_size", default=self._planner.todo_settings()["size"]): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=list(rewards.TODO_SIZES), mode=selector.SelectSelectorMode.LIST,
+                                              translation_key="todo_size")),
             vol.Required("todo_keep_days", default=self._planner.todo_settings()["keep_days"]): num(0, 30, "d"),
         })
         return self.async_show_form(step_id="week_settings", data_schema=schema)

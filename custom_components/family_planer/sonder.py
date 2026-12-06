@@ -7,6 +7,8 @@ which is why they live outside the normal chore items.
 """
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import date, timedelta
 import hashlib
 import random
@@ -27,7 +29,7 @@ def new_id() -> str:
     return secrets.token_hex(6)
 
 
-def _hhmm(v) -> str:
+def _hhmm(v: Any) -> str:
     v = str(v or "")
     return v if re.match(r"^([01]\d|2[0-3]):[0-5]\d$", v) else ""
 
@@ -114,7 +116,7 @@ CATALOGUE = [
 TEMPLATES = {t[0]: t for t in CATALOGUE}
 
 
-def from_template(tid: str) -> dict:
+def from_template(tid: str) -> dict[str, Any]:
     tid_, icon, de, en, size, anchor, off, span, extra = TEMPLATES[tid]
     return clean_def({"tpl": tid_, "icon": icon, "title": de, "title_en": en, "size": size, "anchor": anchor, "off": off,
                       "span": span, "from": extra.get("from", ""), "until": extra.get("until", ""),
@@ -123,7 +125,7 @@ def from_template(tid: str) -> dict:
                       "away": extra.get("away", []), "adult": extra.get("adult", False), "on": extra.get("on", True)}, {})
 
 
-def seed() -> dict:
+def seed() -> dict[str, Any]:
     """Catalogue as editable definitions; the everyday ones start switched off so the volunteer tile stays calm."""
     return {f"t_{tid}": from_template(tid) for tid in TEMPLATES}
 
@@ -131,7 +133,7 @@ def seed() -> dict:
 # --------------------------------------------------------------------------------------------- validation
 
 
-def _anchor(raw) -> dict:
+def _anchor(raw: Any) -> dict[str, Any]:
     raw = raw if isinstance(raw, dict) else {}
     t = raw.get("t") if raw.get("t") in ANCHORS else "once"
     if t == "once":
@@ -155,7 +157,7 @@ def _anchor(raw) -> dict:
     return {"t": t}
 
 
-def clean_def(raw, persons: dict) -> dict:
+def clean_def(raw: Any, persons: dict[str, Any]) -> dict[str, Any]:
     raw = raw if isinstance(raw, dict) else {}
     size = raw.get("size") if raw.get("size") in SIZES else "m"
     season = str(raw.get("season") or "")
@@ -186,7 +188,7 @@ def clean_def(raw, persons: dict) -> dict:
     }
 
 
-def clean_settings(raw) -> dict:
+def clean_settings(raw: Any) -> dict[str, Any]:
     raw = raw if isinstance(raw, dict) else {}
     return {"enabled": bool(raw.get("enabled", True)),
             "surprise_per_week": validate.integer(raw.get("surprise_per_week"), 0, 14, 2),
@@ -202,7 +204,7 @@ def _with_wd(d: date, wd: int | None) -> date:
     return d + timedelta(days=(wd - d.isoweekday()) % 7)
 
 
-def anchors(df: dict, around: date, ctx: dict) -> list[tuple[date, str | None]]:
+def anchors(df: dict[str, Any], around: date, ctx: dict[str, Any]) -> list[tuple[date, str | None]]:
     """Anchor dates near `around` (+ the celebrated person for birthdays). ctx: events {key: [date]},
     birthdays {pid: 'MM-DD'}, wedding 'MM-DD', weather 'rainy', tmax 27."""
     a = df["anchor"]
@@ -246,7 +248,7 @@ def anchors(df: dict, around: date, ctx: dict) -> list[tuple[date, str | None]]:
     return [(d, p) for d, p in out if lo <= d <= hi]
 
 
-def window(df: dict, anchor: date) -> tuple[date, date]:
+def window(df: dict[str, Any], anchor: date) -> tuple[date, date]:
     start = _with_wd(anchor + timedelta(days=df["off"]), df.get("next_wd"))
     if df.get("end_md"):
         end = seasons._on_year(int(df["end_md"][:2]), int(df["end_md"][3:]), start.year)
@@ -257,7 +259,7 @@ def window(df: dict, anchor: date) -> tuple[date, date]:
     return start, end
 
 
-def _season_ok(df: dict, d: date, ctx: dict) -> bool:
+def _season_ok(df: dict[str, Any], d: date, ctx: dict[str, Any]) -> bool:
     s = df.get("season")
     if not s:
         return True
@@ -266,7 +268,7 @@ def _season_ok(df: dict, d: date, ctx: dict) -> bool:
     return ctx.get("vis") == s[4:]
 
 
-def _eligible(df: dict, persons: dict) -> list[str]:
+def _eligible(df: dict[str, Any], persons: dict[str, Any]) -> list[str]:
     """Who may do it: the chosen persons, otherwise for volunteer chores the whole family; chores that are
     handed out (each / fixed / surprise) still go to the children only."""
     if df["persons"]:
@@ -280,11 +282,11 @@ def _eligible(df: dict, persons: dict) -> list[str]:
 # --------------------------------------------------------------------------------------------- instances
 
 
-def _adults(persons: dict) -> list[str]:
+def _adults(persons: dict[str, Any]) -> list[str]:
     return [p for p, x in persons.items() if x.get("role") == "adult"]
 
 
-def _away_ok(df: dict, persons: dict, away: set) -> bool:
+def _away_ok(df: dict[str, Any], persons: dict[str, Any], away: set[Any]) -> bool:
     """Away condition: e.g. "only while Dad is away"; "needs a grown-up" hides it while every grown-up is away."""
     adults = _adults(persons)
     want = df.get("away") or []
@@ -297,9 +299,9 @@ def _away_ok(df: dict, persons: dict, away: set) -> bool:
     return True
 
 
-def desired(defs: dict, persons: dict, today: date, ctx: dict) -> dict[str, dict]:
+def desired(defs: dict[str, Any], persons: dict[str, Any], today: date, ctx: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Instances that should be open today: {iid: {sid, start, end, pid, for, mode}}."""
-    out: dict[str, dict] = {}
+    out: dict[str, dict[str, Any]] = {}
     for sid, df in defs.items():
         if not df.get("on"):
             continue
@@ -331,7 +333,7 @@ def _week(d: str) -> tuple[int, int]:
     return date.fromisoformat(d).isocalendar()[:2]
 
 
-def _prio(df: dict, w: dict, today: date) -> tuple:
+def _prio(df: dict[str, Any], w: dict[str, Any], today: date) -> tuple[Any, ...]:
     """Order of the volunteer tile (lower first): rare ones (only while someone is away, birthday, wedding day)
     before own chores before catalogue templates; within that the one that ends first; the rest changes daily."""
     rare = bool(df.get("away")) or (df.get("anchor") or {}).get("t") in ("bday", "wedding")
@@ -340,7 +342,7 @@ def _prio(df: dict, w: dict, today: date) -> tuple:
     return (rank, w.get("end") or "", spin)
 
 
-def refresh(insts: dict, defs: dict, persons: dict, today: date, ctx: dict, cfg: dict) -> bool:
+def refresh(insts: dict[str, Any], defs: dict[str, Any], persons: dict[str, Any], today: date, ctx: dict[str, Any], cfg: dict[str, Any]) -> bool:
     """Bring the stored instances up to date (idempotent). Returns True if something changed."""
     cfg = clean_settings(cfg)
     want = desired(defs, persons, today, ctx) if cfg["enabled"] else {}
@@ -359,7 +361,7 @@ def refresh(insts: dict, defs: dict, persons: dict, today: date, ctx: dict, cfg:
             insts.pop(iid)
             changed = True
     # volunteer tile: catalogue templates shown since an earlier day make room for waiting ones (daily rotation)
-    def is_open(x):
+    def is_open(x: Any) -> Any:
         return x.get("mode") == "free" and x.get("pid") is None and not x.get("done")
     waiting = [i for i, w in want.items() if w["mode"] == "free" and i not in insts]
     if waiting:
@@ -401,7 +403,7 @@ def refresh(insts: dict, defs: dict, persons: dict, today: date, ctx: dict, cfg:
     return changed
 
 
-def claim(insts: dict, defs: dict, persons: dict, iid: str, pid: str, ts: str) -> dict:
+def claim(insts: dict[str, Any], defs: dict[str, Any], persons: dict[str, Any], iid: str, pid: str, ts: str) -> dict[str, Any]:
     """Fastest family member wins: a free instance becomes theirs. Raises ValueError when not possible."""
     inst = insts.get(iid)
     if inst is None:
@@ -418,13 +420,13 @@ def claim(insts: dict, defs: dict, persons: dict, iid: str, pid: str, ts: str) -
     return inst
 
 
-def points(df: dict, size_points: dict) -> int:
+def points(df: dict[str, Any], size_points: dict[str, Any]) -> int:
     if df.get("size") == "own":
         return int(df.get("pts") or 0)
     return int(size_points.get(df.get("size") or "m", 0))
 
 
-def view(insts: dict, defs: dict, lang: str) -> list[dict]:
+def view(insts: dict[str, Any], defs: dict[str, Any], lang: str) -> list[dict[str, Any]]:
     out = []
     for iid, inst in sorted(insts.items(), key=lambda x: (x[1]["end"], x[0])):
         df = defs.get(inst["sid"])

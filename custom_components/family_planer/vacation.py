@@ -7,6 +7,8 @@ An event pauses chores only when it is *safe* that someone is away:
 """
 from __future__ import annotations
 
+from typing import Any
+
 from collections import Counter
 from datetime import date, datetime, time, timedelta
 import hashlib
@@ -44,14 +46,14 @@ def matches(title: str, words: list[str]) -> bool:
     return False
 
 
-def _parse(value) -> tuple[datetime | date, bool]:
+def _parse(value: Any) -> tuple[datetime | date, bool]:
     s = str(value)
     if len(s) == 10:
         return date.fromisoformat(s), True
     return datetime.fromisoformat(s), False
 
 
-def covered_days(start, end, min_hours: float = 20) -> list[str]:
+def covered_days(start: Any, end: Any, min_hours: float = 20) -> list[str]:
     """ISO dates fully covered by an event (all-day: start..end-1; timed: at least min_hours of the day)."""
     s, all_day = _parse(start)
     e, _ = _parse(end)
@@ -73,7 +75,7 @@ def covered_days(start, end, min_hours: float = 20) -> list[str]:
     return out
 
 
-def who(title: str, owner: str | None, persons: dict, scope: str) -> list[str]:
+def who(title: str, owner: str | None, persons: dict[str, Any], scope: str) -> list[str]:
     """Persons an absence applies to: everyone (scope family), named persons, else the calendar owner."""
     if scope == "family":
         return list(persons)
@@ -86,13 +88,13 @@ def who(title: str, owner: str | None, persons: dict, scope: str) -> list[str]:
     return named or ([owner] if owner else [])
 
 
-def event_key(ev: dict) -> str:
+def event_key(ev: dict[str, Any]) -> str:
     """Stable id of a holiday event (title + start + end) for the "away / at home" decision."""
     raw = f'{ev.get("summary") or ""}|{ev.get("start")}|{ev.get("end")}'
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
-def _long(ev: dict, min_hours: float) -> bool:
+def _long(ev: dict[str, Any], min_hours: float) -> bool:
     """A long event without a holiday word: timed and at least min_hours, or all-day over several days."""
     try:
         s, all_day = _parse(ev["start"])
@@ -104,13 +106,13 @@ def _long(ev: dict, min_hours: float) -> bool:
     return (e - s).total_seconds() >= min_hours * 3600
 
 
-def found(events_by_owner: dict[str | None, list[dict]], persons: dict, words: list[str], scope: str,
-          min_hours: float = 20, long_events: bool = False) -> list[dict]:
+def found(events_by_owner: dict[str | None, list[dict[str, Any]]], persons: dict[str, Any], words: list[str], scope: str,
+          min_hours: float = 20, long_events: bool = False) -> list[dict[str, Any]]:
     """Holiday events with the persons and days they cover (one entry per event, owners merged).
 
     kind "holiday": the title has a holiday word; kind "long" (only with long_events): a long event without one.
     """
-    out: dict[str, dict] = {}
+    out: dict[str, dict[str, Any]] = {}
     for owner, events in events_by_owner.items():
         for ev in events:
             title = ev.get("summary") or ""
@@ -137,7 +139,7 @@ def found(events_by_owner: dict[str | None, list[dict]], persons: dict, words: l
 LABELS = ("ferien", "weg")
 
 
-def decision(raw) -> dict:
+def decision(raw: Any) -> dict[str, Any]:
     """Stored decision -> {"d": "away" | "home", "family": bool, "persons": [ids], "at": iso date}."""
     if isinstance(raw, str):
         return {"d": raw, "family": False, "persons": [], "at": "", "label": ""}
@@ -147,7 +149,7 @@ def decision(raw) -> dict:
             "at": str(raw.get("at") or "")[:10], "label": raw.get("label") if raw.get("label") in LABELS else ""}
 
 
-def kind_of(ev: dict, dec: dict) -> str:
+def kind_of(ev: dict[str, Any], dec: dict[str, Any]) -> str:
     """What the absence is shown as: the choice in the check ("ferien" / "weg"), else holidays from the calendar."""
     if dec.get("label") == "ferien":
         return "holiday"
@@ -156,11 +158,11 @@ def kind_of(ev: dict, dec: dict) -> str:
     return "holiday" if ev["kind"] == "holiday" else "trip"
 
 
-def absence_spans(events_by_owner: dict[str | None, list[dict]], persons: dict, words: list[str], scope: str,
-                  min_hours: float = 20, decisions: dict | None = None) -> dict[str, list[dict]]:
+def absence_spans(events_by_owner: dict[str | None, list[dict[str, Any]]], persons: dict[str, Any], words: list[str], scope: str,
+                  min_hours: float = 20, decisions: dict[str, Any] | None = None) -> dict[str, list[dict[str, Any]]]:
     """{person_id: [{"start", "end", "kind"}]} – the exact times of every absence (same rules as absences())."""
     decisions = decisions or {}
-    out: dict[str, list[dict]] = {}
+    out: dict[str, list[dict[str, Any]]] = {}
     for ev in found(events_by_owner, persons, words, scope, min_hours, long_events=True):
         dec = decision(decisions.get(ev["key"]))
         if dec.get("d") == "home" or (ev["kind"] == "long" and dec.get("d") != "away"):
@@ -171,14 +173,14 @@ def absence_spans(events_by_owner: dict[str | None, list[dict]], persons: dict, 
     return out
 
 
-def _at(value, tz) -> tuple[datetime, bool]:
+def _at(value: Any, tz: Any) -> tuple[datetime, bool]:
     x, all_day = _parse(value)
     if all_day:
         return datetime.combine(x, time.min, tz), True
     return (x.astimezone(tz) if x.tzinfo else x.replace(tzinfo=tz)), False
 
 
-def badge_at(spans: list[dict], now: datetime) -> dict | None:
+def badge_at(spans: list[dict[str, Any]], now: datetime) -> dict[str, Any] | None:
     """Avatar badge with real times: {"state": "tomorrow" | "today" | "now", "at" / "until", "allday", "kind"}.
 
     tomorrow: away from tomorrow (at = time, None for all-day); today: leaves later today (at); now: away until …
@@ -212,7 +214,7 @@ def badge_at(spans: list[dict], now: datetime) -> dict | None:
     return None
 
 
-def next_change(spans_by_pid: dict[str, list[dict]], now: datetime) -> datetime | None:
+def next_change(spans_by_pid: dict[str, list[dict[str, Any]]], now: datetime) -> datetime | None:
     """Next moment an absence starts or ends (to refresh badges and special chores right then)."""
     tz = now.tzinfo
     nxt = None
@@ -228,8 +230,8 @@ def next_change(spans_by_pid: dict[str, list[dict]], now: datetime) -> datetime 
     return nxt
 
 
-def absence_kinds(events_by_owner: dict[str | None, list[dict]], persons: dict, words: list[str], scope: str,
-                  min_hours: float = 20, decisions: dict | None = None) -> dict[str, dict[str, str]]:
+def absence_kinds(events_by_owner: dict[str | None, list[dict[str, Any]]], persons: dict[str, Any], words: list[str], scope: str,
+                  min_hours: float = 20, decisions: dict[str, Any] | None = None) -> dict[str, dict[str, str]]:
     """{person_id: {iso date: "holiday" | "trip"}} – same rules as absences(); "trip" = a long event confirmed as away."""
     decisions = decisions or {}
     out: dict[str, dict[str, str]] = {}
@@ -247,8 +249,8 @@ def absence_kinds(events_by_owner: dict[str | None, list[dict]], persons: dict, 
     return out
 
 
-def absences(events_by_owner: dict[str | None, list[dict]], persons: dict, words: list[str], scope: str,
-             min_hours: float = 20, decisions: dict | None = None) -> dict[str, set[str]]:
+def absences(events_by_owner: dict[str | None, list[dict[str, Any]]], persons: dict[str, Any], words: list[str], scope: str,
+             min_hours: float = 20, decisions: dict[str, Any] | None = None) -> dict[str, set[str]]:
     """{person_id: {iso dates}} from calendar events grouped by the calendar owner.
 
     Holiday events pause chores unless decided "home"; long events without a holiday word only when decided "away".
@@ -257,7 +259,7 @@ def absences(events_by_owner: dict[str | None, list[dict]], persons: dict, words
     return {pid: set(days) for pid, days in absence_kinds(events_by_owner, persons, words, scope, min_hours, decisions).items()}
 
 
-def badge(days: dict[str, str], today: date) -> dict | None:
+def badge(days: dict[str, str], today: date) -> dict[str, Any] | None:
     """Avatar badge: away today (until the last day in a row) or from tomorrow; None otherwise."""
     t = today.isoformat()
     tm = (today + timedelta(days=1)).isoformat()
@@ -271,7 +273,7 @@ def badge(days: dict[str, str], today: date) -> dict | None:
     return None
 
 
-def review(entries: list[dict], decisions: dict, today: date, ahead_days: int = 14, keep_days: int = 28) -> list[dict]:
+def review(entries: list[dict[str, Any]], decisions: dict[str, Any], today: date, ahead_days: int = 14, keep_days: int = 28) -> list[dict[str, Any]]:
     """Events to confirm: not over yet, starting within ahead_days; decided ones stay keep_days after the decision."""
     t = today.isoformat()
     soon = (today + timedelta(days=ahead_days)).isoformat()
@@ -288,7 +290,7 @@ def review(entries: list[dict], decisions: dict, today: date, ahead_days: int = 
     return out[:30]
 
 
-def discover(events: list[dict]) -> list[str]:
+def discover(events: list[dict[str, Any]]) -> list[str]:
     """How this calendar names time off: known words found in multi-day / all-day event titles."""
     found: Counter = Counter()
     for ev in events:

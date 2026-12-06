@@ -43,7 +43,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: FamilyP
     }
 
 
-def _away(p) -> dict[str, Any]:
+def _away(p: Any) -> dict[str, Any]:
     """Holiday / trip detection without names or titles: persons as P1, P2 … in planner order."""
     idx = {pid: f"P{n + 1}" for n, (pid, _) in enumerate(p.persons_sorted())}
     v = p.vacation_settings()
@@ -62,7 +62,7 @@ def _away(p) -> dict[str, Any]:
     }
 
 
-def _sonder(p) -> dict[str, Any]:
+def _sonder(p: Any) -> dict[str, Any]:
     defs = p.data.get("sonder") or {}
     inst = p.data.get("sonder_inst") or {}
     return {"defs": len(defs), "defs_on": sum(1 for d in defs.values() if d.get("on")),

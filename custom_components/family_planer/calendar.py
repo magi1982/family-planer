@@ -6,6 +6,8 @@ triggers in automations (with offset, e.g. 15 minutes before).
 """
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import datetime
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
@@ -30,7 +32,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: FamilyPlanerConfigEntry,
     async_add_entities(SchoolCalendar(planner, pid) for pid in planner.school_persons())
 
 
-def to_event(bk: dict, lang: str, travel: int) -> CalendarEvent:
+def to_event(bk: dict[str, Any], lang: str, travel: int) -> CalendarEvent:
     return CalendarEvent(start=bk["start"], end=bk["end"],
                          summary="🎒 Schule" if lang == "de" else "🎒 School",
                          description=fp_school.describe(bk, lang, travel),
@@ -42,7 +44,7 @@ class SchoolCalendar(PersonEntity, CalendarEntity):
 
     _attr_translation_key = "school"
 
-    def __init__(self, planner, person_id: str) -> None:
+    def __init__(self, planner: Any, person_id: str) -> None:
         super().__init__(planner, person_id, "school")
 
     def _travel(self) -> int:

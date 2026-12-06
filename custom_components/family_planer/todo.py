@@ -8,6 +8,8 @@
 """
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import date
 
 from homeassistant.components.todo import TodoItem, TodoItemStatus, TodoListEntity, TodoListEntityFeature
@@ -40,7 +42,7 @@ class PersonChoresTodo(PersonEntity, TodoListEntity):
     _attr_translation_key = "chores"
     _attr_supported_features = TodoListEntityFeature.UPDATE_TODO_ITEM
 
-    def __init__(self, planner, person_id: str) -> None:
+    def __init__(self, planner: Any, person_id: str) -> None:
         super().__init__(planner, person_id, "chores")
 
     @property
@@ -77,7 +79,7 @@ class AdminTodo(TodoListEntity):
     _attr_supported_features = _EDIT
     key = ""
 
-    def __init__(self, planner) -> None:
+    def __init__(self, planner: Any) -> None:
         self.planner = planner
         entry_id = planner.entry.entry_id
         self._attr_translation_key = f"admin_{self.key}"
@@ -107,7 +109,7 @@ class AdminTodo(TodoListEntity):
                                       translation_placeholders={"key": str(key), "value": str(value)[:80]})
 
     @property
-    def _persons(self) -> dict:
+    def _persons(self) -> dict[str, Any]:
         return self.planner.data["persons"]
 
 
@@ -163,7 +165,7 @@ class PlanAdminTodo(AdminTodo):
         return [TodoItem(summary=c.get("title", ""), uid=cid, description=admin_lists.format_chore(c, self._persons),
                          status=TodoItemStatus.NEEDS_ACTION) for cid, c in chores]
 
-    def _parse(self, item: TodoItem, title: str) -> dict:
+    def _parse(self, item: TodoItem, title: str) -> dict[str, Any]:
         today = self.planner.today()
         try:
             return admin_lists.parse_chore(title, item.description, self._persons, today, engine.week_index(today))
