@@ -313,7 +313,7 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
         if user_input is not None:
             times = {}
             for i, d in enumerate(days, start=1):
-                spans = []
+                spans: list[list[str]] = []
                 for sfx in ("", "2"):
                     a, b = user_input.get(f"{d}_start{sfx}"), user_input.get(f"{d}_end{sfx}")
                     if a and b:
@@ -331,7 +331,7 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
                     "calendar": user_input.get("school_calendar"), "times": times,
                     "travel": int(user_input.get("travel_minutes") or 0) if user_input.get("travel") else 0}})
                 return self._done(reload=had_school != (self._person_id in self._planner.school_persons()))
-        fields: dict[str, Any] = {vol.Optional("school_calendar", description={"suggested_value": cur["calendar"]}): CALENDAR_SELECTOR}
+        fields: dict[Any, Any] = {vol.Optional("school_calendar", description={"suggested_value": cur["calendar"]}): CALENDAR_SELECTOR}
         for i, d in enumerate(days, start=1):
             spans = cur["times"].get(str(i)) or []
             for n, sfx in enumerate(("", "2")):

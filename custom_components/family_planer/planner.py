@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import cast, Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_call_later,
@@ -74,7 +74,7 @@ _LOGGER = logging.getLogger(__name__)
 
 PERSON_FIELDS = ("name", "color", "image", "aliases", "calendar", "school", "order", "role", "birthday", "bday_anim", "season_av")
 BDAY_ANIMS = 5
-TEMPLATES_ADULT = {t[0]: True for t in sonder.CATALOGUE if t[8].get("adult")}
+TEMPLATES_ADULT = {t[0]: True for t in sonder.CATALOGUE if cast("dict[str, Any]", t[8]).get("adult")}
 ROLES = ("kid", "adult")
 
 
@@ -87,7 +87,7 @@ def clean_school(value: Any) -> dict[str, Any]:
             continue
         if len(spans) == 2 and all(isinstance(x, str) for x in spans):
             spans = [spans]  # old format: one block per day
-        clean = []
+        clean: list[Any] = []
         for span in spans[:3]:
             if isinstance(span, (list, tuple)) and len(span) == 2:
                 a, b = validate.hhmm(span[0], ""), validate.hhmm(span[1], "")
@@ -137,7 +137,7 @@ class FamilyPlanner:
         self.away_kind: dict[str, dict[str, str]] = {}
         self._rng = random.SystemRandom()
         self.away_spans: dict[str, list[dict[str, Any]]] = {}
-        self._away_timer = None
+        self._away_timer: Callable[[], None] | None = None
         self.vacation_review: list[dict[str, Any]] = []  # holidays found in the calendars, waiting for "away / at home"
         self._away_known = False
         self._pin_fail: list[datetime] = []
@@ -187,7 +187,7 @@ class FamilyPlanner:
         settings = self.data["settings"]
         for key, val in DEFAULT_SETTINGS.items():
             if key == CONF_MODULES:
-                settings[key] = {**val, **(settings.get(key) or {})}
+                settings[key] = {**cast("dict[str, Any]", val), **(settings.get(key) or {})}
             else:
                 settings.setdefault(key, copy.deepcopy(val))
         settings.pop("shopping_list", None)  # 0.1 setting, replaced by the lists module
@@ -223,7 +223,7 @@ class FamilyPlanner:
         self._unsubs.clear()
         if self._away_timer:
             self._away_timer()
-            self._away_timer = None
+            self._away_timer: Callable[[], None] | None = None
         if self._list_unsub:
             self._list_unsub()
             self._list_unsub = None
@@ -296,7 +296,7 @@ class FamilyPlanner:
         try:
             res = await self.hass.services.async_call("weather", "get_forecasts", {"entity_id": ent, "type": "daily"},
                                                       blocking=True, return_response=True)
-            fc = ((res or {}).get(ent) or {}).get("forecast") or []
+            fc = (cast("dict[str, Any]", res or {}).get(ent) or {}).get("forecast") or []
             if fc:
                 wx["tmax"] = fc[0].get("temperature")
                 wx["day_cond"] = fc[0].get("condition")
@@ -387,14 +387,14 @@ class FamilyPlanner:
         """Refresh badges and special chores exactly when an absence starts or ends."""
         if self._away_timer:
             self._away_timer()
-            self._away_timer = None
+            self._away_timer: Callable[[], None] | None = None
         nxt = vacation.next_change(self.away_spans, dt_util.now())
         if nxt is None or nxt - dt_util.now() > timedelta(days=3):
             return
 
         @callback
         def fire(_now: datetime) -> None:
-            self._away_timer = None
+            self._away_timer: Callable[[], None] | None = None
             if self.module_on(MODULE_WEEK):
                 self.refresh_sonder()
             self._changed()
@@ -454,7 +454,7 @@ class FamilyPlanner:
         self.refresh_sonder()
         self._changed()
         await self._store.async_save(self.data)
-        return sid
+        return cast("str", sid)
 
     async def async_sonder_delete(self, sid: str) -> None:
         self.data["sonder"].pop(sid, None)
@@ -471,7 +471,7 @@ class FamilyPlanner:
         self.refresh_sonder()
         self._changed()
         await self._store.async_save(self.data)
-        return sid
+        return cast("str", sid)
 
     # ------------------------------------------------------------------ holidays
     def vacation_settings(self) -> dict[str, Any]:
@@ -494,7 +494,7 @@ class FamilyPlanner:
             _LOGGER.debug("Cannot read %s: %s", entity, err)
             self.set_status(f"calendar:{entity}", False, str(err))
             return []
-        events = [e for e in (res or {}).get(entity, {}).get("events", []) if e.get("start") and e.get("end")][:2000]
+        events = [e for e in cast("dict[str, Any]", res or {}).get(entity, {}).get("events", []) if e.get("start") and e.get("end")][:2000]
         self.set_status(f"calendar:{entity}", True, str(len(events)))
         return events
 
@@ -983,7 +983,7 @@ class FamilyPlanner:
         self.data["chores"][cid] = clean
         engine.rollover(self.data, self.today(), self.away)
         self._changed()
-        return cid
+        return cast("str", cid)
 
     async def async_delete_chore(self, chore_id: str) -> None:
         self.data["chores"].pop(chore_id, None)
@@ -1091,7 +1091,7 @@ class FamilyPlanner:
             self._list_unsub = async_track_state_change_event(self.hass, entities, self._handle_list_change)
 
     @callback
-    def _handle_list_change(self, event: Event) -> None:
+    def _handle_list_change(self, event: Event[EventStateChangedData]) -> None:
         entity = event.data.get("entity_id")
         if entity in self.todo_settings()["name_lists"]:
             key = f"names:{entity}"
@@ -1099,7 +1099,7 @@ class FamilyPlanner:
                 cancel()
 
             @callback
-            def run_names(_now: datetime, entity: str = entity, key: str = key) -> None:
+            def run_names(_now: datetime, entity: str = str(entity), key: str = key) -> None:
                 self._list_timers.pop(key, None)
                 self.hass.async_create_task(self.async_sync_name_list(entity))
 
@@ -1131,7 +1131,7 @@ class FamilyPlanner:
         except Exception as err:  # includes TimeoutError: a slow cloud list must never block the planner
             _LOGGER.debug("Cannot read %s: %s", entity, err)
             return []
-        items = (res or {}).get(entity, {}).get("items", [])
+        items: list[dict[str, Any]] = cast("dict[str, Any]", res or {}).get(entity, {}).get("items", [])
         self._items_cache[entity] = (dt_util.now(), items)
         return items
 
@@ -1337,14 +1337,14 @@ class FamilyPlanner:
         ents = {p["calendar"] for p in self.data["persons"].values() if p.get("calendar")}
         ents |= {lst["entity"] for lst in self.data["lists"].values() if lst.get("entity")}
         ents |= set(self.todo_settings()["name_lists"])
-        ents = sorted(e for e in ents if self.hass.states.get(e) is not None)
-        if ents:
+        present = sorted(e for e in ents if self.hass.states.get(e) is not None)
+        if present:
             try:
                 async with asyncio.timeout(LIST_READ_TIMEOUT):
-                    await self.hass.services.async_call("homeassistant", "update_entity", {"entity_id": ents},
+                    await self.hass.services.async_call("homeassistant", "update_entity", {"entity_id": present},
                                                         blocking=True)
             except Exception as err:  # a calendar or list without polling must not stop the rest
-                _LOGGER.debug("Refresh of %s failed: %s", ents, err)
+                _LOGGER.debug("Refresh of %s failed: %s", present, err)
         if self.module_on(MODULE_WEEK):
             await self.async_refresh_away(apply=True)
             await self.async_refresh_season(force=True)
@@ -1440,7 +1440,8 @@ class FamilyPlanner:
         self._pin_fail = [t for t in self._pin_fail if now - t < timedelta(minutes=5)]
         if len(self._pin_fail) >= 5:
             return "locked"
-        if pin and await self.hass.async_add_executor_job(rewards.check_pin, self.settings.get("pin_hash"), pin):
+        stored: str | None = self.settings.get("pin_hash")
+        if pin and await self.hass.async_add_executor_job(rewards.check_pin, stored, pin):
             self._pin_fail.clear()
             return "change_required" if self.pin_default else "ok"
         if pin:  # an empty PIN (e.g. no token yet) is not a wrong guess
@@ -1519,7 +1520,7 @@ class FamilyPlanner:
             cur.pop("points", None)
         self._changed()
         await self._store.async_save(self.data)
-        return todo_id
+        return cast("str", todo_id)
 
     async def async_set_todo(self, todo_id: str, done: bool) -> None:
         todo = self.data["todos"][todo_id]
@@ -1668,7 +1669,7 @@ class FamilyPlanner:
         self.data["rewards"][rid] = clean
         self._changed()
         await self._store.async_save(self.data)
-        return rid
+        return cast("str", rid)
 
     async def async_remove_reward(self, reward_id: str) -> None:
         self.data["rewards"].pop(reward_id, None)
@@ -1870,7 +1871,7 @@ class FamilyPlanner:
             res = await self.hass.services.async_call(
                 "todo", "get_items", {"entity_id": entity, "status": ["needs_action", "completed"]},
                 blocking=True, return_response=True)
-            return (res or {}).get(entity, {}).get("items", [])
+            return cast("list[dict[str, Any]]", cast("dict[str, Any]", res or {}).get(entity, {}).get("items", []))
 
         def desc(item: dict[str, Any]) -> dict[str, Any]:
             d = item.get("description") or ""

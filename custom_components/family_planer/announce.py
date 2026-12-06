@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime, time, timedelta
 import logging
+from collections.abc import Callable
 from typing import cast, TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_ON
@@ -46,7 +47,7 @@ class Announcer:
     def __init__(self, hass: HomeAssistant, planner: FamilyPlanner) -> None:
         self.hass = hass
         self.planner = planner
-        self._unsub = None
+        self._unsub: Callable[[], None] | None = None
         self._last: datetime | None = None
         self._all_done_day: str | None = None
         self._timers: list[Any] = []
@@ -92,7 +93,7 @@ class Announcer:
     def stop(self) -> None:
         if self._unsub:
             self._unsub()
-            self._unsub = None
+            self._unsub: Callable[[], None] | None = None
         for cancel in self._timers:
             cancel()
         self._timers.clear()

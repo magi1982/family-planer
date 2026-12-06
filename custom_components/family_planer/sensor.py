@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from collections.abc import Callable
 from typing import cast, Any
 
 from homeassistant.components.sensor import (
@@ -106,7 +107,7 @@ class SchoolTimeSensor(PersonEntity, SensorEntity):
         super().__init__(planner, person_id, f"school_{kind}")
         self.kind = kind
         self._attr_translation_key = f"school_{kind}"
-        self._timer = None
+        self._timer: Callable[[], None] | None = None
 
     def _block(self) -> dict[str, Any] | None:
         return fp_school.next_block(self.planner.school_upcoming.get(self.person_id, []), dt_util.now(), self.kind)

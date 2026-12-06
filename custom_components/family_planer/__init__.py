@@ -4,7 +4,7 @@ Everything is set up in the UI: integration options, a sidebar panel and dashboa
 """
 from __future__ import annotations
 
-from typing import cast
+from typing import Any, cast
 
 import logging
 from pathlib import Path
@@ -93,7 +93,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def handle_pet_points(call: ServiceCall) -> ServiceResponse:
         planner = _planner(call)
         names = call.data["person"] if isinstance(call.data["person"], list) else [call.data["person"]]
-        out = {}
+        out: dict[str, Any] = {}
         for name in names:
             try:
                 pid = name if name in planner.data["persons"] else planner.person_by_name(name)
@@ -107,12 +107,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def handle_pet_items(call: ServiceCall) -> ServiceResponse:
         planner = _planner(call)
-        out = {}
+        out: dict[str, Any] = {}
         for name in call.data["person"]:
             pid = name if name in planner.data["persons"] else planner.person_by_name(name)
             if not pid:
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_person")
-            res = {}
+            res: dict[str, Any] = {}
             for item in call.data["item"]:
                 try:
                     res[item] = await planner.async_add_pet_items(pid, item, call.data["count"])
@@ -122,10 +122,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         return {"items": out}
 
     async def handle_import(call: ServiceCall) -> ServiceResponse:
-        return await _planner(call).async_import_legacy(
-            call.data.get("plan"), call.data.get("today"), call.data.get("history"), call.data.get("settings"))
+        return cast("ServiceResponse", await _planner(call).async_import_legacy(
+            call.data.get("plan"), call.data.get("today"), call.data.get("history"), call.data.get("settings")))
 
-    base = {vol.Optional("entry_id"): cv.string}
+    base: dict[Any, Any] = {vol.Optional("entry_id"): cv.string}
     hass.services.async_register(DOMAIN, "rollover", handle_rollover, schema=vol.Schema(base))
     hass.services.async_register(DOMAIN, "set_item", handle_set_item, schema=vol.Schema({
         **base, vol.Required("item_id"): cv.string, vol.Optional("done", default=True): cv.boolean}))

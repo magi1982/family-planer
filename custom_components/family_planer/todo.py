@@ -59,7 +59,7 @@ class PersonChoresTodo(PersonEntity, TodoListEntity):
         ]
 
     async def async_update_todo_item(self, item: TodoItem) -> None:
-        if item.uid not in self.planner.data["items"]:
+        if item.uid is None or item.uid not in self.planner.data["items"]:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_item")
         await self.planner.async_set_item(item.uid, item.status == TodoItemStatus.COMPLETED)
 
