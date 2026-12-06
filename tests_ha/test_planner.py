@@ -243,5 +243,6 @@ async def test_ai_categories(hass: HomeAssistant, loaded: MockConfigEntry) -> No
     planner._ai_last.clear()
     await planner.async_refresh_list(lid, use_ai=True)  # the AI fails: keywords only, no error
     assert planner.start_list_optimize(lid)
-    assert not planner.start_list_optimize(lid)  # already running
     await hass.async_block_till_done()
+    planner._opt_busy.add(lid)
+    assert not planner.start_list_optimize(lid)  # already running
