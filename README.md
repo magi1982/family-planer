@@ -632,6 +632,52 @@ Per person (device "Family member"):
 
 The entity IDs follow the Home Assistant language and the person's name (German: `todo.<person>_amtli`, `sensor.<person>_zuverlassigkeit`, `sensor.<person>_punkte`).
 
+### Admin lists (manage the planner as to-do lists)
+
+Three extra to-do lists on the device *Family Planer* let **administrators** manage the planner from anywhere Home Assistant to-do lists work – the to-do card, automations, scripts, voice assistants or an AI assistant connected to Home Assistant:
+
+| Entity | Content | Ticked means |
+|---|---|---|
+| `todo.family_planer_manage_special_chores` | every special chore (volunteer job) | switched off (paused) |
+| `todo.family_planer_manage_chore_plan` | the chore plan | – (no meaning) |
+| `todo.family_planer_manage_to_dos` | the to-dos of all family members | done (coins are booked as on the planner) |
+
+**They are switched off by default.** Switch them on under *Settings → Devices & services → Family Planer → entities*. Only **administrators** can add, change or delete entries; everybody else (e.g. a children's tablet) can only read them. Because an administrator can already change everything in Home Assistant, the parent PIN is not asked here. Actions from automations and scripts count as set up by an administrator.
+
+Each entry is a **title** plus a few `key: value` lines in the **description**. Keys and values work in German and English; lines the planner shows in brackets, e.g. `Wann: (bday)`, are kept as they are.
+
+*Special chores* – defaults: Saturday, medium, first come first served.
+
+```
+Eierkarton-Überraschung
+Wann: Mi                     # Mo, Do · Mo-Fr · täglich · alle 2 Wochen Sa · alle 10 Tage ab 2026-12-01
+                             # einmalig 2026-12-24 · jährlich 08-01 · Wetter Regen · ab 25°C
+Grösse: klein                # klein · mittel · gross · or own coins, e.g. 15
+Wer: alle                    # alle (first come) · jedes Kind · Überraschung · names: Lea, Mia
+Dauer: 2 Tage                # days it stays open (default 1)
+Von: 14:00 / Bis: 19:00      # one key per line
+Saison: Sommer               # Frühling · Sommer · Herbst · Winter
+Erwachsener: ja              # needs a grown-up
+Geheim: nein
+Symbol: 🐀
+```
+
+*Chore plan*
+
+```
+Ratten füttern
+Wer: Lea, Mia
+Tage: Mo, Mi, Fr
+Alle: 2 Wochen               # optional, repeat every N weeks
+Dauer: 2 Tage                # optional, days to complete
+Punkte: 5                    # optional
+```
+or one line per person (`Lea: Mo, Di` · `Mia: Mi (alle 2 Wochen)`), or a date rhythm with `Wann: alle 3 Tage` / `monatlich 15` / `einmalig 2026-12-24` / `jährlich 08-01` plus `Wer:` and `Abwechselnd: ja`.
+
+*To-dos* – a name at the start of the title assigns it (`Lea Zimmer aufräumen gross`), or use `Wer: Lea, Mia` and `Grösse: klein|mittel|gross|keine`.
+
+If a line cannot be understood, nothing is saved and the error names the line.
+
 ---
 
 ## Services (actions)

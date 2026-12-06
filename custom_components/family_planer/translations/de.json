@@ -474,6 +474,15 @@
     "todo": {
       "chores": {
         "name": "Ämtli"
+      },
+      "admin_sonder": {
+        "name": "Sonder-Ämtli verwalten"
+      },
+      "admin_plan": {
+        "name": "Ämtliplan verwalten"
+      },
+      "admin_todos": {
+        "name": "To-dos verwalten"
       }
     },
     "sensor": {
@@ -501,6 +510,12 @@
     },
     "unknown_person": {
       "message": "Diese Person gibt es nicht."
+    },
+    "admin_only": {
+      "message": "Nur Administratoren können diese Liste ändern."
+    },
+    "admin_list_value": {
+      "message": "„{key}“ ist unklar: „{value}“. Das Format steht im README unter „Admin-Listen“."
     }
   },
   "services": {

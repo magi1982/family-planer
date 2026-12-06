@@ -474,6 +474,15 @@
     "todo": {
       "chores": {
         "name": "Chores"
+      },
+      "admin_sonder": {
+        "name": "Manage special chores"
+      },
+      "admin_plan": {
+        "name": "Manage chore plan"
+      },
+      "admin_todos": {
+        "name": "Manage to-dos"
       }
     },
     "sensor": {
@@ -501,6 +510,12 @@
     },
     "unknown_person": {
       "message": "This person does not exist."
+    },
+    "admin_only": {
+      "message": "Only administrators can change this list."
+    },
+    "admin_list_value": {
+      "message": "Could not understand \"{key}\": \"{value}\". See the README section on admin lists for the format."
     }
   },
   "services": {

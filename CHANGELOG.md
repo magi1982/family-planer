@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.23.0 – 2026-12-06
+### Added
+- **Admin lists:** three new to-do lists – *Manage special chores*, *Manage chore plan* and *Manage to-dos* – let administrators add, change and delete special chores, plan entries and to-dos from anywhere Home Assistant to-do lists work (to-do card, automations, scripts, voice or AI assistants). Each entry is a title plus simple `key: value` lines in German or English (e.g. `Wann: Mi`, `Grösse: klein`, `Wer: alle`); the README lists every key. Ticking a special chore pauses it, ticking a to-do books its coins like on the planner.
+- The lists are **off by default** (switch them on under the integration's entities) and **only administrators can change them**; everybody else can only read them. Unclear lines are refused with a message that names the line, nothing half is saved.
+### Tests
+- Text to special chore, plan entry and to-do and back again for every key in both languages; every catalogue special chore survives its own text unchanged (also birthday, event and weather chores); unclear values, unknown names and empty titles are refused; control characters are removed.
+
 ## 0.22.2 – 2026-12-05
 ### Added
 - **Service `family_planer.add_pet_items`** (admins only): parents give pet items – e.g. food (`futter`), water (`wasser`), treats or toys – to one or more persons, 1–30 of each, never more than the item's maximum in the inventory. Only known item codes are accepted; the response lists how many were given and how many the person has now.

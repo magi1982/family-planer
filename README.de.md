@@ -632,6 +632,52 @@ Pro Person (Gerät „Familienmitglied“):
 
 Die Entitäten-IDs richten sich nach der HA-Sprache und dem Personennamen.
 
+### Admin-Listen (den Planer als To-do-Listen verwalten)
+
+Drei zusätzliche To-do-Listen am Gerät *Family Planer* erlauben **Administratoren**, den Planer überall zu verwalten, wo To-do-Listen von Home Assistant funktionieren – To-do-Karte, Automationen, Skripte, Sprachassistenten oder ein mit Home Assistant verbundener KI-Assistent:
+
+| Entität | Inhalt | Abgehakt heisst |
+|---|---|---|
+| `todo.family_planer_sonder_amtli_verwalten` | alle Sonderämtli (Freiwilligen-Jobs) | ausgeschaltet (pausiert) |
+| `todo.family_planer_amtliplan_verwalten` | der Ämtliplan | – (keine Bedeutung) |
+| `todo.family_planer_to_dos_verwalten` | die To-dos aller Familienmitglieder | erledigt (Münzen werden wie im Planer gebucht) |
+
+**Sie sind standardmässig ausgeschaltet.** Einschalten unter *Einstellungen → Geräte & Dienste → Family Planer → Entitäten*. Nur **Administratoren** können Einträge hinzufügen, ändern oder löschen; alle anderen (z. B. ein Kinder-Tablet) können sie nur lesen. Weil ein Administrator in Home Assistant ohnehin alles ändern kann, wird hier keine Eltern-PIN verlangt. Aktionen aus Automationen und Skripten gelten als von einem Administrator eingerichtet.
+
+Jeder Eintrag ist ein **Titel** plus ein paar Zeilen `Schlüssel: Wert` in der **Beschreibung**. Schlüssel und Werte gehen auf Deutsch und Englisch; Zeilen, die der Planer in Klammern zeigt, z. B. `Wann: (bday)`, bleiben unverändert.
+
+*Sonderämtli* – Standard: Samstag, mittel, wer zuerst kommt.
+
+```
+Eierkarton-Überraschung
+Wann: Mi                     # Mo, Do · Mo-Fr · täglich · alle 2 Wochen Sa · alle 10 Tage ab 2026-12-01
+                             # einmalig 2026-12-24 · jährlich 08-01 · Wetter Regen · ab 25°C
+Grösse: klein                # klein · mittel · gross · oder eigene Münzen, z. B. 15
+Wer: alle                    # alle (wer zuerst) · jedes Kind · Überraschung · Namen: Lea, Mia
+Dauer: 2 Tage                # so viele Tage bleibt es offen (Standard 1)
+Von: 14:00 / Bis: 19:00      # je ein Schlüssel pro Zeile
+Saison: Sommer               # Frühling · Sommer · Herbst · Winter
+Erwachsener: ja              # braucht einen Erwachsenen
+Geheim: nein
+Symbol: 🐀
+```
+
+*Ämtliplan*
+
+```
+Ratten füttern
+Wer: Lea, Mia
+Tage: Mo, Mi, Fr
+Alle: 2 Wochen               # optional, alle N Wochen
+Dauer: 2 Tage                # optional, Tage zum Erledigen
+Punkte: 5                    # optional
+```
+oder eine Zeile pro Person (`Lea: Mo, Di` · `Mia: Mi (alle 2 Wochen)`), oder ein Datums-Rhythmus mit `Wann: alle 3 Tage` / `monatlich 15` / `einmalig 2026-12-24` / `jährlich 08-01` plus `Wer:` und `Abwechselnd: ja`.
+
+*To-dos* – ein Name am Anfang des Titels teilt es zu (`Lea Zimmer aufräumen gross`), oder `Wer: Lea, Mia` und `Grösse: klein|mittel|gross|keine`.
+
+Wenn eine Zeile unklar ist, wird nichts gespeichert und die Fehlermeldung nennt die Zeile.
+
 ---
 
 ## Dienste (Aktionen)
