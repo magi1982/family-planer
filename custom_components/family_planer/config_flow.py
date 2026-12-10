@@ -6,7 +6,7 @@ Options are grouped by module:
 """
 from __future__ import annotations
 
-from typing import cast, Any
+from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
@@ -86,9 +86,6 @@ class FamilyPlanerConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
 
-    def _de(self) -> bool:
-        return (self.hass.config.language or "").lower().startswith("de")
-
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         # a second planner duplicates every entity; ask once before going on
         if user_input is None and self._async_current_entries() and not getattr(self, "_second_ok", False):
@@ -147,9 +144,6 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
     @property
     def _planner(self) -> Any:
         return self.config_entry.runtime_data
-
-    def _de(self) -> bool:
-        return cast("bool", self._planner.lang == "de")
 
 
     def _done(self, reload: bool) -> ConfigFlowResult:
