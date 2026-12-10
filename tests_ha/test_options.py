@@ -10,14 +10,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.family_planer.const import (
     CONF_ALIASES,
-    CONF_AUTO,
     CONF_CALENDAR,
     CONF_COLOR,
-    CONF_ENTITY,
-    CONF_ICON,
-    CONF_LIST,
-    CONF_MAX_CATEGORIES,
-    CONF_MODULES,
     CONF_NAME,
     CONF_PERSON,
 )
@@ -39,13 +33,10 @@ def _pid(entry: MockConfigEntry, name: str) -> str:
     return next(pid for pid, p in entry.runtime_data.data["persons"].items() if p["name"] == name)
 
 
-async def test_menu_and_modules(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
-    result = await _open(hass, loaded, "modules")
-    result = await _send(hass, result, {CONF_MODULES: []})
-    assert result["errors"] == {CONF_MODULES: "no_module"}
-    result = await _send(hass, result, {CONF_MODULES: ["week", "lists"]})
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    await hass.async_block_till_done()
+async def test_menu_has_no_lists_or_modules(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    result = await hass.config_entries.options.async_init(loaded.entry_id)
+    assert result["type"] is FlowResultType.MENU
+    assert "lists" not in result["menu_options"] and "modules" not in result["menu_options"]  # moved to Family Lists (0.25.0)
 
 
 async def test_design(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
@@ -189,34 +180,6 @@ async def test_persons(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     assert result["reason"] == "unknown_person"
     result = await _open(hass, loaded, "week", "person_remove")
     result = await _send(hass, result, {CONF_PERSON: _pid(loaded, "Tom")})
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    await hass.async_block_till_done()
-
-
-async def test_lists(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
-    hass.config.language = "de"
-    spec = {CONF_NAME: "Baumarkt", CONF_ENTITY: "todo.baumarkt", CONF_ICON: "mdi:hammer", CONF_MAX_CATEGORIES: 10, CONF_AUTO: True}
-    result = await _open(hass, loaded, "lists", "list_add")
-    result = await _send(hass, result, spec)
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    planner = loaded.runtime_data
-    lid = next(iter(planner.data["lists"]))
-    result = await _open(hass, loaded, "lists", "list_select")
-    result = await _send(hass, result, {CONF_LIST: lid})
-    assert result["step_id"] == "list_edit"
-    result = await _send(hass, result, {**spec, CONF_NAME: "Werkzeug"})
-    assert planner.data["lists"][lid]["name"] == "Werkzeug"
-    result = await _open(hass, loaded, "lists", "list_select")
-    await planner.async_remove_list(lid)
-    result = await _send(hass, result, {CONF_LIST: lid})
-    assert result["reason"] == "unknown_list"
-    await planner.async_save_list(None, {**spec, "name": "Apotheke"})
-    lid = next(iter(planner.data["lists"]))
-    result = await _open(hass, loaded, "lists", "list_remove")
-    result = await _send(hass, result, {CONF_LIST: lid})
-    assert not planner.data["lists"]
-    result = await _open(hass, loaded, "lists", "lists_settings")
-    result = await _send(hass, result, {"optimize_time": "03:30:00", "prune_days": 40})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
 

@@ -47,7 +47,7 @@ def entry(hass: HomeAssistant) -> MockConfigEntry:
     entry = MockConfigEntry(
         domain=DOMAIN,
         title="Family Planer",
-        data={CONF_MODULES: {"week": True, "lists": True}, CONF_PERSONS: PERSONS, "lists": []},
+        data={CONF_MODULES: {"week": True}, CONF_PERSONS: PERSONS},
     )
     entry.add_to_hass(hass)
     return entry

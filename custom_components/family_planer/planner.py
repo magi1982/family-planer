@@ -33,7 +33,6 @@ from . import (
     engine,
     levels,
     stats,
-    lists,
     msgqueue,
     persontodos,
     pets,
@@ -49,10 +48,8 @@ from . import (
 )
 from .announce import Announcer
 from .const import (
-    CONF_AI_TASK,
     CONF_MATCH_NAMES,
     CONF_MODULES,
-    CONF_OPTIMIZE_TIME,
     CONF_PERSONS,
     CONF_ROLLOVER_TIME,
     CONF_SHOW_OWNER,
@@ -63,7 +60,6 @@ from .const import (
     FILES_URL,
     LANGUAGES,
     MAX_IMAGE_BYTES,
-    MODULE_LISTS,
     MODULE_WEEK,
     SIGNAL_SCHOOL,
     SIGNAL_UPDATE,
@@ -97,7 +93,6 @@ def clean_school(value: Any) -> dict[str, Any]:
             times[str(day)] = sorted(clean)
     return {"calendar": validate.entity(value.get("calendar"), ("calendar",)), "times": times,
             "travel": validate.integer(value.get("travel"), 0, 240, 0)}
-LIST_FIELDS = ("name", "entity", "icon", "max_categories", "auto", "person_todos")
 
 
 def parse_hhmm(value: str | None, default: str = "00:00") -> tuple[int, int]:
@@ -109,12 +104,9 @@ def parse_hhmm(value: str | None, default: str = "00:00") -> tuple[int, int]:
         return int(h), int(m)
 
 
-# shopping list "optimise": never let a slow list or AI keep the button spinning
+# reading a to-do list (names -> to-dos): a slow cloud list must never block the planner
 LIST_READ_TIMEOUT = 15
-AI_TIMEOUT = 30
-AI_MAX_ITEMS = 60
 REFRESH_MIN_GAP = 20
-LIST_CACHE_SECONDS = 45   # a list read this recently (state change, daily run) is reused by the optimise button
 AWAY_RETRY_AFTER_START = (60, 180, 600)  # seconds after the start: read the calendars again
 
 
@@ -130,7 +122,6 @@ class FamilyPlanner:
         self._unsubs: list[Callable[[], None]] = []
         self._list_unsub: Callable[[], None] | None = None
         self._list_timers: dict[str, Callable[[], None]] = {}
-        self.list_maps: dict[str, dict[str, str]] = {}
         self.announcer = Announcer(hass, self)
         self.owns_panel = False
         self.away: dict[str, set[str]] = {}
@@ -141,11 +132,6 @@ class FamilyPlanner:
         self.vacation_review: list[dict[str, Any]] = []  # holidays found in the calendars, waiting for "away / at home"
         self._away_known = False
         self._pin_fail: list[datetime] = []
-        self._ai_last: dict[str, datetime] = {}
-        self._items_cache: dict[str, tuple[datetime, list[dict[str, Any]]]] = {}
-        self._ai_running: set[str] = set()
-        self._opt_busy: set[str] = set()          # lists the optimise button is working on (in the background)
-        self._opt_result: dict[str, dict[str, Any]] = {}
         self._refresh_last: datetime | None = None
         self.closing = False
         self.busy: dict[str, list[list[Any]]] = {}  # today's timed events per person (suggestions)
@@ -159,15 +145,12 @@ class FamilyPlanner:
         if stored:
             self.data = stored
         else:
-            self.data = {"persons": {}, "chores": {}, "items": {}, "history": {}, "settings": {}, "lists": {},
+            self.data = {"persons": {}, "chores": {}, "items": {}, "history": {}, "settings": {},
                          "ledger": [], "rewards": {}, "requests": {}}
             for name in self.entry.data.get(CONF_PERSONS, []):
                 self._add_person(name)
             self.data["settings"][CONF_MODULES] = dict(self.entry.data.get(CONF_MODULES) or {})
-            for spec in self.entry.data.get("lists", []):
-                self.data.setdefault("lists", {})[engine.new_id()] = lists.new_list(
-                    spec["name"], spec["entity"], spec.get("max_categories", 10))
-        for key in ("persons", "chores", "items", "history", "settings", "lists", "rewards", "requests", "todos"):
+        for key in ("persons", "chores", "items", "history", "settings", "rewards", "requests", "todos"):
             self.data.setdefault(key, {})
         self.data.setdefault("ledger", [])
         self.data.setdefault("ferien", [])
@@ -191,6 +174,7 @@ class FamilyPlanner:
             else:
                 settings.setdefault(key, copy.deepcopy(val))
         settings.pop("shopping_list", None)  # 0.1 setting, replaced by the lists module
+        settings_spec.migrate_lists_module(self.data)  # 0.25.0: smart lists moved to Family Lists
         if not settings.get("pin_hash"):  # start PIN 123456 – must be changed on first use
             settings["pin_hash"] = await self.hass.async_add_executor_job(rewards.hash_pin, settings_spec.DEFAULT_PIN)
             settings["pin_default"] = True
@@ -207,12 +191,8 @@ class FamilyPlanner:
             self.announcer.start()
             self._unsubs.append(async_track_time_interval(
                 self.hass, self._handle_away_timer, timedelta(minutes=self.vacation_settings()["refresh_minutes"])))
-        if self.module_on(MODULE_WEEK) and not self.module_on(MODULE_LISTS):
+        if self.module_on(MODULE_WEEK):
             self._track_lists()  # to-do lists with names (To-dos settings)
-        if self.module_on(MODULE_LISTS):
-            h, m = parse_hhmm(settings[CONF_OPTIMIZE_TIME], "03:00")
-            self._unsubs.append(async_track_time_change(self.hass, self._handle_optimize, hour=h, minute=m, second=20))
-            self._track_lists()
 
     @callback
     def async_shutdown(self) -> None:
@@ -237,10 +217,6 @@ class FamilyPlanner:
     def _handle_rollover(self, _now: datetime) -> None:
         self.hass.async_create_task(self.async_rollover())
 
-    @callback
-    def _handle_optimize(self, _now: datetime) -> None:
-        self.hass.async_create_task(self.async_optimize_all(use_ai=True))
-
     async def _handle_started(self, _hass: HomeAssistant) -> None:
         if self.module_on(MODULE_WEEK):
             await self.async_refresh_away()
@@ -251,8 +227,6 @@ class FamilyPlanner:
             await self.async_refresh_season(force=True)
             await self.async_sync_name_lists()
         await self.async_rollover()
-        if self.module_on(MODULE_LISTS):
-            await self.async_optimize_all(use_ai=False)
 
     @callback
     def _handle_away_retry(self, _now: datetime) -> None:
@@ -1079,14 +1053,13 @@ class FamilyPlanner:
         path = self.files_dir() / "avatars" / Path(image[len(prefix):]).name
         await self.hass.async_add_executor_job(lambda: path.unlink(missing_ok=True))
 
-    # ------------------------------------------------------------------ smart lists
+    # ------------------------------------------------------------------ to-do lists with names (To-dos settings)
     @callback
     def _track_lists(self) -> None:
         if self._list_unsub:
             self._list_unsub()
             self._list_unsub = None
-        entities = sorted({lst["entity"] for lst in self.data["lists"].values() if lst.get("entity")}
-                          | set(self.todo_settings()["name_lists"]))
+        entities = sorted(set(self.todo_settings()["name_lists"]))
         if entities:
             self._list_unsub = async_track_state_change_event(self.hass, entities, self._handle_list_change)
 
@@ -1104,25 +1077,10 @@ class FamilyPlanner:
                 self.hass.async_create_task(self.async_sync_name_list(entity))
 
             self._list_timers[key] = async_call_later(self.hass, 2, run_names)
-        for lid, lst in self.data["lists"].items():
-            if lst.get("entity") != entity:
-                continue
-            if cancel := self._list_timers.pop(lid, None):
-                cancel()
 
-            @callback
-            def run(_now: datetime, lid: str = lid) -> None:
-                self._list_timers.pop(lid, None)
-                self.hass.async_create_task(self.async_refresh_list(lid, use_ai=False))
-
-            self._list_timers[lid] = async_call_later(self.hass, 2, run)
-
-    async def _list_items(self, entity: str, fresh_ok: bool = False) -> list[dict[str, Any]]:
+    async def _list_items(self, entity: str) -> list[dict[str, Any]]:
         if self.hass.states.get(entity) is None:
             return []
-        cached = self._items_cache.get(entity)
-        if fresh_ok and cached and (dt_util.now() - cached[0]).total_seconds() < LIST_CACHE_SECONDS:
-            return cached[1]
         try:
             async with asyncio.timeout(LIST_READ_TIMEOUT):
                 res = await self.hass.services.async_call(
@@ -1132,123 +1090,7 @@ class FamilyPlanner:
             _LOGGER.debug("Cannot read %s: %s", entity, err)
             return []
         items: list[dict[str, Any]] = cast("dict[str, Any]", res or {}).get(entity, {}).get("items", [])
-        self._items_cache[entity] = (dt_util.now(), items)
         return items
-
-    async def _ai_suggestions(self, lst: dict[str, Any], names: list[str]) -> dict[str, str]:
-        ai_entity = self.settings.get(CONF_AI_TASK)
-        if not ai_entity or not names or self.hass.states.get(ai_entity) is None:
-            return {}
-        try:
-            async with asyncio.timeout(AI_TIMEOUT):
-                res = await self.hass.services.async_call(
-                    "ai_task", "generate_data",
-                    {"task_name": "Family Planer categories", "entity_id": ai_entity,
-                     "instructions": lists.ai_prompt(lst, names[:AI_MAX_ITEMS], self.lang)},
-                    blocking=True, return_response=True)
-        except TimeoutError:
-            _LOGGER.warning("AI categorisation took longer than %s s – skipped, keywords only", AI_TIMEOUT)
-            return {}
-        except Exception as err:
-            _LOGGER.warning("AI categorisation failed: %s", err)
-            return {}
-        return lists.parse_ai((res or {}).get("data"))
-
-    async def async_refresh_list(self, list_id: str, use_ai: bool = False, ai_background: bool = False) -> dict[str, Any]:
-        """Categorise the open items of a list; with use_ai also ask the AI about the leftovers.
-
-        ai_background (optimise button): the keyword pass answers at once, the slow AI pass runs afterwards and
-        updates the list live when it is done.
-        """
-        lst = self.data["lists"].get(list_id)
-        if lst is None:
-            raise KeyError(list_id)
-        items = await self._list_items(lst["entity"], fresh_ok=ai_background)
-        ent = self.hass.states.get(lst["entity"])
-        if ent is None or ent.state in ("unavailable", "unknown"):
-            self.set_status(f"list:{list_id}", False, f"{lst['entity']} unavailable")
-        else:
-            self.set_status(f"list:{list_id}", True, str(len(items)))
-        if lst.get("person_todos") and ent is not None and ent.state not in ("unavailable", "unknown"):
-            self._sync_list_todos(lst["entity"], items)
-        names = [it.get("summary", "") for it in items if it.get("summary")]
-        open_names = [it["summary"] for it in items if it.get("summary") and it.get("status") == "needs_action"]
-        before = json.dumps([lst["categories"], lst["assignments"]], sort_keys=True)
-        result = None
-        ai_pending = False
-        if lst.get("auto", True):
-            ai = {}
-            leftovers = lists.leftovers(lst, open_names)
-            if use_ai and leftovers and list_id not in self._ai_running and (
-                    self._ai_last.get(list_id) is None or dt_util.now() - self._ai_last[list_id] > timedelta(seconds=60)):
-                self._ai_last[list_id] = dt_util.now()
-                if ai_background and self.settings.get(CONF_AI_TASK):
-                    ai_pending = True
-                    self._ai_running.add(list_id)
-                    self.hass.async_create_task(self._async_ai_pass(list_id, open_names, names))
-                else:
-                    ai = await self._ai_suggestions(lst, leftovers)
-            result = lists.optimize(lst, open_names, self.lang, dt_util.now().date().isoformat(), ai,
-                                    validate.integer(self.settings.get("prune_days"), 7, 365, lists.PRUNE_AFTER_DAYS))
-        else:
-            lists.ensure_other(lst, self.lang)
-        new_map = lists.item_map(lst, names)
-        changed = json.dumps([lst["categories"], lst["assignments"]], sort_keys=True) != before
-        if changed or new_map != self.list_maps.get(list_id):
-            self.list_maps[list_id] = new_map
-            self._changed(save=changed)
-        return {"created": result.created if result else [], "removed": result.removed if result else [],
-                "assigned": result.assigned if result else 0, "ai_pending": ai_pending}
-
-    def start_list_optimize(self, list_id: str) -> bool:
-        """Optimise button: do the whole work (list read, keywords, AI) in the background and answer at once.
-
-        The snapshot shows the list as busy until it is done, then carries the result, so the page never waits.
-        Returns False when this list is already being optimised.
-        """
-        if list_id not in self.data["lists"]:
-            raise KeyError(list_id)
-        if list_id in self._opt_busy:
-            return False
-        self._opt_busy.add(list_id)
-        self._changed(save=False)
-        self.hass.async_create_task(self._async_optimize_bg(list_id))
-        return True
-
-    async def _async_optimize_bg(self, list_id: str) -> None:
-        res: dict[str, Any] = {"created": [], "removed": [], "assigned": 0, "ok": False}
-        try:
-            res = {**await self.async_refresh_list(list_id, use_ai=True, ai_background=False), "ok": True}
-        except KeyError:
-            pass
-        except Exception as err:  # noqa: BLE001 - never leave the button spinning
-            _LOGGER.warning("Optimising list %s failed: %s", list_id, err)
-        finally:
-            self._opt_busy.discard(list_id)
-            if list_id in self.data["lists"]:
-                self._opt_result[list_id] = {"created": res.get("created", [])[:20], "removed": res.get("removed", [])[:20],
-                                             "assigned": res.get("assigned", 0), "ok": res.get("ok", False),
-                                             "at": dt_util.now().isoformat()}
-            self._changed(save=False)
-
-    async def _async_ai_pass(self, list_id: str, open_names: list[str], names: list[str]) -> None:
-        """Second, slow step of the optimise button: ask the AI about what the keywords could not place."""
-        try:
-            lst = self.data["lists"].get(list_id)
-            if lst is None:
-                return
-            ai = await self._ai_suggestions(lst, lists.leftovers(lst, open_names))
-            lst = self.data["lists"].get(list_id)  # the list may have been removed meanwhile
-            if not ai or lst is None:
-                return
-            before = json.dumps([lst["categories"], lst["assignments"]], sort_keys=True)
-            lists.optimize(lst, open_names, self.lang, dt_util.now().date().isoformat(), ai,
-                           validate.integer(self.settings.get("prune_days"), 7, 365, lists.PRUNE_AFTER_DAYS))
-            if json.dumps([lst["categories"], lst["assignments"]], sort_keys=True) != before:
-                self.list_maps[list_id] = lists.item_map(lst, names)
-                self._changed(save=True)
-        finally:
-            self._ai_running.discard(list_id)
 
     async def async_sync_name_list(self, entity: str) -> None:
         """A to-do list chosen under To-dos: items with a name or nickname become that person's to-dos."""
@@ -1314,9 +1156,6 @@ class FamilyPlanner:
         entity = str(todo.get("src") or "").split("|")[0]
         if not entity:
             return "Planer"
-        for lst in self.data.get("lists", {}).values():
-            if lst.get("entity") == entity and lst.get("name"):
-                return str(lst["name"])
         return self._list_label(entity)
 
     def _list_label(self, entity: str) -> str:
@@ -1326,7 +1165,7 @@ class FamilyPlanner:
         return persontodos.list_label(name, self.data.get("persons") or {})
 
     async def async_refresh_all(self) -> bool:
-        """Refresh button in the header: pull all calendars and lists now, then recompute away, season and lists.
+        """Refresh button in the header: pull all calendars and lists now, then recompute away, season and to-dos.
 
         At most once every REFRESH_MIN_GAP seconds (several tablets / impatient taps); returns False when skipped.
         """
@@ -1335,7 +1174,6 @@ class FamilyPlanner:
             return False
         self._refresh_last = now
         ents = {p["calendar"] for p in self.data["persons"].values() if p.get("calendar")}
-        ents |= {lst["entity"] for lst in self.data["lists"].values() if lst.get("entity")}
         ents |= set(self.todo_settings()["name_lists"])
         present = sorted(e for e in ents if self.hass.states.get(e) is not None)
         if present:
@@ -1348,83 +1186,9 @@ class FamilyPlanner:
         if self.module_on(MODULE_WEEK):
             await self.async_refresh_away(apply=True)
             await self.async_refresh_season(force=True)
-        for lid in list(self.data["lists"]):
-            await self.async_refresh_list(lid)
         await self.async_sync_name_lists()
         self._changed()
         return True
-
-    async def async_optimize_all(self, use_ai: bool) -> None:
-        for lid in list(self.data["lists"]):
-            await self.async_refresh_list(lid, use_ai=use_ai)
-
-    async def async_save_list(self, list_id: str | None, spec: dict[str, Any]) -> str:
-        spec = {**spec}
-        if "name" in spec:
-            spec["name"] = validate.text(spec["name"], 40) or "Liste"
-        if "icon" in spec:
-            spec["icon"] = validate.icon(spec["icon"], "mdi:format-list-checks")
-        if "entity" in spec and not validate.entity(spec["entity"], ("todo",)):
-            raise ValueError("entity must be a to-do list")
-        if list_id and list_id in self.data["lists"]:
-            lst = self.data["lists"][list_id]
-            for key in LIST_FIELDS:
-                if key in spec:
-                    lst[key] = lists.clamp_max(spec[key]) if key == "max_categories" else spec[key]
-        else:
-            list_id = engine.new_id()
-            self.data["lists"][list_id] = lists.new_list(
-                spec["name"], spec["entity"], spec.get("max_categories", 10), spec.get("auto", True),
-                spec.get("icon", ""))
-            self.data["lists"][list_id]["person_todos"] = bool(spec.get("person_todos"))
-        self._track_lists()
-        self._changed()
-        await self._store.async_save(self.data)
-        from .repairs import async_check_entities
-        async_check_entities(self.hass, self)
-        self.hass.async_create_task(self.async_refresh_list(list_id))
-        return list_id
-
-    async def async_remove_list(self, list_id: str) -> None:
-        self.data["lists"].pop(list_id, None)
-        self.list_maps.pop(list_id, None)
-        self._track_lists()
-        self._changed()
-        await self._store.async_save(self.data)
-
-    async def async_set_categories(self, list_id: str, categories: list[dict[str, Any]]) -> None:
-        """Rename / reorder / delete / add categories from the dashboard. 'other' always stays last."""
-        lst = self.data["lists"][list_id]
-        old = {c["id"]: c for c in lst["categories"]}
-        new = []
-        for spec in categories:
-            cid = spec.get("id")
-            if cid is not None and cid not in old:
-                cid = None  # ids are assigned by the server
-            cat = old.get(cid) or {"id": cid or ("c" + secrets.token_hex(3)), "kb": None, "keywords": [],
-                                   "last_used": dt_util.now().date().isoformat()}
-            cat = {**cat, "name": validate.text(spec.get("name") or cat.get("name"), 40) or "?",
-                   "icon": validate.icon(spec.get("icon"), cat.get("icon") or "mdi:tag-outline")}
-            if cat["id"] != lists.OTHER:
-                new.append(cat)
-        limit = lists.clamp_max(lst.get("max_categories"))
-        other = old.get(lists.OTHER) or {"id": lists.OTHER, "name": lists.other_name(self.lang),
-                                         "icon": "mdi:dots-horizontal-circle-outline", "kb": None, "keywords": [],
-                                         "last_used": None}
-        lst["categories"] = new[: limit - 1] + [other]
-        keep = {c["id"] for c in lst["categories"]}
-        lst["assignments"] = {k: v for k, v in lst["assignments"].items() if v in keep}
-        self._changed()
-        await self.async_refresh_list(list_id)
-
-    async def async_assign(self, list_id: str, item: str, category_id: str) -> None:
-        """Remember the category of an item (learned for the future)."""
-        lst = self.data["lists"][list_id]
-        if not any(c["id"] == category_id for c in lst["categories"]):
-            raise KeyError(category_id)
-        lst["assignments"][lists.normalize(item)] = category_id
-        self.list_maps.setdefault(list_id, {})[item] = category_id
-        self._changed()
 
     # ------------------------------------------------------------------ parent PIN
     @property
@@ -1559,7 +1323,7 @@ class FamilyPlanner:
         st = self.settings
         panel = st.get("panel") or {}
         return {
-            "general": {"modules": {m: self.module_on(m) for m in (MODULE_WEEK, MODULE_LISTS)},
+            "general": {"modules": {m: self.module_on(m) for m in (MODULE_WEEK,)},
                         "language": st.get("language") if st.get("language") in LANGUAGES else "auto",
                         "theme": self.theme()[0], "style": self.theme()[1], "panel": bool(panel.get("enabled", True)),
                         "panel_title": panel.get("title") or "",
@@ -1590,17 +1354,12 @@ class FamilyPlanner:
                        "awards": self.award_settings(), "levels": self.level_settings(), "coin": self.coin_settings(),
                        "stats": self.stats_settings()},
             "announce": {**DEFAULT_ANNOUNCE, **(st.get("announce") or {})},
-            "lists_settings": {"optimize_time": st.get(CONF_OPTIMIZE_TIME) or "03:00", "ai_task": st.get(CONF_AI_TASK),
-                               "prune_days": validate.integer(st.get("prune_days"), 7, 365, 30)},
             "todos": self.todo_settings(),
             "persons": [{"id": pid, "name": p["name"], "color": p.get("color"), "calendar": p.get("calendar"),
                          "aliases": p.get("aliases", []), "image": p.get("image", ""), "school": clean_school(p.get("school")),
                          "order": p.get("order", 0), "role": p.get("role", "kid"),
                          "birthday": p.get("birthday") or "", "bday_anim": p.get("bday_anim")}
                         for pid, p in self.persons_sorted()],
-            "lists": [{"id": lid, "name": lst["name"], "entity": lst["entity"], "icon": lst.get("icon") or "",
-                       "max_categories": lst.get("max_categories", 10), "auto": lst.get("auto", True), "person_todos": bool(lst.get("person_todos"))}
-                      for lid, lst in self.data["lists"].items()],
             "rewards": [{"id": rid, **r} for rid, r in sorted(self.data["rewards"].items(), key=lambda x: x[1]["cost"])],
         }
 
@@ -1609,7 +1368,7 @@ class FamilyPlanner:
         from .announce import DEFAULT_ANNOUNCE
         st = self.settings
         if section == "general":
-            cur = {**st, "panel": st.get("panel") or {}, "modules": {m: self.module_on(m) for m in (MODULE_WEEK, MODULE_LISTS)}}
+            cur = {**st, "panel": st.get("panel") or {}, "modules": {m: self.module_on(m) for m in (MODULE_WEEK,)}}
             patch, flags = settings_spec.general(data, cur)
         elif section == "vacation":
             patch, flags = settings_spec.vacation(data, self.vacation_settings())
@@ -1620,8 +1379,6 @@ class FamilyPlanner:
         elif section == "announce":
             patch, flags = settings_spec.announce(data, {**DEFAULT_ANNOUNCE, **(st.get("announce") or {})},
                                                   self.data["persons"])
-        elif section == "lists_settings":
-            patch, flags = settings_spec.lists_settings(data, st)
         elif section == "todos":
             patch, flags = settings_spec.todos(data, self.todo_settings())
         elif section == "seasons":
@@ -1781,7 +1538,7 @@ class FamilyPlanner:
             "entry_id": self.entry.entry_id,
             "title": self.entry.title,
             "lang": self.lang,
-            "modules": {m: self.module_on(m) for m in (MODULE_WEEK, MODULE_LISTS)},
+            "modules": {m: self.module_on(m) for m in (MODULE_WEEK,)},
             "today": today.isoformat(),
             "day_offset_min": int(self.day_offset().total_seconds() // 60),
             "week_index": engine.week_index(today),
@@ -1853,12 +1610,6 @@ class FamilyPlanner:
             "ledger": sorted(self.data["ledger"], key=lambda e: e["ts"], reverse=True)[:60],
             "pin_set": bool(st.get("pin_hash")),
             "theme": self.theme()[0], "style": self.theme()[1],
-            "lists": [{"id": lid, "name": lst["name"], "entity": lst["entity"], "icon": lst.get("icon"),
-                       "max_categories": lst.get("max_categories"), "auto": lst.get("auto", True),
-                       "categories": [{"id": c["id"], "name": c["name"], "icon": c.get("icon")} for c in lst["categories"]],
-                       "map": self.list_maps.get(lid, {}),
-                       "busy": lid in self._opt_busy, "opt_result": self._opt_result.get(lid)}
-                      for lid, lst in self.data["lists"].items()],
         }
 
     # ------------------------------------------------------------------ import from the YAML/todo prototype

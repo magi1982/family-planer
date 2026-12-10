@@ -26,7 +26,7 @@ def _planner(hass: HomeAssistant, msg: dict[str, Any]) -> Any:
 
 
 def _may_edit(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner: Any) -> bool:
-    """Plan/people/list changes: everyone, or admins only if the planner is set up that way."""
+    """Plan/people changes: everyone, or admins only if the planner is set up that way."""
     if planner.settings.get("admin_only_edit") and not connection.user.is_admin:
         connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Only administrators may change this")
         return False
@@ -91,7 +91,7 @@ async def _parent(connection: websocket_api.ActiveConnection, msg: dict[str, Any
 
 
 def _change(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner: Any) -> bool:
-    """Every change (plan, people, lists, to-dos, design, settings) needs the parent PIN since 0.9.0.
+    """Every change (plan, people, to-dos, design, settings) needs the parent PIN since 0.9.0.
 
     Free without PIN: ticking off chores and to-dos, redeeming (asks the parents anyway), a person's picture.
     """
@@ -105,10 +105,10 @@ def _not_found(connection: websocket_api.ActiveConnection, msg: dict[str, Any]) 
 @callback
 def async_register_websocket(hass: HomeAssistant) -> None:
     for handler in (ws_subscribe, ws_stats, ws_set_item, ws_save_chore, ws_delete_chore, ws_update_person, ws_rollover, ws_refresh,
-                    ws_upload_image, ws_list_refresh, ws_list_categories, ws_list_assign,
+                    ws_upload_image,
                     ws_redeem, ws_decide, ws_adjust, ws_announce_test,
                     ws_pin_unlock, ws_pin_change, ws_settings_get, ws_settings_save, ws_person_save, ws_person_remove,
-                    ws_list_save, ws_list_remove, ws_reward_save, ws_reward_remove,
+                    ws_reward_save, ws_reward_remove,
                     ws_todo_save, ws_todo_set, ws_todo_delete, ws_theme_set, ws_vacation_decide, ws_person_order,
                     ws_sonder_claim, ws_sonder_set, ws_sonder_release, ws_sonder_list, ws_sonder_save,
                     ws_sonder_delete, ws_sonder_template, ws_pet):
@@ -295,78 +295,6 @@ async def ws_upload_image(hass: HomeAssistant, connection: websocket_api.ActiveC
         connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
         return
     connection.send_result(msg["id"], {"image": image})
-
-
-@websocket_api.websocket_command({
-    vol.Required("type"): "family_planer/list/refresh", vol.Optional("entry_id"): str, vol.Optional("token"): TOKEN,
-    vol.Required("list_id"): str, vol.Optional("ai", default=True): bool, vol.Optional("background", default=False): bool,
-})
-@websocket_api.async_response
-async def ws_list_refresh(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Optimise the categories of one list now (same as the daily run)."""
-    planner = _planner(hass, msg)
-    if planner is None:
-        _not_found(connection, msg)
-        return
-    if not _change(connection, msg, planner):
-        return
-    try:
-        if msg["background"]:
-            connection.send_result(msg["id"], {"started": planner.start_list_optimize(msg["list_id"])})
-            return
-        result = await planner.async_refresh_list(msg["list_id"], use_ai=msg["ai"], ai_background=True)
-    except KeyError:
-        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown list")
-        return
-    connection.send_result(msg["id"], result)
-
-
-@websocket_api.websocket_command({
-    vol.Required("type"): "family_planer/list/categories", vol.Optional("entry_id"): str, vol.Optional("token"): TOKEN,
-    vol.Required("list_id"): str,
-    vol.Required("categories"): vol.All([vol.Schema({
-        vol.Optional("id"): vol.Any(str, None),
-        vol.Required("name"): vol.All(str, vol.Length(min=1, max=40)),
-        vol.Optional("icon"): vol.Any(vol.All(str, vol.Length(max=60)), None),
-    })], vol.Length(max=20)),
-})
-@websocket_api.async_response
-async def ws_list_categories(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Rename, reorder, add or delete categories of a list."""
-    planner = _planner(hass, msg)
-    if planner is None:
-        _not_found(connection, msg)
-        return
-    if not _change(connection, msg, planner):
-        return
-    try:
-        await planner.async_set_categories(msg["list_id"], msg["categories"])
-    except KeyError:
-        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown list")
-        return
-    connection.send_result(msg["id"])
-
-
-@websocket_api.websocket_command({
-    vol.Required("type"): "family_planer/list/assign", vol.Optional("entry_id"): str, vol.Optional("token"): TOKEN,
-    vol.Required("list_id"): str, vol.Required("item"): vol.All(str, vol.Length(min=1, max=255)),
-    vol.Required("category_id"): str,
-})
-@websocket_api.async_response
-async def ws_list_assign(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Move an item to another category; the list remembers it."""
-    planner = _planner(hass, msg)
-    if planner is None:
-        _not_found(connection, msg)
-        return
-    if not _change(connection, msg, planner):
-        return
-    try:
-        await planner.async_assign(msg["list_id"], msg["item"], msg["category_id"])
-    except KeyError:
-        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown list or category")
-        return
-    connection.send_result(msg["id"])
 
 
 PET_ACTIONS = ("spend", "use", "hatch", "evolve", "settle", "active", "nick", "onoff", "spin", "artfx")
@@ -626,49 +554,6 @@ async def ws_person_remove(hass: HomeAssistant, connection: websocket_api.Active
     await planner.async_remove_person(msg["person_id"])
     connection.send_result(msg["id"], {"reload": True})
     _reload_if(hass, planner, {"reload"})
-
-
-@websocket_api.websocket_command({vol.Required("type"): "family_planer/settings/list", vol.Optional("entry_id"): str,
-                                  vol.Required("token"): TOKEN, vol.Optional("list_id"): ID,
-                                  vol.Required("data"): DATA})
-@websocket_api.async_response
-async def ws_list_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    from . import validate
-    planner = _planner(hass, msg)
-    if planner is None:
-        _not_found(connection, msg)
-        return
-    if not _unlocked(connection, msg, planner):
-        return
-    data = msg["data"]
-    spec = {"name": validate.text(data.get("name"), 40), "entity": validate.entity(data.get("entity"), ("todo",)),
-            "icon": validate.icon(data.get("icon"), "mdi:cart-outline"),
-            "max_categories": validate.integer(data.get("max_categories"), 5, 20, 10), "auto": bool(data.get("auto", True)),
-            "person_todos": bool(data.get("person_todos", False))}
-    if not spec["name"] or not spec["entity"]:
-        connection.send_error(msg["id"], "invalid_list", "entity" if spec["name"] else "name")
-        return
-    list_id = msg.get("list_id")
-    if list_id and list_id not in planner.data["lists"]:
-        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown list")
-        return
-    lid = await planner.async_save_list(list_id, spec)
-    connection.send_result(msg["id"], {"list_id": lid})
-
-
-@websocket_api.websocket_command({vol.Required("type"): "family_planer/settings/list_remove",
-                                  vol.Optional("entry_id"): str, vol.Required("token"): TOKEN,
-                                  vol.Required("list_id"): ID})
-@websocket_api.async_response
-async def ws_list_remove(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    planner = _planner(hass, msg)
-    if planner is None:
-        _not_found(connection, msg)
-        return
-    if not _unlocked(connection, msg, planner):
-        return
-    await planner.async_remove_list(msg["list_id"])
-    connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command({vol.Required("type"): "family_planer/reward/save", vol.Optional("entry_id"): str,

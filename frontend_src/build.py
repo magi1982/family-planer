@@ -109,7 +109,6 @@ body = "\n".join([
     (src / "avseason.js").read_text(),
     variant(week, plan, "", "FPX"),
     variant(week_en, plan_en, "-en", "FPX_EN"),
-    themify((src / "lists.js").read_text()),
     themify((src / "rewards.js").read_text()),
     (src / "stats.js").read_text(),
     themify((src / "special.js").read_text()),

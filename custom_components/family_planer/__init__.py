@@ -1,4 +1,6 @@
-"""Family Planer: week plan (chores, calendars, rewards) and smart lists for the whole family.
+"""Family Planer: week plan (chores, calendars, rewards) for the whole family.
+
+The smart lists moved to the separate integration Family Lists in 0.25.0.
 
 Everything is set up in the UI: integration options, a sidebar panel and dashboard cards. No YAML needed.
 """
@@ -23,7 +25,7 @@ from homeassistant.helpers.typing import ConfigType
 from . import pets
 from .const import CARDS_FILE, DOMAIN, FILES_DIR, FILES_URL, PANEL_URL, URL_BASE, VERSION
 from .planner import FamilyPlanner
-from .repairs import async_check_entities, async_check_pin
+from .repairs import async_check_entities, async_check_pin, async_lists_moved
 from .websocket import async_register_websocket
 
 _LOGGER = logging.getLogger(__name__)
@@ -66,9 +68,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             await planner.async_set_item(call.data["item_id"], call.data.get("done", True))
         except KeyError as err:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_item") from err
-
-    async def handle_optimize(call: ServiceCall) -> None:
-        await _planner(call).async_optimize_all(use_ai=call.data.get("ai", True))
 
     async def handle_announce(call: ServiceCall) -> ServiceResponse:
         message = await _planner(call).announcer.async_check(force=True)
@@ -129,8 +128,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, "rollover", handle_rollover, schema=vol.Schema(base))
     hass.services.async_register(DOMAIN, "set_item", handle_set_item, schema=vol.Schema({
         **base, vol.Required("item_id"): cv.string, vol.Optional("done", default=True): cv.boolean}))
-    hass.services.async_register(DOMAIN, "optimize_lists", handle_optimize, schema=vol.Schema({
-        **base, vol.Optional("ai", default=True): cv.boolean}))
     hass.services.async_register(DOMAIN, "announce", handle_announce, schema=vol.Schema(base),
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "queue_announcement", handle_queue, schema=vol.Schema({
@@ -207,6 +204,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: FamilyPlanerConfigEntry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     planner.owns_panel = await _async_register_panel(hass, entry)
     async_check_pin(hass, planner)
+    async_lists_moved(hass, planner)
 
     async def _check(_hass: HomeAssistant) -> None:
         async_check_entities(hass, planner)

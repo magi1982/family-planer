@@ -2,7 +2,7 @@
 // Family Planer integration bridge
 // Feeds the dashboard UI from the integration (websocket "family_planer/subscribe")
 // and turns UI writes into family_planer/* commands. Cards:
-//   type: custom:family-planer-card      view: week | plan | lists   (entry_id, language optional)
+//   type: custom:family-planer-card      view: week | plan | rewards | stats | pets | settings   (entry_id, language optional)
 //   type: custom:family-planer-nav-card
 // ---------------------------------------------------------------------------
 (() => {
@@ -152,8 +152,8 @@
       (hass && ((hass.locale && hass.locale.language) || hass.language)) || 'de').toLowerCase();
     return l.startsWith('de') || l.startsWith('gsw') ? 'de' : 'en';
   };
-  const INNER = { week: 'fp-week-inner', plan: 'fp-plan-inner', lists: 'fp-lists-inner', rewards: 'fp-rewards-inner', stats: 'fp-stats-inner', pets: 'fp-pets-inner', settings: 'fp-settings-inner' };
-  const STORE_VIEWS = ['lists', 'rewards', 'stats', 'pets', 'settings'];
+  const INNER = { week: 'fp-week-inner', plan: 'fp-plan-inner', rewards: 'fp-rewards-inner', stats: 'fp-stats-inner', pets: 'fp-pets-inner', settings: 'fp-settings-inner' };
+  const STORE_VIEWS = ['rewards', 'stats', 'pets', 'settings'];
   const tag = (view, lang) => (!STORE_VIEWS.includes(view) && lang === 'en' ? INNER[view] + '-en' : INNER[view]);
   // designs: CSS variables read by every card (inherited through the shadow roots)
   const SYS = '-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif';
@@ -218,8 +218,8 @@
     // the page background is also offered globally, so a dashboard view can use background: var(--fp-page)
     document.documentElement.style.setProperty('--fp-page', page);
   };
-  const MSG = { de: { off: 'Das Modul „{m}“ ist ausgeschaltet. Einschalten unter Einstellungen → Geräte & Dienste → Family Planer → Konfigurieren → Module.', week: 'Wochenplan', lists: 'Smarte Listen' },
-    en: { off: 'The module "{m}" is switched off. Switch it on under Settings → Devices & services → Family Planer → Configure → Modules.', week: 'Week plan', lists: 'Smart lists' } };
+  const MSG = { de: { off: 'Das Modul „{m}“ ist ausgeschaltet. Einschalten unter Einstellungen → Geräte & Dienste → Family Planer → Konfigurieren → Module.', week: 'Wochenplan', moved: 'Die Listen sind seit Version 0.25.0 in der eigenen Integration „Family Lists“. Bitte diese Karte durch die Karte von Family Lists ersetzen.' },
+    en: { off: 'The module "{m}" is switched off. Switch it on under Settings → Devices & services → Family Planer → Configure → Modules.', week: 'Week plan', moved: 'Since version 0.25.0 the lists live in the separate integration "Family Lists". Please replace this card with the Family Lists card.' } };
 
   class FamilyPlanerCard extends HTMLElement {
     static getStubConfig() { return { view: 'week' }; }
@@ -228,7 +228,7 @@
       // column (e.g. layout-card `76px 1fr`) the planner was wider than the screen and cut off on the right
       this.style.display = 'block'; this.style.contain = 'inline-size';
       this._cfg = { view: 'week', ...(c || {}) };
-      if (!INNER[this._cfg.view]) throw new Error('view: week | plan | lists | rewards | settings');
+      if (!INNER[this._cfg.view] && this._cfg.view !== 'lists') throw new Error('view: week | plan | rewards | stats | pets | settings'); // lists: hint only (moved to Family Lists)
       this._sig = null; this._inner = null; this.innerHTML = ''; this._attach();
     }
     set hass(h) { this._hass = h; this._attach(); if (window.FPSCREEN && this._store) window.FPSCREEN.update(h, this._store.snap, this); if (this._inner && this._wrapped) this._inner.hass = STORE_VIEWS.includes(this._cfg.view) ? h : this._wrap(); }
@@ -287,8 +287,12 @@
       if (window.FPSCREEN) window.FPSCREEN.update(this._hass, s, this);
       if (!s) { if (this._store.err) this.innerHTML = `<ha-card style="padding:16px">Family Planer: ${this._store.err}</ha-card>`; return; }
       const lang = LANG(this._hass, this._cfg, this._store); const view = this._cfg.view;
-      const mod = view === 'lists' ? 'lists' : view === 'settings' ? null : 'week';
+      const mod = view === 'settings' ? null : 'week';
       applyTheme(this, this._cfg.theme || s.theme, this._cfg.style || s.style);
+      if (view === 'lists') { // removed in 0.25.0: the lists moved to the integration Family Lists
+        this._inner = null; this._sig = 'moved';
+        this.innerHTML = `<ha-card style="padding:20px;color:#bbb;background:#1e1e1e">${MSG[lang].moved}</ha-card>`; return;
+      }
       if (mod && s.modules && s.modules[mod] === false) {
         this._inner = null; this._sig = 'off';
         this.innerHTML = `<ha-card style="padding:20px;color:#bbb;background:#1e1e1e">${MSG[lang].off.replace('{m}', MSG[lang][mod])}</ha-card>`; return;
@@ -334,10 +338,10 @@
   if (!customElements.get('family-planer-card')) customElements.define('family-planer-card', FamilyPlanerCard);
 
   // Navigation bar: one button per active module view, same place on every page (also in kiosk mode)
-  const NAV = { de: { planer: 'Planer', listen: 'Listen', aemtliplan: 'Ämtliplan', belohnungen: 'Münzen & Belohnungen', statistik: 'Statistik', tierchen: 'Tierchen', einstellungen: 'Einstellungen' }, en: { planer: 'Planner', listen: 'Lists', aemtliplan: 'Chore plan', belohnungen: 'Rewards', statistik: 'Statistics', tierchen: 'Pets', einstellungen: 'Settings' } };
-  const NAV_ICON = { planer: 'mdi:calendar-week', listen: 'mdi:format-list-checks', aemtliplan: 'mdi:clipboard-text-clock-outline', belohnungen: 'mdi:trophy-outline', statistik: 'mdi:chart-bar', tierchen: 'mdi:paw', einstellungen: 'mdi:cog-outline' };
-  const NAV_MOD = { planer: 'week', listen: 'lists', aemtliplan: 'week', belohnungen: 'week', statistik: 'week', tierchen: 'week', einstellungen: null };
-  const NAV_VIEW = { planer: 'week', listen: 'lists', aemtliplan: 'plan', belohnungen: 'rewards', statistik: 'stats', tierchen: 'pets', einstellungen: 'settings' };
+  const NAV = { de: { planer: 'Planer', aemtliplan: 'Ämtliplan', belohnungen: 'Münzen & Belohnungen', statistik: 'Statistik', tierchen: 'Tierchen', einstellungen: 'Einstellungen' }, en: { planer: 'Planner', aemtliplan: 'Chore plan', belohnungen: 'Rewards', statistik: 'Statistics', tierchen: 'Pets', einstellungen: 'Settings' } };
+  const NAV_ICON = { planer: 'mdi:calendar-week', aemtliplan: 'mdi:clipboard-text-clock-outline', belohnungen: 'mdi:trophy-outline', statistik: 'mdi:chart-bar', tierchen: 'mdi:paw', einstellungen: 'mdi:cog-outline' };
+  const NAV_MOD = { planer: 'week', aemtliplan: 'week', belohnungen: 'week', statistik: 'week', tierchen: 'week', einstellungen: null };
+  const NAV_VIEW = { planer: 'week', aemtliplan: 'plan', belohnungen: 'rewards', statistik: 'stats', tierchen: 'pets', einstellungen: 'settings' };
   const NAV_T = {
     de: { wd: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], mon: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
       design: 'Design', refresh: 'Kalender und Listen aktualisieren', style: 'Stil', err: 'Konnte nicht gespeichert werden.', vac: 'Ferien prüfen', vacHint: 'In den nächsten zwei Wochen stehen Ferien im Kalender. Für wen gelten sie, und seid ihr weg oder hier?', vacEmpty: 'In den nächsten zwei Wochen steht keine Abwesenheit im Kalender.', awWho: 'Wer ist weg?', awNone: 'Gerade ist niemand weg.', awUntil: 'weg bis {d}', awAt: 'heute ab {t} weg', awTomAt: 'morgen ab {t} weg', awTom: 'ab morgen weg', wds: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
@@ -377,8 +381,8 @@
   class FamilyPlanerNavCard extends HTMLElement {
     setConfig(c) {
       this._cfg = { ...(c || {}) };
-      // paths of the dashboard views, e.g. { planer: 'planer', listen: 'einkauf', aemtliplan: 'aemtliplan' }
-      this._paths = { planer: 'planer', listen: 'listen', aemtliplan: 'aemtliplan', belohnungen: 'belohnungen', statistik: 'statistik', tierchen: 'tierchen', einstellungen: 'einstellungen', ...(this._cfg.paths || this._cfg.pfade || {}) };
+      // paths of the dashboard views, e.g. { planer: 'planer', belohnungen: 'muenzen', aemtliplan: 'aemtliplan' }
+      this._paths = { planer: 'planer', aemtliplan: 'aemtliplan', belohnungen: 'belohnungen', statistik: 'statistik', tierchen: 'tierchen', einstellungen: 'einstellungen', ...(this._cfg.paths || this._cfg.pfade || {}) };
       window.__fpPaths = this._paths;
       if (!this.shadowRoot) {
         this.attachShadow({ mode: 'open' });
@@ -632,8 +636,8 @@
     _render() {
       if (!this.shadowRoot || !this._cfg) return;
       const s = this._store && this._store.snap; const lang = this._lang(); const T = NAV_T[lang];
-      const mods = (s && s.modules) || { week: true, lists: true };
-      const nav = (s && s.settings && s.settings.nav) || { order: ['planer', 'listen', 'belohnungen', 'statistik', 'tierchen', 'einstellungen', 'aemtliplan'], hidden: ['aemtliplan'] };
+      const mods = (s && s.modules) || { week: true };
+      const nav = (s && s.settings && s.settings.nav) || { order: ['planer', 'belohnungen', 'statistik', 'tierchen', 'einstellungen', 'aemtliplan'], hidden: ['aemtliplan'] };
       const order = this._cfg.order || nav.order.filter((k) => !nav.hidden.includes(k));
       if (s) applyTheme(this, this._cfg.theme || s.theme, this._cfg.style || s.style);
       const cur = location.pathname.split('/').filter(Boolean).pop();
@@ -800,6 +804,6 @@
 
   window.customCards = window.customCards || [];
   window.customCards.push(
-    { type: 'family-planer-card', name: 'Family Planer', description: 'view: week (Wochenplan), plan (Ämtliplan), lists (Smarte Listen), rewards (Belohnungen), stats (Statistik) oder settings (Einstellungen); theme optional', preview: false },
+    { type: 'family-planer-card', name: 'Family Planer', description: 'view: week (Wochenplan), plan (Ämtliplan), rewards (Belohnungen), stats (Statistik) oder settings (Einstellungen); theme optional', preview: false },
     { type: 'family-planer-nav-card', name: 'Family Planer Navigation', description: 'Planer · Listen · Ämtliplan', preview: false });
 })();

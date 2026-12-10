@@ -3,13 +3,13 @@ from __future__ import annotations
 
 DOMAIN = "family_planer"
 NAME = "Family Planer"
-VERSION = "0.24.4"
+VERSION = "0.25.0"
 STORAGE_VERSION = 1
 
 # modules (can be switched on/off; more will follow)
 MODULE_WEEK = "week"      # "Wochenplan": chores + calendars + reliability
-MODULE_LISTS = "lists"    # "Smarte Listen": self-organising shopping / to-do lists
-MODULES = (MODULE_WEEK, MODULE_LISTS)
+# the smart lists module ("lists") moved to the separate integration Family Lists in 0.25.0
+MODULES = (MODULE_WEEK,)
 
 CONF_TITLE = "title"
 CONF_MODULES = "modules"
@@ -22,21 +22,12 @@ CONF_PERSON = "person"
 CONF_ROLLOVER_TIME = "rollover_time"
 CONF_MATCH_NAMES = "match_names"
 CONF_SHOW_OWNER = "show_owner"
-CONF_LIST = "list"
-CONF_ENTITY = "entity"
-CONF_ICON = "icon"
-CONF_MAX_CATEGORIES = "max_categories"
-CONF_AUTO = "auto"
-CONF_OPTIMIZE_TIME = "optimize_time"
-CONF_AI_TASK = "ai_task"
 
 DEFAULT_SETTINGS = {
-    CONF_MODULES: {MODULE_WEEK: True, MODULE_LISTS: True},
+    CONF_MODULES: {MODULE_WEEK: True},
     CONF_ROLLOVER_TIME: "00:00",
     CONF_MATCH_NAMES: True,
     CONF_SHOW_OWNER: False,
-    CONF_OPTIMIZE_TIME: "03:00",
-    CONF_AI_TASK: None,
     "theme": "ha",
     "language": "auto",
     "admin_only_edit": False,

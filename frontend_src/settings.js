@@ -13,13 +13,13 @@
   const UI = {
     de: { title: 'Einstellungen', locked: 'Die Einstellungen sind mit der Eltern-PIN geschützt.', unlock: 'Entsperren', save: 'Speichern', saved: 'Gespeichert.',
       reloading: 'Gespeichert – der Planer lädt die neuen Einstellungen …', cancel: 'Abbrechen', del: 'Löschen', add: 'Hinzufügen', none: '–', pin: 'Eltern-PIN ändern',
-      pinChanged: 'Eltern-PIN geändert.', lock: 'Sperren', parent: 'Eltern-PIN', newPerson: '+ Person', newList: '+ Liste', delAsk: '„{t}“ wirklich löschen?', search: 'Entität wählen …',
+      pinChanged: 'Eltern-PIN geändert.', lock: 'Sperren', parent: 'Eltern-PIN', newPerson: '+ Person', delAsk: '„{t}“ wirklich löschen?', search: 'Entität wählen …',
       errors: { no_target: 'Bitte Alexa-Benachrichtigung oder TTS mit Lautsprechern wählen.', no_motion: 'Bitte mindestens einen Bewegungsmelder wählen.', no_modules: 'Mindestens ein Modul muss aktiv sein.',
         bad_times: 'Zeiten prüfen: Beginn vor Ende, Blöcke ohne Überschneidung.', name: 'Bitte einen (eindeutigen) Namen angeben.', last_person: 'Die letzte Person kann nicht entfernt werden.', list: 'Bitte Name und To-do-Liste angeben.' },
       days: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'], block: 'Block', from: 'von', to: 'bis' },
     en: { title: 'Settings', locked: 'The settings are protected by the parent PIN.', unlock: 'Unlock', save: 'Save', saved: 'Saved.',
       reloading: 'Saved – the planner is loading the new settings …', cancel: 'Cancel', del: 'Delete', add: 'Add', none: '–', pin: 'Change parent PIN',
-      pinChanged: 'Parent PIN changed.', lock: 'Lock', parent: 'Parent PIN', newPerson: '+ Person', newList: '+ List', delAsk: 'Really delete "{t}"?', search: 'Choose entity …',
+      pinChanged: 'Parent PIN changed.', lock: 'Lock', parent: 'Parent PIN', newPerson: '+ Person', delAsk: 'Really delete "{t}"?', search: 'Choose entity …',
       errors: { no_target: 'Please choose an Alexa notify entity or TTS with speakers.', no_motion: 'Please choose at least one motion sensor.', no_modules: 'At least one module must be active.',
         bad_times: 'Check the times: start before end, blocks must not overlap.', name: 'Please enter a (unique) name.', last_person: 'The last person cannot be removed.', list: 'Please enter a name and a to-do list.' },
       days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], block: 'Block', from: 'from', to: 'to' },
@@ -30,8 +30,6 @@
   const TABS = [
     { id: 'pics', icon: 'mdi:face-man-shimmer-outline', label: { de: 'Bilder', en: 'Pictures' } },
     { id: 'general', icon: 'mdi:tune-variant', label: { de: 'Allgemein', en: 'General' }, fields: [
-      F('mod_week', 'bool', 'Modul Wochenplan', 'Week plan module', 'Ämtli, Termine, Schule, Ferien, Münzen, Belohnungen und Ansagen.', 'Chores, events, school, holidays, points, rewards and announcements.'),
-      F('mod_lists', 'bool', 'Modul Smarte Listen', 'Smart lists module', 'Einkaufs- und To-do-Listen, die sich selbst sortieren.', 'Shopping and to-do lists that sort themselves.'),
       F('language', 'select', 'Sprache des Family Planers', 'Family Planer language', 'Automatisch wie Profil/Home Assistant, oder fest Deutsch bzw. Englisch – unabhängig von Home Assistant.', 'Automatic like your profile/Home Assistant, or fixed German or English – independent of Home Assistant.',
         { opts: [['auto', { de: 'Automatisch', en: 'Automatic' }], ['de', 'Deutsch'], ['en', 'English']] }),
       F('theme', 'select', 'Design', 'Design', 'Farben des Planers.', 'Colours of the planner.',
@@ -187,20 +185,15 @@
         { opts: [['black', { de: 'Ganz schwarz', en: 'Fully black' }], ['clock', { de: 'Schwarz mit Uhr', en: 'Black with clock' }]] }),
       F('motion', 'entities', 'Bewegungsmelder', 'Motion sensors', 'Meldet einer Bewegung, wird der Bildschirm wieder hell und bleibt es, solange Bewegung da ist. Leer = nur Tippen weckt.', 'When one reports motion, the screen lights up again and stays on while there is motion. Empty = only a tap wakes it.', { domain: 'binary_sensor', classes: ['motion', 'occupancy', 'presence'] }),
     ] },
-    { id: 'lists', icon: 'mdi:cart-outline', label: { de: 'Listen', en: 'Lists' }, fields: [
-      F('optimize_time', 'time', 'Tägliche Optimierung um', 'Daily optimisation at', 'Ordnet Unbekanntes unter „Sonstiges“ neu ein.', 'Re-sorts unknown items from "Other".'),
-      F('ai_task', 'entity', 'KI-Aufgabe (optional)', 'AI task (optional)', 'Ordnet auch Unbekanntes ein (OpenAI, Google, Ollama …).', 'Also sorts unknown items (OpenAI, Google, Ollama …).', { domain: 'ai_task' }),
-      F('prune_days', 'num', 'Ungenutzte Kategorie ersetzen nach', 'Replace unused category after', 'Macht Platz, wenn die Liste voll ist.', 'Makes room when the list is full.', { min: 7, max: 365, unit: { de: 'Tage', en: 'days' } }),
-    ] },
     { id: 'status', icon: 'mdi:heart-pulse', label: { de: 'Status', en: 'Status' } },
   ];
   // tab order on the page
-  const ORDER = ['pics', 'general', 'house', 'persons', 'chores', 'sonder', 'points', 'pets', 'todos', 'lists', 'vacation', 'seasons', 'announce', 'screen', 'status'];
-  const NAVL = { de: { planer: 'Planer', listen: 'Listen', aemtliplan: 'Ämtliplan', belohnungen: 'Münzen & Belohnungen', statistik: 'Statistik', tierchen: 'Tierchen', einstellungen: 'Einstellungen' }, en: { planer: 'Planner', listen: 'Lists', aemtliplan: 'Chore plan', belohnungen: 'Rewards', statistik: 'Statistics', tierchen: 'Pets', einstellungen: 'Settings' } };
+  const ORDER = ['pics', 'general', 'house', 'persons', 'chores', 'sonder', 'points', 'pets', 'todos', 'vacation', 'seasons', 'announce', 'screen', 'status'];
+  const NAVL = { de: { planer: 'Planer', aemtliplan: 'Ämtliplan', belohnungen: 'Münzen & Belohnungen', statistik: 'Statistik', tierchen: 'Tierchen', einstellungen: 'Einstellungen' }, en: { planer: 'Planner', aemtliplan: 'Chore plan', belohnungen: 'Rewards', statistik: 'Statistics', tierchen: 'Pets', einstellungen: 'Settings' } };
   const AWN = { de: { trophy: 'Pokal des Monats', crown: 'Krone der Woche', perfect: 'Perfekte Woche', bee: 'Fleissbiene', weekend: 'Wochenend-Held', climber: 'Aufsteiger', ontime: 'Pünktlich-Profi', volunteer: 'Freiwilligen-Champion', rescue: 'Retter in der Not', diamond: 'Diamant-Serie', milestone: 'Meilensteine', team: 'Familien-Teamwork' },
     en: { trophy: 'Trophy of the month', crown: 'Crown of the week', perfect: 'Perfect week', bee: 'Busy bee', weekend: 'Weekend hero', climber: 'Climber', ontime: 'On-time pro', volunteer: 'Volunteer champion', rescue: 'Rescuer', diamond: 'Diamond streak', milestone: 'Milestones', team: 'Family teamwork' } };
   const AWS = { de: { none: 'Ohne Münzen', s: 'Klein', m: 'Mittel', l: 'Gross', xl: 'Riesig' }, en: { none: 'No points', s: 'Small', m: 'Medium', l: 'Large', xl: 'Giant' } };
-  const SECTION = { general: 'general', vacation: 'vacation', points: 'points', todos: 'todos', announce: 'announce', lists: 'lists_settings', seasons: 'seasons', sonder: 'sonder', pets: 'pets', screen: 'screen', house: 'house' };
+  const SECTION = { general: 'general', vacation: 'vacation', points: 'points', todos: 'todos', announce: 'announce', seasons: 'seasons', sonder: 'sonder', pets: 'pets', screen: 'screen', house: 'house' };
   // season events in the settings (keys from the server's catalogue)
   const SEV = { weihnachten: ['Advent & Weihnachten', 'Advent & Christmas'], samichlaus: ['Samichlaus', 'St. Nicholas'], heiligabend: ['Heiligabend', 'Christmas Eve'], weihnachtstag: ['Weihnachtstag', 'Christmas Day'], stephanstag: ['Stephanstag', 'Boxing Day'], winteranfang: ['Winteranfang', 'First day of winter'],
     silvester: ['Silvester', 'New Year\'s Eve'], neujahr: ['Neujahr', 'New Year'], berchtoldstag: ['Berchtoldstag', 'St. Berchtold\'s Day'], dreikoenig: ['Dreikönigstag', 'Epiphany'], winter: ['Winter', 'Winter'],
@@ -258,14 +251,13 @@
       if (!res) { this._render(); return; }
       this._data = res; this._forms = {};
       for (const t of TABS) if (t.fields) this._forms[t.id] = this._formFor(t.id);
-      this._forms.house = clone(res.house || {}); this._persons = clone(res.persons); this._lists = clone(res.lists);
+      this._forms.house = clone(res.house || {}); this._persons = clone(res.persons);
       this._render();
     }
     _formFor(id) {
       const d = this._data;
       if (id === 'seasons') { const f = clone(d.seasons); f.priority = f.priority || Object.keys(PRIO); f.events = f.events || {}; return f; }
-      if (id === 'general') { const g = clone(d.general); g.mod_week = g.modules.week; g.mod_lists = g.modules.lists; return g; }
-      if (id === 'lists') return clone(d.lists_settings);
+      if (id === 'general') return clone(d.general);
       if (id === 'points') { const f = clone(d.points); f.ontime_time = (f.awards || {}).ontime_time || '20:00'; f.confetti = (f.awards || {}).confetti !== false;
         f.season_start = (f.levels || {}).season_start || '08-01'; f.level_bonus = (f.levels || {}).bonus !== false; f.coin_show = (f.coin || {}).show !== false; f.coin_letter = (f.coin || {}).letter || ''; const sx = f.stats || {}; f.stats_period = sx.period || 'w'; f.stats_compare = sx.compare !== false; f.stats_practice = sx.practice !== false; return f; }
       return clone(d[id]);
@@ -300,7 +292,6 @@
         else p[ds.pk] = el.value || (ds.pk === 'calendar' ? null : el.value);
         return;
       }
-      if (ds.lk) { const l = this._lists[Number(ds.li)]; if (!l) return; l[ds.lk] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value; }
     }
     async _click(e) {
       const t = e.target;
@@ -341,15 +332,12 @@
       const dp = t.closest('[data-pdel]'); if (dp) { const p = this._persons[Number(dp.dataset.pdel)]; this._dlg = { kind: 'person', i: Number(dp.dataset.pdel), title: p.name }; this._render(); return; }
       if (t.closest('[data-padd]')) { this._persons.push({ id: null, name: '', color: '#4FA3E0', role: 'kid', image: '', calendar: null, aliases: [], school: { calendar: null, times: {}, travel: 0 }, open: true }); this._render(); return; }
       const po = t.closest('[data-popen]'); if (po) { const p = this._persons[Number(po.dataset.popen)]; p.open = !p.open; this._render(); return; }
-      const ls = t.closest('[data-lsave]'); if (ls) { this._saveList(Number(ls.dataset.lsave)); return; }
-      const ld = t.closest('[data-ldel]'); if (ld) { const l = this._lists[Number(ld.dataset.ldel)]; this._dlg = { kind: 'list', i: Number(ld.dataset.ldel), title: l.name }; this._render(); return; }
-      if (t.closest('[data-ladd]')) { this._lists.push({ id: null, name: '', entity: null, icon: 'mdi:cart-outline', max_categories: 10, auto: true, person_todos: false }); this._render(); return; }
-      if (t.closest('[data-yes]') && this._dlg) { const d = this._dlg; this._dlg = null; if (d.kind === 'person') await this._removePerson(d.i); else await this._removeList(d.i); this._render(); return; }
+      if (t.closest('[data-yes]') && this._dlg) { const d = this._dlg; this._dlg = null; if (d.kind === 'person') await this._removePerson(d.i); this._render(); return; }
       if (t.closest('[data-close]') || t.classList.contains('ov')) { this._dlg = null; this._render(); }
     }
     async _saveTab() {
       const id = this._tab; const f = { ...this._forms[id] };
-      if (id === 'general') { f.modules = { week: !!f.mod_week, lists: !!f.mod_lists }; delete f.mod_week; delete f.mod_lists; }
+      if (id === 'general') delete f.modules; // only one module left (week plan): stays as it is
       if (id === 'points') { f.awards = { items: (f.awards || {}).items || {}, ontime_time: f.ontime_time, confetti: !!f.confetti }; delete f.ontime_time; delete f.confetti;
         f.levels = { season_start: f.season_start, bonus: !!f.level_bonus }; delete f.season_start; delete f.level_bonus; f.coin = { show: !!f.coin_show, letter: String(f.coin_letter || '').slice(0, 1) }; delete f.coin_show; delete f.coin_letter; f.stats = { period: f.stats_period, compare: !!f.stats_compare, practice: !!f.stats_practice }; delete f.stats_period; delete f.stats_compare; delete f.stats_practice; }
       if (id === 'vacation' && typeof f.words === 'string') f.words = f.words.split(',').map((x) => x.trim()).filter(Boolean);
@@ -479,12 +467,6 @@
       if (!res) return; p.id = res.person_id; p.open = false; this._flash(res.reload ? this.T.reloading : this.T.saved);
     }
     async _removePerson(i) { const p = this._persons[i]; if (!p.id) { this._persons.splice(i, 1); return; } const res = await this._call('family_planer/settings/person_remove', { person_id: p.id }); if (res) { this._persons.splice(i, 1); this._flash(this.T.reloading); } }
-    async _saveList(i) {
-      const l = this._lists[i];
-      const res = await this._call('family_planer/settings/list', { ...(l.id ? { list_id: l.id } : {}), data: { name: l.name, entity: l.entity, icon: l.icon, max_categories: l.max_categories, auto: l.auto, person_todos: !!l.person_todos } });
-      if (res) { l.id = res.list_id; this._flash(this.T.saved); }
-    }
-    async _removeList(i) { const l = this._lists[i]; if (!l.id) { this._lists.splice(i, 1); return; } const res = await this._call('family_planer/settings/list_remove', { list_id: l.id }); if (res !== null) { this._lists.splice(i, 1); this._flash(this.T.saved); } }
 
     _entities(domain, classes) {
       const st = (this._hass && this._hass.states) || {};
@@ -503,7 +485,7 @@
       const head = `<span class="lt"><b>${esc(L(fd.label, lang))}</b>${fd.desc[lang] ? `<small>${esc(L(fd.desc, lang))}</small>` : ''}</span>`;
       if (fd.type === 'nav') {
         const n = v || { order: [], hidden: [] }; const mods = this._data.general.modules;
-        return `<div class="row col1">${head}<div class="navl">${n.order.map((id, i) => { const off = (id === 'listen' && !mods.lists) || (['planer', 'belohnungen', 'statistik', 'tierchen', 'aemtliplan'].includes(id) && !mods.week);
+        return `<div class="row col1">${head}<div class="navl">${n.order.map((id, i) => { const off = (['planer', 'belohnungen', 'statistik', 'tierchen', 'aemtliplan'].includes(id) && !mods.week);
           return `<div class="nr${off ? ' off' : ''}"><span class="nn">${esc(NAVL[lang][id] || id)}</span><button class="ar" data-navmv="${esc(id)}|-1" ${i ? '' : 'disabled'} aria-label="up">▲</button><button class="ar" data-navmv="${esc(id)}|1" ${i < n.order.length - 1 ? '' : 'disabled'} aria-label="down">▼</button>
             <input type="checkbox" class="sw" data-navtg="${esc(id)}" ${n.hidden.includes(id) ? '' : 'checked'} ${id === 'einstellungen' ? 'disabled' : ''}></div>`; }).join('')}</div></div>`;
       }
@@ -576,18 +558,6 @@
           </div>` : ''}</div>`; }).join('')}
         <button class="addb" data-padd>${esc(T.newPerson)}</button>`;
     }
-    _listsExtra() {
-      const T = this.T; const lbl = (de, en) => (this._lang === 'en' ? en : de);
-      return `<div class="sec2">${lbl('Listen', 'Lists')}</div>${this._lists.map((l, i) => `<div class="lcard">
-          <input class="in" maxlength="40" placeholder="${lbl('Name', 'Name')}" data-lk="name" data-li="${i}" value="${esc(l.name)}">
-          ${this._entSelect(`data-lk="entity" data-li="${i}"`, 'todo', null, l.entity, lbl('To-do-Liste wählen …', 'Choose to-do list …'))}
-          <input class="in" maxlength="70" placeholder="mdi:cart-outline" data-lk="icon" data-li="${i}" value="${esc(l.icon)}">
-          <label class="mini">${lbl('Max. Kategorien', 'Max. categories')} <input class="in n" type="number" min="5" max="20" data-lk="max_categories" data-li="${i}" value="${esc(l.max_categories)}"></label>
-          <label class="mini"><input type="checkbox" class="sw" data-lk="auto" data-li="${i}" ${l.auto ? 'checked' : ''}> ${lbl('Kategorien automatisch pflegen', 'Maintain categories automatically')}</label>
-          <label class="mini" title="${esc(lbl('„Lea Zimmer aufräumen gross“ wird ein To-do für Lea (Grösse am Schluss: klein, mittel, gross). Abhaken geht in beide Richtungen.', '"Lea tidy room large" becomes a to-do for Lea (size at the end: small, medium, large). Ticking off works both ways.'))}"><input type="checkbox" class="sw" data-lk="person_todos" data-li="${i}" ${l.person_todos ? 'checked' : ''}> ${lbl('Namen → To-do der Person', 'Names → to-do of the person')}</label>
-          <span class="acts"><button class="sg del" data-ldel="${i}">${esc(T.del)}</button><button class="sg ok" data-lsave="${i}">${esc(T.save)}</button></span></div>`).join('')}
-        <button class="addb" data-ladd>${esc(T.newList)}</button>`;
-    }
     _render() {
       if (!this.shadowRoot || !this._cfg) return;
       const T = this.T; const lang = this._lang;
@@ -629,8 +599,6 @@
         .blk{display:flex;align-items:center;gap:6px;font-size:12px;color:#888}.blk .in.t{width:110px;height:38px}
         .acts{display:flex;gap:8px;margin-top:14px;align-items:center}
         .addb{height:46px;border-radius:12px;border:1px dashed #4a4a4a;background:transparent;color:#bbb;font:inherit;font-size:14px;cursor:pointer;padding:0 18px;margin-top:4px}
-        .lcard{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;align-items:center;padding:12px;border-radius:12px;background:#232323;border:1px solid #2a2a2a;margin-bottom:8px;max-width:980px}
-        .lcard .mini{display:flex;align-items:center;gap:8px;font-size:13px;color:#aaa}.lcard .acts{margin:0;justify-content:flex-end}
         .lockd{display:flex;flex-direction:column;align-items:center;gap:16px;padding:60px 20px;color:#aaa;text-align:center}.lockd ha-icon{--mdc-icon-size:48px;color:${G}}
         .ov{position:absolute;inset:0;background:rgba(10,10,10,.72);border-radius:16px;display:flex;align-items:center;justify-content:center;z-index:4}
         .dlg{background:#232323;border:1px solid #3a3a3a;border-radius:14px;padding:18px;width:min(420px,92%)}.dh{font-size:16px;font-weight:600;margin-bottom:14px}
@@ -656,7 +624,7 @@
         .vch{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.vch .chip{height:30px;font-size:12px}.vbt{display:flex;gap:6px;flex-wrap:wrap}
         .vrl,.stl{display:flex;flex-direction:column;gap:8px;max-width:980px;margin-bottom:8px}.vr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#232323;border:1px solid #2a2a2a}.vr .lt{flex:1;min-width:200px}
         .str{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:#232323;border:1px solid #2a2a2a}.str ha-icon{color:${G}}.str.bad{border-color:#E06B6B}.str.bad ha-icon{color:#E06B6B}
-        @media (max-width:700px){.row{grid-template-columns:1fr}.lcard{grid-template-columns:1fr}}
+        @media (max-width:700px){.row{grid-template-columns:1fr}}
       </style>`;
       const msg = this._msg ? `<div class="msg${this._err ? ' e' : ''}">${esc(this._msg)}</div>` : '';
       if (!this._data) {
@@ -664,7 +632,6 @@
           ${this._picsView()}${msg}</div>`;
         return;
       }
-      if (window.__fpSetTab) { this._tab = window.__fpSetTab; window.__fpSetTab = null; } // e.g. "Set up a list" on the empty lists page
       const tab = TABS.find((x) => x.id === this._tab) || TABS[0];
       let body = '';
       if (tab.id === 'pics') body = this._picsView();
@@ -676,13 +643,12 @@
       else {
         const f = this._forms[tab.id];
         body = `<div class="rows">${tab.fields.map((fd) => this._field(tab.id, fd, f[fd.k])).join('')}</div><div class="bar"><button class="sg ok" data-savetab>${esc(T.save)}</button></div>`;
-        if (tab.id === 'lists') body += this._listsExtra();
         if (tab.id === 'vacation') body = this._vacReview() + body;
       }
       const d = this._dlg;
       const dlg = d ? `<div class="ov"><div class="dlg"><div class="dh">${esc(T.delAsk.replace('{t}', d.title || ''))}</div><div class="acts"><span class="sp"></span><button class="sg" data-close>${esc(T.cancel)}</button><button class="sg del" data-yes>${esc(T.del)}</button></div></div></div>` : '';
       const mods = this._data.general.modules;
-      const tabs = ORDER.map((id) => TABS.find((x) => x.id === id)).filter((x) => x && !((x.id === 'lists' && !mods.lists) || (['persons', 'chores', 'vacation', 'points', 'pets', 'todos', 'announce', 'seasons', 'sonder'].includes(x.id) && !mods.week)));
+      const tabs = ORDER.map((id) => TABS.find((x) => x.id === id)).filter((x) => x && !((['persons', 'chores', 'vacation', 'points', 'pets', 'todos', 'announce', 'seasons', 'sonder'].includes(x.id) && !mods.week)));
       this.shadowRoot.innerHTML = `${style}<div class="card">
         <div class="top"><h2>${esc(T.title)}</h2>${this._rfBtn()}<button class="tb" data-chpin><ha-icon icon="mdi:form-textbox-password"></ha-icon>${esc(T.pin)}</button><button class="tb" data-lock><ha-icon icon="mdi:lock-outline"></ha-icon>${esc(T.lock)}</button></div>
         <div class="tabs">${tabs.map((x) => `<button class="tab${x.id === tab.id ? ' on' : ''}" data-tabsel="${x.id}"><ha-icon icon="${x.icon}"></ha-icon>${esc(L(x.label, lang))}</button>`).join('')}</div>
@@ -828,7 +794,6 @@
       const t = (x) => { if (!x) return ''; const dt = new Date(x); return isNaN(dt) ? String(x) : `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}. ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`; };
       const name = (k) => { const [kind, id] = k.split(/:(.*)/s);
         if (kind === 'calendar') { const e = ((this._hass && this._hass.states[id]) || { attributes: {} }).attributes.friendly_name; return lbl('Kalender ', 'Calendar ') + (e || id); }
-        if (kind === 'list') return lbl('Liste ', 'List ') + (((s.lists || []).find((l) => l.id === id) || {}).name || id);
         if (kind === 'rollover') return lbl('Tageswechsel', 'Day change');
         return k; };
       const keys = Object.keys(st).sort();

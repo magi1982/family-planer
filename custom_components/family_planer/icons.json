@@ -35,9 +35,6 @@
     "import_legacy": {
       "service": "mdi:database-import"
     },
-    "optimize_lists": {
-      "service": "mdi:auto-fix"
-    },
     "announce": {
       "service": "mdi:account-voice"
     },

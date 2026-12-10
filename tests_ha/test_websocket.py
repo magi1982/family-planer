@@ -108,7 +108,7 @@ async def test_settings_sections(hass: HomeAssistant, loaded: MockConfigEntry, c
     assert isinstance(view, dict)
     res = await client.ok("settings/save", token=token, section="general", data={"language": "en"})
     assert res["reload"] in (True, False)
-    for section in ("vacation", "points", "lists_settings", "todos", "seasons", "sonder", "pets", "screen", "house"):
+    for section in ("vacation", "points", "todos", "seasons", "sonder", "pets", "screen", "house"):
         await client.ok("settings/save", token=token, section=section, data={})
     await hass.async_block_till_done()
 
@@ -188,20 +188,13 @@ async def test_rewards_and_points(hass: HomeAssistant, loaded: MockConfigEntry, 
     await client.ok("reward/remove", token=token, reward_id=rid)
 
 
-async def test_lists(hass: HomeAssistant, loaded: MockConfigEntry, client: Client, token: str) -> None:
-    hass.states.async_set("todo.einkauf", "0")
-    assert await client.err("settings/list", token=token, data={"name": "Einkauf"}) == "invalid_list"
-    assert await client.err("settings/list", token=token, list_id="nope",
-                            data={"name": "Einkauf", "entity": "todo.einkauf"}) == "not_found"
-    lid = (await client.ok("settings/list", token=token, data={"name": "Einkauf", "entity": "todo.einkauf"}))["list_id"]
-    assert await client.err("list/refresh", token=token, list_id="nope", ai=False) == "not_found"
-    assert await client.err("list/categories", token=token, list_id="nope", categories=[]) == "not_found"
-    assert await client.err("list/assign", token=token, list_id="nope", item="Milch", category_id="x") == "not_found"
-    await client.ok("list/categories", token=token, list_id=lid, categories=[{"name": "Milchprodukte"}])
-    await client.ok("list/refresh", token=token, list_id=lid, ai=False)
-    assert "started" in await client.ok("list/refresh", token=token, list_id=lid, background=True)
-    await client.ok("settings/list_remove", token=token, list_id=lid)
-    await hass.async_block_till_done()
+async def test_list_commands_are_gone(hass: HomeAssistant, loaded: MockConfigEntry, client: Client, token: str) -> None:
+    """The smart lists moved to the integration Family Lists (0.25.0): their commands no longer exist."""
+    for cmd in ("list/refresh", "list/categories", "list/assign", "settings/list", "settings/list_remove"):
+        assert await client.err(cmd, token=token, list_id="x") == "unknown_command"
+    assert await client.err("settings/save", token=token, section="lists_settings", data={}) == "invalid_format"
+    view = await client.ok("settings/get", token=token)
+    assert "lists" not in view and "lists_settings" not in view and view["general"]["modules"] == {"week": True}
 
 
 async def test_sonder(hass: HomeAssistant, loaded: MockConfigEntry, client: Client, token: str) -> None:
@@ -264,14 +257,11 @@ def test_token_store_is_bounded() -> None:
 
 NOT_FOUND = [
     ("chore/save", {"title": "x"}), ("chore/delete", {"chore_id": "x"}), ("person/update", {"person_id": "x"}),
-    ("person/upload_image", {"person_id": "x", "data": "x"}), ("list/refresh", {"list_id": "x"}),
-    ("list/categories", {"list_id": "x", "categories": []}), ("list/assign", {"list_id": "x", "item": "y", "category_id": "z"}),
-    ("pet", {"person_id": "x", "action": "spin"}), ("reward/redeem", {"person_id": "x", "reward_id": "y"}),
+    ("person/upload_image", {"person_id": "x", "data": "x"}), ("pet", {"person_id": "x", "action": "spin"}), ("reward/redeem", {"person_id": "x", "reward_id": "y"}),
     ("reward/decide", {"request_id": "x", "approve": True}), ("points/adjust", {"person_id": "x", "points": 1}),
     ("announce/test", {}), ("pin/change", {"old": "1", "new": "2"}),
     ("settings/save", {"token": "x", "section": "general", "data": {}}),
     ("settings/person", {"token": "x", "data": {}}), ("settings/person_remove", {"token": "x", "person_id": "x"}),
-    ("settings/list", {"token": "x", "data": {}}), ("settings/list_remove", {"token": "x", "list_id": "x"}),
     ("reward/save", {"token": "x", "data": {}}), ("reward/remove", {"token": "x", "reward_id": "x"}),
     ("theme/set", {}), ("todo/save", {"person_id": "x", "title": "y"}), ("todo/delete", {"todo_id": "x"}),
     ("vacation/decide", {"key": "0123456789abcdef", "decision": None}), ("person/order", {"order": []}),
@@ -288,7 +278,7 @@ async def test_every_command_without_planner(client: Client, cmd: str, data: dic
 
 
 PIN_COMMANDS = [c for c in NOT_FOUND if "token" in c[1] or c[0] in (
-    "chore/save", "chore/delete", "list/refresh", "list/categories", "list/assign", "theme/set", "todo/delete",
+    "chore/save", "chore/delete", "theme/set", "todo/delete",
     "vacation/decide", "person/order")]
 
 

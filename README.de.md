@@ -14,7 +14,7 @@
 
 Der Familienplaner fürs Wandtablet: **Ämtli** mit Punkten und echten Belohnungen, **Termine und Stundenplan**
 jeder Person auf einen Blick, **Ferien**, die Ämtli automatisch pausieren, **Ansagen** über Alexa sobald jemand
-heimkommt – und **Einkaufs- und To-do-Listen, die sich selbst sortieren**. Oben zeigt ein **lebendiger Kopfbereich**
+heimkommt – und To-dos direkt aus euren **geteilten To-do-Listen**. Oben zeigt ein **lebendiger Kopfbereich**
 euer Haus im echten Wetter und zur echten Tageszeit, durch die Jahreszeiten, Schweizer Bräuche und besondere Tage.
 Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 
@@ -33,7 +33,7 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 <!-- magi-glance:start -->
 ### Auf einen Blick
 
-- **Was es macht:** Family Planer ist eine Home-Assistant-Integration für das Familienleben: Ämtli mit fairen Punkten und echten Belohnungen, Familienkalender, Stundenplan, Ferien, Durchsagen und Einkaufslisten in einer Ansicht für das Wand-Tablet.
+- **Was es macht:** Family Planer ist eine Home-Assistant-Integration für das Familienleben: Ämtli mit fairen Punkten und echten Belohnungen, Familienkalender, Stundenplan, Ferien, Durchsagen und To-dos in einer Ansicht für das Wand-Tablet.
 - **Für wen:** Familien mit Home Assistant, die einen gemeinsamen Plan auf Tablet oder Handy wollen – für Eltern und Kinder.
 - **Was es ersetzt:** Eine lokale Alternative zu Familien-Apps in der Cloud und zu Ämtli-Plänen auf Papier. Alle Daten bleiben in Home Assistant.
 <!-- magi-glance:end -->
@@ -69,7 +69,7 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
   - [To-dos ohne Datum](#to-dos-ohne-datum)
   - [Ansagen bei Bewegung](#ansagen-bei-bewegung)
   - [Bilder: Avatare oder eigenes Foto](#bilder-avatare-oder-eigenes-foto)
-- [Modul Smarte Listen](#modul-smarte-listen)
+- [Einkaufslisten → Family Lists](#einkaufslisten--family-lists)
 - [Designs](#designs)
 - [Saisons & Wetter](#saisons--wetter)
 - [Sonderämtli für Freiwillige](#sonderämtli-für-freiwillige)
@@ -95,12 +95,12 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 
 | | |
 |---|---|
-| **Module** | *Wochenplan* (Ämtli, Termine, Schule, Ferien, Punkte, Belohnungen, Ansagen) und *Smarte Listen* – einzeln ein- und ausschaltbar, weitere Module folgen |
-| **Bedienung** | Eigener Eintrag in der Seitenleiste mit Navigation *Planer · Listen · Ämtliplan · Belohnungen · Einstellungen*; optional als Karten in eigenen Dashboards; Vollbild per Doppeltippen |
+| **Module** | *Wochenplan* (Ämtli, Termine, Schule, Ferien, Punkte, Belohnungen, Ansagen). Die *Smarten Listen* sind seit 0.25.0 in der eigenen Integration [Family Lists](https://github.com/magi1982/ha-family-lists) |
+| **Bedienung** | Eigener Eintrag in der Seitenleiste mit Navigation *Planer · Ämtliplan · Belohnungen · Statistik · Tierchen · Einstellungen*; optional als Karten in eigenen Dashboards; Vollbild per Doppeltippen |
 | **Einrichtung** | Direkt im Planer (*Einstellungen*, mit Eltern-PIN) oder über *Einstellungen → Geräte & Dienste* – kein YAML |
 | **Sprachen** | Deutsch und Englisch – automatisch wie Home Assistant oder für den Planer fest auf Deutsch bzw. Englisch (z. B. Home Assistant auf Englisch, Planer auf Deutsch) |
 | **Designs** | Standard (Home Assistant), Hell, Dunkel, Regenbogen, Weltall – je als Standard, Transparent oder Glas |
-| **Abhängigkeiten** | Keine. Kalender, Listen, Lautsprecher und KI sind optional – es funktioniert jede passende Entität |
+| **Abhängigkeiten** | Keine. Kalender, To-do-Listen und Lautsprecher sind optional – es funktioniert jede passende Entität |
 | **Voraussetzung** | Home Assistant 2026.3 oder neuer |
 
 ---
@@ -253,7 +253,7 @@ Ein vierter Knopf, **Statistik**, zeigt, was die Familie geschafft hat – so ei
 ### Eltern-PIN
 
 - **Start-PIN `123456`** – sie muss **beim ersten Gebrauch geändert werden** (aktuelle PIN, neue PIN, wiederholen). Bis dahin lassen sich Belohnungen und Einstellungen nicht ändern, und Home Assistant zeigt einen Reparaturhinweis.
-- **Was die PIN braucht**: jede Änderung – Ämtli und Ämtliplan, besondere Ämtli, To-dos (anlegen/löschen), Personen (Name, Farbe, Kalender, Rolle, Reihenfolge), Listen, Belohnungen, das Design, Ferien-Entscheide und die Einstellungs-Seite. Ebenso Freigaben und Punkte geben (Admins dürfen diese beiden auch ohne PIN).
+- **Was die PIN braucht**: jede Änderung – Ämtli und Ämtliplan, besondere Ämtli, To-dos (anlegen/löschen), Personen (Name, Farbe, Kalender, Rolle, Reihenfolge), Belohnungen, das Design, Ferien-Entscheide und die Einstellungs-Seite. Ebenso Freigaben und Punkte geben (Admins dürfen diese beiden auch ohne PIN).
 - **Was ohne PIN geht**: Ämtli und To-dos abhaken, Belohnungen einlösen und **Bilder ändern** (Figur, Frisur, Hautfarbe, Extras, Verkleidung) – jeder darf jedes Bild ändern.
 - 4–8 Ziffern, nie wieder `123456`; nach 5 Fehlversuchen 5 Minuten gesperrt; gespeichert nur als PBKDF2-Hash.
 - Nach einmaliger Eingabe bleibt der Planer **10 Minuten** entsperrt (verlängert sich beim Arbeiten, *Sperren* beendet es sofort). Die PIN selbst wird nie im Browser gespeichert.
@@ -261,7 +261,7 @@ Ein vierter Knopf, **Statistik**, zeigt, was die Familie geschafft hat – so ei
 
 ### To-dos ohne Datum
 
-Im Planer stehen pro Person höchstens die **4 ältesten** offenen To-dos (einstellbar), „+2 weitere“ klappt den Rest auf; unter jedem To-do steht, seit wann es offen ist. **To-dos aus einer geteilten Liste** (z. B. der Alexa-To-do-Liste): die Liste unter *Einstellungen → To-dos → To-do-Listen mit Namen* wählen (oder bei einer smarten Liste *Namen → To-do der Person* einschalten). Ein Eintrag mit Name oder Spitzname („Lea Zimmer aufräumen gross“) wird ein To-do dieser Person; *klein / mittel / gross* am Schluss bestimmt Grösse und Punkte, mehrere Namen am Anfang ergeben je ein To-do („Lea und Mia Tisch decken“); ein Name weiter hinten bleibt Teil des Titels („Lea Kalender für Mia“ → nur Lea); ohne Namen am Anfang zählt der erste Name im Text; und Abhaken geht in beide Richtungen.
+Im Planer stehen pro Person höchstens die **4 ältesten** offenen To-dos (einstellbar), „+2 weitere“ klappt den Rest auf; unter jedem To-do steht, seit wann es offen ist. **To-dos aus einer geteilten Liste** (z. B. der Alexa-To-do-Liste): die Liste unter *Einstellungen → To-dos → To-do-Listen mit Namen* wählen. Ein Eintrag mit Name oder Spitzname („Lea Zimmer aufräumen gross“) wird ein To-do dieser Person; *klein / mittel / gross* am Schluss bestimmt Grösse und Punkte, mehrere Namen am Anfang ergeben je ein To-do („Lea und Mia Tisch decken“); ein Name weiter hinten bleibt Teil des Titels („Lea Kalender für Mia“ → nur Lea); ohne Namen am Anfang zählt der erste Name im Text; und Abhaken geht in beide Richtungen.
 
 ![To-dos](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/todos.png)
 
@@ -318,19 +318,16 @@ data:
 
 ---
 
-## Modul Smarte Listen
+## Einkaufslisten → Family Lists
 
-![Listen](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/lists.png)
+Seit **0.25.0** gehören die Einkaufs- und To-do-Listen mit selbst sortierenden Kategorien nicht mehr zum Family Planer. Sie sind in der eigenen Integration **[Family Lists](https://github.com/magi1982/ha-family-lists)** (HACS), die zusätzlich eine sichere Webseite zum Abhaken unterwegs bietet.
 
-- **Beliebig viele Listen**, jede auf einer beliebigen To-do-Entität: Alexa, AnyList, Bring!, Todoist, Google Tasks, HA-Einkaufsliste … z. B. *Einkaufen Lebensmittel*, *Einkaufen Hornbach*, *Todos*.
-- **Kategorien pro Liste, die sich selbst pflegen**:
-  - neue Einträge werden **sofort** einsortiert – über eine eingebaute Wissensliste (Deutsch/Englisch, Lebensmittel, Drogerie, Haushalt, Tierbedarf, Werkzeug, Schrauben, Farbe, Garten, Elektro, Sanitär, Büro …),
-  - **täglich** zur eingestellten Uhrzeit wird alles, was noch unter *Sonstiges* liegt, neu geordnet – optional mit einer **KI-Aufgabe** (OpenAI, Google, Ollama …),
-  - **nie mehr als 5–20 Kategorien** (pro Liste wählbar); selten genutzte werden unter *Sonstiges* zusammengefasst.
-- Eintrag **einmal verschieben – die Liste merkt es sich**.
-- **Noch keine Liste?** Die Seite zeigt eine kurze Erklärung und einen Knopf **Liste einrichten**, der direkt *Einstellungen → Listen* öffnet.
-- Kategorien auf der Karte **umbenennen, sortieren, hinzufügen, löschen**.
-- Hinzufügen-Feld, abhaken, erledigte ein-/ausblenden und löschen. Mengenangaben („2x Milch“, „Mehl 1 kg“) werden beim Einordnen ignoriert.
+**Was beim Update passiert**
+- Die alten Listen-Einstellungen (Listen, Kategorien, tägliche Optimierung, KI-Aufgabe) werden automatisch entfernt.
+- Eine Liste mit eingeschaltetem *Namen → To-do der Person* macht das weiterhin: Sie wird unter *Einstellungen → To-dos → To-do-Listen mit Namen* eingetragen.
+- Die Seite *Listen* verschwindet aus der Navigation; eine Karte mit `view: lists` zeigt einen Hinweis und kann durch die Karte von Family Lists ersetzt werden.
+- Die Aktion `family_planer.optimize_lists` gibt es nicht mehr – bitte aus Automationen entfernen.
+- Home Assistant zeigt einmal einen Reparatur-Hinweis, den du schliessen kannst.
 
 ---
 
@@ -444,9 +441,9 @@ Jede Person in der Familie kann kleine Tierchen aufziehen, die mit den Ämtli wa
 
 Alles, was die Home-Assistant-Dialoge bieten, auf einer übersichtlichen Seite – auch am Tablet: **Einstellungen** in der Navigation.
 - Geschützt mit der **Eltern-PIN** (immer, auch für Admins).
-- **Ohne PIN** zeigt die Seite nur die **Bilder** (Avatar-Baukasten und Foto hochladen). **„Eltern-PIN“** oben rechts öffnet alle Register: *Bilder*, *Allgemein* (Module, Sprache, Design und Stil, Reihenfolge der Navigation, Vollbild, Seitenleiste, Tageswechsel …), *Personen* (Reihenfolge, Rolle Kind/Erwachsen, Farbe, Kalender, Spitznamen, Schulkalender, Blöcke pro Wochentag, Schulweg), ***Ämtli*** (der ganze Ämtliplan – **„+ Besonderes Ämtli“** und **„+ To-do“** öffnen ein Formular im Popup; die eigene Ämtliplan-Seite ist standardmässig ausgeblendet), *Punkte* (inkl. jeder Auszeichnung mit ein/aus und Grösse, Pünktlich-Zeit, Konfetti, Taler, Statistik), *To-dos*, *Listen*, *Ferien* (Ferien-Check), *Ansagen*, ***Status*** (letzter erfolgreicher Abgleich und letzter Fehler pro Kalender, Liste und Tageswechsel; Quellen ohne Meldung seit 30 Tagen verschwinden).
+- **Ohne PIN** zeigt die Seite nur die **Bilder** (Avatar-Baukasten und Foto hochladen). **„Eltern-PIN“** oben rechts öffnet alle Register: *Bilder*, *Allgemein* (Module, Sprache, Design und Stil, Reihenfolge der Navigation, Vollbild, Seitenleiste, Tageswechsel …), *Personen* (Reihenfolge, Rolle Kind/Erwachsen, Farbe, Kalender, Spitznamen, Schulkalender, Blöcke pro Wochentag, Schulweg), ***Ämtli*** (der ganze Ämtliplan – **„+ Besonderes Ämtli“** und **„+ To-do“** öffnen ein Formular im Popup; die eigene Ämtliplan-Seite ist standardmässig ausgeblendet), *Punkte* (inkl. jeder Auszeichnung mit ein/aus und Grösse, Pünktlich-Zeit, Konfetti, Taler, Statistik), *To-dos*, *Ferien* (Ferien-Check), *Ansagen*, ***Status*** (letzter erfolgreicher Abgleich und letzter Fehler pro Kalender, Liste und Tageswechsel; Quellen ohne Meldung seit 30 Tagen verschwinden).
 - Jedes Feld mit kurzer Beschreibung; ungültige Eingaben werden mit klarer Meldung abgelehnt (z. B. Ansagen ohne Lautsprecher).
-- Änderungen, die neue Zeitpläne brauchen (Tageswechsel, Module, Listen, Ansagen), laden die Integration automatisch neu; der Planer verbindet sich selbst wieder.
+- Änderungen, die neue Zeitpläne brauchen (Tageswechsel, To-do-Listen mit Namen, Ansagen), laden die Integration automatisch neu; der Planer verbindet sich selbst wieder.
 - Die Dialoge unter *Einstellungen → Geräte & Dienste → Family Planer → Konfigurieren* bleiben verfügbar.
 - **Haus-Baukasten** (*Einstellungen → Haus*, Eltern-PIN): Das Haus in der Kopfzeile selbst zusammenstellen. Zuerst eines von zehn fertigen Häusern als Bild antippen (Giebelhaus von heute, Bungalow, Chalet, Modern mit Flachdach, Stadthaus, Landhaus, Pultdach-Haus, Märchenhaus, Bogenhaus, Schwedenhaus hoch), dann jeden Teil einzeln ändern: Dachform (Satteldach, Krüppelwalm, Walmdach, Zeltdach, Mansarde mit Gauben, Pultdach, Flachdach, Tonnendach), 1–3 Stockwerke, Breite (schmal, normal, breit), Kamin, Wand- und Dachfarbe, Fassade, Fenster, Fensterläden, je ein Anbau links und rechts (Garage, Carport, Gartenhaus, Wintergarten, Turm, Velounterstand, Pergola) und was vor dem Haus ist (Pool, runder Pool, Jacuzzi, Planschbecken oder Terrasse). Ohne Pool erscheint ein Gartenteich. Die Tierchen laufen, landen und schwimmen passend zum gewählten Haus; Tipp-Geschichten mit Pool oder Garage spielen nur, wenn es sie gibt, und Geschichten, die auf Dach und Kamin von heute gezeichnet sind (Drache, Wasserrutsche, Gespenster, Lichterhaus, Dachparty, Neon), nur beim Giebelhaus von heute. „Zurück zum Standard-Haus“ stellt das heutige Haus exakt wieder her.
 
@@ -486,12 +483,6 @@ Alles Weitere direkt im Planer unter **Einstellungen** (Eltern-PIN) oder unter *
 Beschreibung. Die Ämtli selbst werden direkt in der Ansicht **Ämtliplan** bearbeitet (auch am Tablet).
 
 ### Alle Einstellungen
-
-**Module ein-/ausschalten**
-
-| Einstellung | Standard | Bedeutung |
-|---|---|---|
-| Aktive Module | beide | *Wochenplan* und *Smarte Listen* einzeln ein-/ausschalten |
 
 **Design, Sprache & Seitenleiste**
 
@@ -609,22 +600,6 @@ Beschreibung. Die Ämtli selbst werden direkt in der Ansicht **Ämtliplan** bear
 | To-dos: Standard-Grösse | Klein | *Ohne Punkte · Klein (⅓) · Mittel (⅔) · Gross (ganzer Tag)*; eine andere Grösse beim Anlegen braucht die Eltern-PIN |
 | To-dos: erledigte anzeigen für | 1 Tag | 0 = bis zum nächsten Tageswechsel |
 
-**Smarte Listen → Liste hinzufügen / bearbeiten / entfernen**
-
-| Einstellung | Standard | Bedeutung |
-|---|---|---|
-| Name, To-do-Liste, Icon | – | jede `todo.*`-Entität |
-| Höchstens so viele Kategorien | 10 | 5–20 |
-| Kategorien automatisch pflegen | ein | sofort einsortieren und täglich optimieren |
-
-**Smarte Listen → Einstellungen**
-
-| Einstellung | Standard | Bedeutung |
-|---|---|---|
-| Tägliche Optimierung um | 03:00 | |
-| KI-Aufgabe | – | optional, ordnet auch Unbekanntes ein |
-| Ungenutzte Kategorie ersetzen nach | 30 Tage | macht Platz, wenn die Liste voll ist |
-
 ---
 
 ## Ansichten & Bedienung
@@ -641,8 +616,6 @@ Die Navigation ist auf allen Seiten oben in der Mitte an derselben Stelle.
 - Filter **Alles · Ämtli · Termine · Stundenplan**.
 - Ämtli direkt antippen zum Abhaken; Fristen („bis Sa“, „heute fällig“) sichtbar.
 - Person antippen: Zuverlässigkeit, Serie, Auszeichnungen und wie man sie bekommt.
-
-**Listen** – Tabs pro Liste, Hinzufügen-Feld, Kategorien als Kacheln, *Kategorien* und *Optimieren* (läuft im Hintergrund: ein kleines Ladezeichen zeigt, dass gearbeitet wird, die Seite bleibt bedienbar und das Ergebnis erscheint, sobald es fertig ist).
 
 **Ämtliplan** – Wochenübersicht, Ämtli nach Wochentag, **besondere Ämtli** und **To-dos** darunter; *+ Besonderes Ämtli* und *+ To-do* oben öffnen ein Popup.
 
@@ -726,7 +699,6 @@ Wenn eine Zeile unklar ist, wird nichts gespeichert und die Fehlermeldung nennt 
 | `family_planer.announce` | Ansage sofort auslösen (ohne Zeitfenster/Pause), gibt den Text zurück |
 | `family_planer.queue_announcement` | Einmalige Meldung für die nächste Bewegung vormerken |
 | `family_planer.clear_announcement` | Vorgemerkte Meldung per Schlüssel löschen |
-| `family_planer.optimize_lists` | Alle Smarten Listen jetzt neu sortieren (optional mit KI) |
 | `family_planer.import_legacy` | Daten aus dem To-do-Listen-Prototyp übernehmen |
 
 Beispiel-Automation: Bonuspunkte, wenn die Waschmaschine ausgeräumt wurde.
@@ -749,9 +721,9 @@ Nicht nötig – aber möglich. Die Karten werden automatisch geladen.
 type: vertical-stack
 cards:
   - type: custom:family-planer-nav-card
-    paths: { planer: planer, listen: einkauf, belohnungen: belohnungen, statistik: statistik, einstellungen: einstellungen }
+    paths: { planer: planer, belohnungen: belohnungen, statistik: statistik, einstellungen: einstellungen }
   - type: custom:family-planer-card
-    view: week        # week | plan | lists | rewards | stats | settings
+    view: week        # week | plan | rewards | stats | pets | settings
     theme: space      # optional: ha | light | dark | rainbow | space
     style: glass      # optional: standard | transparent | glass
     language: de      # optional, sonst Einstellung der Integration bzw. HA-Sprache
@@ -763,7 +735,7 @@ Für ein Vollbild-Tablet empfiehlt sich eine Panel-Ansicht pro Seite (Pfade wie 
 
 ## Sicherheit & Datenschutz
 
-- Alles bleibt **lokal** in deinem Home Assistant; keine Cloud, kein Tracking. Externe Dienste nur, wenn du sie selbst wählst (Kalender, Listen, KI).
+- Alles bleibt **lokal** in deinem Home Assistant; keine Cloud, kein Tracking. Externe Dienste nur, wenn du sie selbst wählst (Kalender, To-do-Listen).
 - Eingaben werden serverseitig geprüft (Farben, Bilder, Icons, Texte, Längen), Ausgaben im Browser maskiert.
 - Eltern-PIN mit PBKDF2 gespeichert (Prüfung ausserhalb der Ereignisschleife), Start-PIN muss geändert werden, Sperre nach 5 Fehlversuchen; Entsperren über zufällige 10-Minuten-Tokens des Servers – die PIN bleibt nie im Browser. Optional dürfen nur Admins den Plan ändern.
 - Fotos haben lange Zufallsnamen; Diagnose-Downloads enthalten keine Namen, Fotos oder Listeninhalte.
@@ -795,16 +767,15 @@ data:
 - Alles läuft in Home Assistant. Nichts geht ins Internet.
 - Der Planer reagiert auf Änderungen (Push). Er fragt nicht regelmässig ab.
 - Kalender werden beim Tageswechsel, nach einem Ferien-Entscheid und alle 30 Minuten gelesen (Einstellung *Ferien*).
-- Listen werden gelesen, wenn sich die To-do-Entität ändert. Der Knopf *Aktualisieren* liest alle Kalender und Listen neu.
+- To-do-Listen mit Namen werden gelesen, wenn sich die To-do-Entität ändert. Der Knopf *Aktualisieren* liest alle Kalender und diese Listen neu.
 
 ### Anwendungsfälle
-- Ein Wandtablet in der Küche: Ämtli, Termine und Listen der ganzen Familie für heute.
+- Ein Wandtablet in der Küche: Ämtli, Termine und To-dos der ganzen Familie für heute.
 - Kinder haken Ämtli ab und sammeln Münzen für echte Belohnungen. Eltern geben sie mit dem PIN frei.
 - Eine Automation trägt über die Admin-Listen oder die Dienste ein Ämtli oder ein To-do ein.
 
 ### Bekannte Grenzen
 - Der Planer braucht das Home-Assistant-Frontend. Am besten geht ein Tablet oder Handy mit der Companion-App.
-- KI-Sortierung der Listen braucht eine *KI-Aufgabe*-Entität. Ohne sie sortiert der Planer nur nach Stichwörtern.
 - Ferien werden über Wörter im Termintitel erkannt (zum Beispiel „Ferien“). Andere Titel werden nicht erkannt.
 - Fotos liegen in `config/family_planer/`. Sie sind ohne Login erreichbar, aber mit nicht erratbaren Namen.
 
@@ -855,7 +826,7 @@ Fehler und Wünsche: [Issues](https://github.com/magi1982/ha-family-planer/issue
 | Geräte | Jeder Browser oder die Companion-App. Am besten auf einem Wand-Tablet oder Handy. |
 | Kalender und Listen | Jede `calendar.*`- und `todo.*`-Entität (zum Beispiel Microsoft 365, Google, CalDAV, lokaler Kalender). |
 | Sprachen | Deutsch und Englisch. |
-| Grenzen | Ferien werden über Wörter im Termintitel erkannt. KI-Sortierung braucht eine *AI-Task*-Entität. |
+| Grenzen | Ferien werden über Wörter im Termintitel erkannt. |
 
 ## Häufige Fragen
 

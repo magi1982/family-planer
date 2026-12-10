@@ -14,7 +14,7 @@
 
 The family planner for your wall tablet: **chores** with points and real rewards, everyone's **events and school
 timetable** at a glance, **holidays** that pause chores automatically, **spoken reminders** as soon as someone comes
-home – and **shopping and to-do lists that sort themselves**. On top, a **living header** shows your house in the real
+home – and to-dos straight from your **shared to-do lists**. On top, a **living header** shows your house in the real
 weather and time of day, through the seasons, Swiss customs and special days. Everything is set up in the UI, **no YAML**.
 
 <p align="center">
@@ -32,7 +32,7 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 <!-- magi-glance:start -->
 ### At a glance
 
-- **What it does:** Family Planer is a Home Assistant integration for family life: chores with fair points and real rewards, the family calendar, school timetable, holidays, announcements and shopping lists on one wall-tablet view.
+- **What it does:** Family Planer is a Home Assistant integration for family life: chores with fair points and real rewards, the family calendar, school timetable, holidays, announcements and to-dos on one wall-tablet view.
 - **Who it is for:** Families who use Home Assistant and want one shared plan on a tablet or phone – for parents and children.
 - **What it replaces:** A local alternative to cloud family-organiser apps and paper chore charts. All data stays in Home Assistant.
 <!-- magi-glance:end -->
@@ -68,7 +68,7 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
   - [To-dos without a date](#to-dos-without-a-date)
   - [Announcements on motion](#announcements-on-motion)
   - [Pictures: avatars or your own photo](#pictures-avatars-or-your-own-photo)
-- [Smart lists module](#smart-lists-module)
+- [Shopping lists → Family Lists](#shopping-lists--family-lists)
 - [Designs](#designs)
 - [Seasons & weather](#seasons--weather)
 - [Special chores for volunteers](#special-chores-for-volunteers)
@@ -94,12 +94,12 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 
 | | |
 |---|---|
-| **Modules** | *Week plan* (chores, events, school, holidays, points, rewards, announcements) and *Smart lists* – each can be switched on or off, more modules to come |
-| **Usage** | Own sidebar entry with navigation *Planner · Lists · Chore plan · Rewards · Settings*; optionally as cards in your own dashboards; fullscreen on double tap |
+| **Modules** | *Week plan* (chores, events, school, holidays, points, rewards, announcements). The *Smart lists* moved to the separate integration [Family Lists](https://github.com/magi1982/ha-family-lists) in 0.25.0 |
+| **Usage** | Own sidebar entry with navigation *Planner · Chore plan · Rewards · Statistics · Pets · Settings*; optionally as cards in your own dashboards; fullscreen on double tap |
 | **Setup** | Directly in the planner (*Settings*, protected by the parent PIN) or via *Settings → Devices & services* – no YAML |
 | **Languages** | English and German – automatically like Home Assistant, or fixed to German or English for the planner (e.g. Home Assistant in English, planner in German) |
 | **Designs** | Standard (Home Assistant), Light, Dark, Rainbow, Space – each as Standard, Transparent or Glass |
-| **Dependencies** | None. Calendars, lists, speakers and AI are optional – any matching entity works |
+| **Dependencies** | None. Calendars, to-do lists and speakers are optional – any matching entity works |
 | **Requirement** | Home Assistant 2026.3 or newer |
 
 ---
@@ -252,7 +252,7 @@ A fourth button, **Statistics**, shows what the family has done – simple enoug
 ### Parent PIN
 
 - **Start PIN `123456`** – it must be **changed on first use** (current PIN, new PIN, repeat). Until then, rewards and settings cannot be changed, and Home Assistant shows a repair notice.
-- **What needs the PIN**: every change – chores and the chore plan, special chores, to-dos (add/delete), persons (name, colour, calendar, role, order), lists, rewards, the design, holiday decisions and the settings page. Approving rewards and giving points as well (admins may do these two without it).
+- **What needs the PIN**: every change – chores and the chore plan, special chores, to-dos (add/delete), persons (name, colour, calendar, role, order), rewards, the design, holiday decisions and the settings page. Approving rewards and giving points as well (admins may do these two without it).
 - **What does not**: ticking off chores and to-dos, redeeming rewards, and **changing a picture** (figure, hair, skin tone, extras, costume) – anyone may change any picture.
 - 4–8 digits, never `123456` again; locked for 5 minutes after 5 wrong attempts; stored only as a PBKDF2 hash.
 - After entering it once, the planner stays unlocked for **10 minutes** (refreshed while you work, *Lock* ends it immediately). The PIN itself is never stored in the browser.
@@ -260,7 +260,7 @@ A fourth button, **Statistics**, shows what the family has done – simple enoug
 
 ### To-dos without a date
 
-At most the **4 oldest** open to-dos per person are shown in the planner (adjustable), *+2 more* expands the rest; below each to-do it says how long it has been open. **To-dos from a shared list** (e.g. the Alexa to-do list): choose the list under *Settings → To-dos → To-do lists with names* (or switch on *Names → to-do of the person* for a smart list). An item with a name or nickname (*"Lea tidy room large"*) becomes a to-do of that person; a trailing *klein / mittel / gross* (small / medium / large) sets the size and the points, several names at the start give one to-do each (*"Lea and Mia set the table"*); a name further on stays part of the title (*"Lea calendar for Mia"* → only Lea); without a name at the start the first name counts; and ticking off works both ways.
+At most the **4 oldest** open to-dos per person are shown in the planner (adjustable), *+2 more* expands the rest; below each to-do it says how long it has been open. **To-dos from a shared list** (e.g. the Alexa to-do list): choose the list under *Settings → To-dos → To-do lists with names* An item with a name or nickname (*"Lea tidy room large"*) becomes a to-do of that person; a trailing *klein / mittel / gross* (small / medium / large) sets the size and the points, several names at the start give one to-do each (*"Lea and Mia set the table"*); a name further on stays part of the title (*"Lea calendar for Mia"* → only Lea); without a name at the start the first name counts; and ticking off works both ways.
 
 ![To-dos](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/todos.png)
 
@@ -317,19 +317,16 @@ data:
 
 ---
 
-## Smart lists module
+## Shopping lists → Family Lists
 
-![Lists](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/lists.png)
+Since **0.25.0** the shopping and to-do lists with self-sorting categories are no longer part of Family Planer. They live in the separate integration **[Family Lists](https://github.com/magi1982/ha-family-lists)** (HACS), which also offers a secure web page to tick off items on the go.
 
-- **Any number of lists**, each on any to-do entity: Alexa, AnyList, Bring!, Todoist, Google Tasks, HA shopping list … e.g. *Groceries*, *DIY store*, *To-dos*.
-- **Self-maintaining categories per list**:
-  - new items are sorted **immediately** – using a built-in knowledge list (English/German: groceries, drugstore, household, pet supplies, tools, screws, paint, garden, electrical, plumbing, office …),
-  - **daily** at the configured time, everything still under *Other* is reorganised – optionally with an **AI task** (OpenAI, Google, Ollama …),
-  - **never more than 5–20 categories** (selectable per list); rarely used ones are merged into *Other*.
-- **Move an item once – the list remembers it**.
-- **No list yet?** The page shows a short explanation and a **Set up a list** button that opens *Settings → Lists* directly.
-- **Rename, sort, add and delete** categories on the card.
-- Add field, tick off, show/hide and delete completed items. Quantities ("2x milk", "flour 1 kg") are ignored when sorting.
+**What happens on update**
+- The old list settings (lists, categories, daily optimisation, AI task) are removed automatically.
+- A list that had *Names → to-do of the person* switched on keeps doing that: it is added to *Settings → To-dos → To-do lists with names*.
+- The *Lists* page disappears from the navigation; a card with `view: lists` shows a hint and can be replaced with the Family Lists card.
+- The action `family_planer.optimize_lists` is gone – remove it from your automations.
+- Home Assistant shows a one-time repair notice that you can dismiss.
 
 ---
 
@@ -442,9 +439,9 @@ Every family member can raise little pets that grow with the chores – like a s
 
 Everything that the Home Assistant dialogs offer, in one clear page – also on the tablet: **Settings** in the navigation.
 - Protected by the **parent PIN** (always, also for admins).
-- **Without the PIN** the page shows only the **pictures** (avatar builder and photo upload). **"Parent PIN"** at the top right opens every tab: *Pictures*, *General* (modules, language, design and style, navigation order, fullscreen, sidebar, day change, …), *People* (order, role child/adult, colour, calendar, nicknames, school calendar, blocks per weekday, travel time), ***Chores*** (the complete chore plan – **"+ Special chore"** and **"+ To-do"** open a form in a popup; the separate chore-plan page is hidden by default), *Points* (incl. every award with on/off and size, on-time time, confetti, coin, statistics), *To-dos*, *Lists*, *Holidays* (holiday check), *Announcements*, ***Status*** (last successful sync and last error for every calendar, list and the day change; sources silent for 30 days disappear).
+- **Without the PIN** the page shows only the **pictures** (avatar builder and photo upload). **"Parent PIN"** at the top right opens every tab: *Pictures*, *General* (modules, language, design and style, navigation order, fullscreen, sidebar, day change, …), *People* (order, role child/adult, colour, calendar, nicknames, school calendar, blocks per weekday, travel time), ***Chores*** (the complete chore plan – **"+ Special chore"** and **"+ To-do"** open a form in a popup; the separate chore-plan page is hidden by default), *Points* (incl. every award with on/off and size, on-time time, confetti, coin, statistics), *To-dos*, *Holidays* (holiday check), *Announcements*, ***Status*** (last successful sync and last error for every calendar, list and the day change; sources silent for 30 days disappear).
 - Every field with a short description; invalid input is refused with a clear message (e.g. announcements without speaker).
-- Changes that need new timers (day change, modules, lists, announcements) reload the integration automatically; the planner reconnects by itself.
+- Changes that need new timers (day change, to-do lists with names, announcements) reload the integration automatically; the planner reconnects by itself.
 - The dialogs under *Settings → Devices & services → Family Planer → Configure* remain available.
 - **House builder** (*Settings → House*, parent PIN): build the house in the header yourself. Start from one of ten ready-made houses shown as pictures (today's gable house, bungalow, chalet, modern flat-roof house, town house, country house, shed-roof house, fairy-tale cottage, arched house, tall Swedish house), then change any part: roof shape (gable, half-hipped, hipped, pyramid, mansard with dormers, shed, flat, barrel), 1–3 floors, width (narrow, normal, wide), chimney, wall and roof colour, facade, windows, shutters, an annex left and right (garage, carport, garden shed, conservatory, tower, bike shelter, pergola) and what is in front of the house (pool, round pool, hot tub, paddling pool or terrace). Without a pool a garden pond appears. The pets walk, land and swim to fit the chosen house; tap stories that need the pool or garage only play when there is one, and stories drawn on today's roof and chimney (dragon, water slide, ghosts, light house, roof party, neon) only with today's gable house. "Back to the standard house" restores today's house exactly.
 
@@ -484,12 +481,6 @@ Everything else directly in the planner under **Settings** (parent PIN) or under
 description. The chores themselves are edited directly in the **Chore plan** view (also on the tablet).
 
 ### All settings
-
-**Switch modules on/off**
-
-| Setting | Default | Meaning |
-|---|---|---|
-| Active modules | both | switch *Week plan* and *Smart lists* on or off individually |
 
 **Design, language & sidebar**
 
@@ -607,22 +598,6 @@ description. The chores themselves are edited directly in the **Chore plan** vie
 | To-dos: default size | Small | *No points · Small (⅓) · Medium (⅔) · Large (a full day)*; another size when adding needs the parent PIN |
 | To-dos: show finished ones for | 1 day | 0 = until the next day change |
 
-**Smart lists → Add / edit / remove list**
-
-| Setting | Default | Meaning |
-|---|---|---|
-| List name, to-do list, icon | – | any `todo.*` entity |
-| Maximum number of categories | 10 | 5–20 |
-| Maintain categories automatically | on | sort immediately and optimise daily |
-
-**Smart lists → Settings**
-
-| Setting | Default | Meaning |
-|---|---|---|
-| Daily optimisation at | 03:00 | |
-| AI task (optional) | – | also sorts unknown items |
-| Replace unused category after | 30 days | makes room when the list is full |
-
 ---
 
 ## Views & usage
@@ -639,8 +614,6 @@ The navigation is in the same place at the top centre on every page.
 - Filters **All · Chores · Events · Timetable**.
 - Tap chores directly to tick them off; deadlines ("until Sat", "due today") are visible.
 - Tap a person: reliability, streak, awards and how to earn them.
-
-**Lists** – tabs per list, add field, categories as tiles, *Categories* and *Optimise* (runs in the background: a small spinner shows the work, the page stays usable and the result appears when it is done).
 
 **Chore plan** – week overview, chores by weekday, **special chores** and **to-dos** below; *+ Special chore* and *+ To-do* at the top open a popup.
 
@@ -724,7 +697,6 @@ If a line cannot be understood, nothing is saved and the error names the line.
 | `family_planer.announce` | trigger an announcement immediately (ignores time window/pause), returns the text |
 | `family_planer.queue_announcement` | queue a one-off message for the next motion |
 | `family_planer.clear_announcement` | delete a queued message by key |
-| `family_planer.optimize_lists` | re-sort all smart lists now (optionally with AI) |
 | `family_planer.import_legacy` | import data from the to-do list prototype |
 
 Example automation: bonus points when the washing machine has been emptied.
@@ -747,9 +719,9 @@ Not necessary – but possible. The cards are loaded automatically.
 type: vertical-stack
 cards:
   - type: custom:family-planer-nav-card
-    paths: { planer: planer, listen: einkauf, belohnungen: belohnungen, statistik: statistik, einstellungen: einstellungen }
+    paths: { planer: planer, belohnungen: belohnungen, statistik: statistik, einstellungen: einstellungen }
   - type: custom:family-planer-card
-    view: week        # week | plan | lists | rewards | stats | settings
+    view: week        # week | plan | rewards | stats | pets | settings
     theme: space      # optional: ha | light | dark | rainbow | space
     style: glass      # optional: standard | transparent | glass
     language: en      # optional, otherwise the integration setting or the HA language
@@ -761,7 +733,7 @@ For a full-screen tablet, a panel view per page (paths as above) and e.g. *Kiosk
 
 ## Security & privacy
 
-- Everything stays **local** in your Home Assistant; no cloud, no tracking. External services only if you choose them yourself (calendars, lists, AI).
+- Everything stays **local** in your Home Assistant; no cloud, no tracking. External services only if you choose them yourself (calendars, to-do lists).
 - Input is validated on the server (colours, images, icons, texts, lengths), output is escaped in the browser.
 - Parent PIN stored with PBKDF2 (checked outside the event loop), start PIN must be changed, locked after 5 wrong attempts; unlocks are random 10-minute server tokens – the PIN never stays in the browser. Optionally only admins may change the plan.
 - Photos get long random file names; diagnostics downloads contain no names, photos or list contents.
@@ -793,16 +765,15 @@ data:
 - Everything runs inside Home Assistant. Nothing is sent to the internet.
 - The planner reacts to changes (push). It does not poll.
 - Calendars are read at the day change, after a holiday decision and every 30 minutes (setting *Holidays*).
-- Lists are read when the to-do entity changes. The *Refresh* button reads all calendars and lists again.
+- To-do lists with names are read when the to-do entity changes. The *Refresh* button reads all calendars and these lists again.
 
 ### Use cases
-- A wall tablet in the kitchen: today's chores, events and lists for the whole family.
+- A wall tablet in the kitchen: today's chores, events and to-dos for the whole family.
 - Children tick off chores and collect coins for real rewards. Parents approve with the PIN.
 - An automation adds a chore or a to-do through the admin lists or the services.
 
 ### Known limitations
 - The planner needs the Home Assistant frontend. A phone or tablet with the companion app works best.
-- AI sorting of lists needs an *AI task* entity. Without it, the planner sorts by keywords only.
 - Holidays are found by words in the event title (for example "Ferien"). Other titles are not found.
 - Photos are stored in `config/family_planer/` and are served without login, with unguessable names.
 
@@ -853,7 +824,7 @@ Bugs and feature requests: [Issues](https://github.com/magi1982/ha-family-planer
 | Devices | Any browser or the Companion app. Best on a wall tablet or phone. |
 | Calendars and lists | Every `calendar.*` and `todo.*` entity (for example Microsoft 365, Google, CalDAV, local calendar). |
 | Languages | German and English. |
-| Limits | Holidays are found by words in the event title. AI sorting needs an *AI task* entity. |
+| Limits | Holidays are found by words in the event title. |
 
 ## FAQ
 

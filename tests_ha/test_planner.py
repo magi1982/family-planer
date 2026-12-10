@@ -117,7 +117,6 @@ async def test_name_list_becomes_todos(hass: HomeAssistant, loaded: MockConfigEn
     assert len(mine) == 1
     # ticked off in the other app: booked here too
     items[0]["status"] = "completed"
-    planner._items_cache.clear()
     hass.states.async_set("todo.familie", "1")
     await hass.async_block_till_done()
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
@@ -127,31 +126,21 @@ async def test_name_list_becomes_todos(hass: HomeAssistant, loaded: MockConfigEn
     # deleted in the other app: an open to-do goes away
     items.clear()
     items.append({"uid": "3", "summary": "Mia Hausaufgaben", "status": "needs_action"})
-    planner._items_cache.clear()
     await planner.async_sync_name_list("todo.familie")
     items.clear()
-    planner._items_cache.clear()
     await planner.async_sync_name_list("todo.familie")
     assert not [t for t in planner.data["todos"].values() if t.get("src") and not t["done"]]
 
 
-async def test_shopping_list_refresh(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+async def test_refresh_all_reads_name_lists(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     planner = _planner(hass, loaded)
-    items = [{"uid": "a", "summary": "Milch", "status": "needs_action"},
-             {"uid": "b", "summary": "Äpfel", "status": "needs_action"}]
-    _fake_todo(hass, {"todo.einkauf": items})
-    hass.states.async_set("todo.einkauf", "2")
-    lid = await planner.async_save_list(None, {"name": "Einkauf", "entity": "todo.einkauf", "icon": "mdi:cart",
-                                               "max_categories": 10, "auto": True, "person_todos": False})
-    result = await planner.async_refresh_list(lid)
-    assert isinstance(result, dict)
-    hass.states.async_set("todo.einkauf", "3")
-    await hass.async_block_till_done()
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
-    await hass.async_block_till_done()
+    items = [{"uid": "a", "summary": "Lea Velo putzen", "status": "needs_action"}]
+    _fake_todo(hass, {"todo.familie": items})
+    hass.states.async_set("todo.familie", "1")
+    await planner.async_save_section("todos", {"name_lists": ["todo.familie"]})
     assert await planner.async_refresh_all() in (True, False)
-    await planner.async_optimize_all(use_ai=True)
     await hass.async_block_till_done()
+    assert not hasattr(planner, "async_optimize_all")  # smart lists moved to Family Lists (0.25.0)
 
 
 async def test_import_legacy(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
@@ -215,34 +204,3 @@ async def test_timers_and_shutdown(hass: HomeAssistant, loaded: MockConfigEntry)
     assert planner is not None
     assert await hass.config_entries.async_unload(loaded.entry_id)
     assert get_planner(hass, loaded.entry_id) is None
-
-
-async def test_ai_categories(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
-    planner = _planner(hass, loaded)
-    items = [{"uid": "a", "summary": "Blorpf", "status": "needs_action"},
-             {"uid": "b", "summary": "Zwirbel", "status": "needs_action"}]
-    _fake_todo(hass, {"todo.einkauf": items})
-    hass.states.async_set("todo.einkauf", "2")
-    hass.states.async_set("ai_task.helper", "ok")
-    answers: list[Any] = [{"Blorpf": "Diverses"}, '```json\n{"Zwirbel": "Diverses"}\n```']
-
-    async def generate(call: ServiceCall) -> ServiceResponse:
-        if not answers:
-            raise RuntimeError("AI offline")
-        return {"data": answers.pop(0)}
-
-    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
-    planner.settings["ai_task"] = "ai_task.helper"
-    lid = await planner.async_save_list(None, {"name": "Einkauf", "entity": "todo.einkauf", "icon": "mdi:cart",
-                                               "max_categories": 10, "auto": True, "person_todos": False})
-    await planner.async_refresh_list(lid, use_ai=True)
-    planner._ai_last.clear()
-    res = await planner.async_refresh_list(lid, use_ai=True, ai_background=True)
-    await hass.async_block_till_done()
-    assert res["ai_pending"] in (True, False)
-    planner._ai_last.clear()
-    await planner.async_refresh_list(lid, use_ai=True)  # the AI fails: keywords only, no error
-    assert planner.start_list_optimize(lid)
-    await hass.async_block_till_done()
-    planner._opt_busy.add(lid)
-    assert not planner.start_list_optimize(lid)  # already running

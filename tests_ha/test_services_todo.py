@@ -25,7 +25,7 @@ async def test_services(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
         await hass.services.async_call(DOMAIN, "set_item", {"item_id": "nope"}, blocking=True)
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(DOMAIN, "rollover", {"entry_id": "nope"}, blocking=True)
-    await hass.services.async_call(DOMAIN, "optimize_lists", {"ai": False}, blocking=True)
+    assert not hass.services.has_service(DOMAIN, "optimize_lists")  # smart lists moved to Family Lists (0.25.0)
     res = await hass.services.async_call(DOMAIN, "announce", {}, blocking=True, return_response=True)
     assert res is not None and "message" in res
     res = await hass.services.async_call(DOMAIN, "queue_announcement", {"message": "Essen ist fertig", "key": "food"},

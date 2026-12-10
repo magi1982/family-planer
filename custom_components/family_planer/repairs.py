@@ -18,15 +18,13 @@ def async_check_entities(hass: HomeAssistant, planner: Any) -> None:
     for p in planner.data["persons"].values():
         if p.get("calendar"):
             wanted[p["calendar"]] = p["name"]
-    for lst in planner.data["lists"].values():
-        wanted[lst["entity"]] = lst["name"]
+    for ent in (st.get("todos") or {}).get("name_lists") or []:
+        wanted[ent] = ent
     if ann.get("enabled"):
         for ent in [*(ann.get("motion") or []), *(ann.get("notify") or []), *(ann.get("media_players") or [])]:
             wanted[ent] = ent
         if ann.get("tts"):
             wanted[ann["tts"]] = ann["tts"]
-    if st.get("ai_task"):
-        wanted[st["ai_task"]] = "AI"
     entry_id = planner.entry.entry_id
     prefix = f"missing_{entry_id}_"
     reg = ir.async_get(hass)
@@ -39,6 +37,23 @@ def async_check_entities(hass: HomeAssistant, planner: Any) -> None:
             ir.async_create_issue(hass, DOMAIN, prefix + ent, is_fixable=False, severity=ir.IssueSeverity.WARNING,
                                   translation_key="missing_entity",
                                   translation_placeholders={"entity": ent, "used_by": used_by})
+
+
+LISTS_URL = "https://github.com/magi1982/ha-family-lists"
+
+
+@callback
+def async_lists_moved(hass: HomeAssistant, planner: Any) -> None:
+    """0.25.0: say once that the smart lists moved to the integration Family Lists.
+
+    The issue is persistent and stays until the user dismisses it; the flag is cleared so it is not created again.
+    """
+    if not planner.data.pop("lists_moved", False):
+        return
+    ir.async_create_issue(hass, DOMAIN, f"lists_moved_{planner.entry.entry_id}", is_fixable=False,
+                          is_persistent=True, severity=ir.IssueSeverity.WARNING, translation_key="lists_moved",
+                          learn_more_url=LISTS_URL)
+    planner.save_soon()
 
 
 @callback

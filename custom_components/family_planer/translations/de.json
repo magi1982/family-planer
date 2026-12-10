@@ -3,10 +3,9 @@
     "step": {
       "user": {
         "title": "Family Planer",
-        "description": "Wähle die Module, die du nutzen willst. Weitere kannst du später jederzeit unter „Konfigurieren“ ein- oder ausschalten.",
+        "description": "Gib dem Planer einen Namen. Danach trägst du die Familienmitglieder ein.",
         "data": {
-          "title": "Name",
-          "modules": "Module"
+          "title": "Name"
         }
       },
       "week": {
@@ -19,20 +18,6 @@
           "persons": "z. B. Lea, Mia, Nina, Sarah, Tom"
         }
       },
-      "lists": {
-        "title": "Smarte Listen",
-        "description": "Erste Liste einrichten (optional). Weitere Listen kannst du später hinzufügen.",
-        "data": {
-          "name": "Name der Liste",
-          "entity": "To-do-Liste",
-          "max_categories": "Höchstens so viele Kategorien"
-        },
-        "data_description": {
-          "name": "z. B. Einkaufen Lebensmittel, Einkaufen Hornbach, Todos",
-          "entity": "Jede To-do-Liste: Alexa, AnyList, Bring!, Todoist, Google Tasks, HA-Einkaufsliste, …",
-          "max_categories": "5 bis 20. Wird es mehr, werden selten genutzte Kategorien unter „Sonstiges“ zusammengefasst."
-        }
-      },
       "second": {
         "title": "Es gibt schon einen Planer",
         "description": "Es gibt bereits einen Family Planer ({names}). Ein zweiter Planer legt alle Entitäten und Karten ein zweites Mal an. Normalerweise reicht ein Planer pro Haushalt – um Personen, Ämtli oder Listen zu ändern, öffne stattdessen den bestehenden Planer unter Konfigurieren. Nur absenden, wenn du wirklich einen zweiten, getrennten Planer willst."
@@ -40,8 +25,7 @@
     },
     "error": {
       "no_persons": "Bitte mindestens eine Person angeben.",
-      "duplicate_person": "Diese Person gibt es schon.",
-      "no_module": "Bitte mindestens ein Modul wählen."
+      "duplicate_person": "Diese Person gibt es schon."
     }
   },
   "options": {
@@ -49,16 +33,8 @@
       "init": {
         "title": "Family Planer",
         "menu_options": {
-          "modules": "Module ein-/ausschalten",
           "week": "Wochenplan",
-          "lists": "Smarte Listen",
           "design": "Design, Sprache & Seitenleiste"
-        }
-      },
-      "modules": {
-        "title": "Module",
-        "data": {
-          "modules": "Aktive Module"
         }
       },
       "week": {
@@ -138,73 +114,6 @@
         "description": "Entfernt die Person mit ihren Ämtli-Zuteilungen und ihrem Verlauf.",
         "data": {
           "person": "Person"
-        }
-      },
-      "lists": {
-        "title": "Smarte Listen",
-        "menu_options": {
-          "list_add": "Liste hinzufügen",
-          "list_select": "Liste bearbeiten",
-          "list_remove": "Liste entfernen",
-          "lists_settings": "Einstellungen"
-        }
-      },
-      "list_add": {
-        "title": "Liste hinzufügen",
-        "data": {
-          "name": "Name der Liste",
-          "entity": "To-do-Liste",
-          "icon": "Icon",
-          "max_categories": "Höchstens so viele Kategorien",
-          "auto": "Kategorien automatisch pflegen"
-        },
-        "data_description": {
-          "name": "z. B. Einkaufen Lebensmittel, Einkaufen Hornbach, Todos",
-          "entity": "Jede To-do-Liste: Alexa, AnyList, Bring!, Todoist, Google Tasks, HA-Einkaufsliste, …",
-          "max_categories": "5 bis 20. Wird es mehr, werden selten genutzte Kategorien unter „Sonstiges“ zusammengefasst.",
-          "auto": "Neue Einträge werden sofort einsortiert; täglich wird alles, was noch unter „Sonstiges“ liegt, neu geordnet."
-        }
-      },
-      "list_select": {
-        "title": "Liste bearbeiten",
-        "data": {
-          "list": "Liste"
-        }
-      },
-      "list_edit": {
-        "title": "{name}",
-        "data": {
-          "name": "Name der Liste",
-          "entity": "To-do-Liste",
-          "icon": "Icon",
-          "max_categories": "Höchstens so viele Kategorien",
-          "auto": "Kategorien automatisch pflegen"
-        },
-        "data_description": {
-          "name": "z. B. Einkaufen Lebensmittel, Einkaufen Hornbach, Todos",
-          "entity": "Jede To-do-Liste: Alexa, AnyList, Bring!, Todoist, Google Tasks, HA-Einkaufsliste, …",
-          "max_categories": "5 bis 20. Wird es mehr, werden selten genutzte Kategorien unter „Sonstiges“ zusammengefasst.",
-          "auto": "Neue Einträge werden sofort einsortiert; täglich wird alles, was noch unter „Sonstiges“ liegt, neu geordnet."
-        }
-      },
-      "list_remove": {
-        "title": "Liste entfernen",
-        "description": "Die To-do-Liste selbst bleibt erhalten, nur Kategorien und Zuordnungen werden gelöscht.",
-        "data": {
-          "list": "Liste"
-        }
-      },
-      "lists_settings": {
-        "title": "Smarte Listen – Einstellungen",
-        "data": {
-          "optimize_time": "Tägliche Optimierung um",
-          "ai_task": "KI-Aufgabe (optional)",
-          "prune_days": "Ungenutzte Kategorie ersetzen nach"
-        },
-        "data_description": {
-          "optimize_time": "Ordnet alles, was noch unter „Sonstiges“ liegt, neu und räumt ungenutzte Kategorien auf.",
-          "ai_task": "Mit einer KI-Aufgabe (z. B. OpenAI, Google, Ollama) werden auch unbekannte Dinge sinnvoll eingeordnet. Ohne KI wird die eingebaute Wissensliste verwendet.",
-          "prune_days": "Ist die Liste voll, macht eine Kategorie, die so lange nicht gebraucht wurde, Platz für eine neue."
         }
       },
       "design": {
@@ -410,7 +319,6 @@
     "error": {
       "no_persons": "Bitte einen Namen angeben.",
       "duplicate_person": "Diese Person gibt es schon.",
-      "no_module": "Bitte mindestens ein Modul wählen.",
       "bad_pin": "Die PIN muss 4–8 Ziffern haben und darf nicht 123456 sein.",
       "no_motion": "Bitte mindestens einen Bewegungsmelder wählen.",
       "no_target": "Bitte eine Benachrichtigungs-Entität oder TTS mit Lautsprecher wählen.",
@@ -418,17 +326,10 @@
     },
     "abort": {
       "unknown_person": "Person nicht gefunden.",
-      "unknown_list": "Liste nicht gefunden.",
       "no_rewards": "Es gibt noch keine Belohnungen."
     }
   },
   "selector": {
-    "modules": {
-      "options": {
-        "week": "Wochenplan – Ämtli, Termine und Zuverlässigkeit",
-        "lists": "Smarte Listen – Einkaufs- und To-do-Listen, die sich selbst sortieren"
-      }
-    },
     "theme": {
       "options": {
         "ha": "Standard (übernimmt dein Home-Assistant-Design)",
@@ -552,20 +453,6 @@
         "done": {
           "name": "Erledigt",
           "description": "Erledigt oder wieder offen."
-        }
-      }
-    },
-    "optimize_lists": {
-      "name": "Listen optimieren",
-      "description": "Sortiert alle Smarten Listen sofort neu (wie die tägliche Optimierung).",
-      "fields": {
-        "entry_id": {
-          "name": "Family Planer",
-          "description": "Optional, wenn es mehrere gibt."
-        },
-        "ai": {
-          "name": "KI verwenden",
-          "description": "Die eingestellte KI-Aufgabe fragen."
         }
       }
     },
@@ -716,6 +603,10 @@
     "default_pin": {
       "title": "Family Planer: Start-PIN ändern",
       "description": "Die Eltern-PIN ist noch die Start-PIN **123456**. Öffne im Family Planer *Belohnungen* oder *Einstellungen* und lege eine eigene PIN fest – vorher sind Änderungen an Belohnungen und Einstellungen gesperrt."
+    },
+    "lists_moved": {
+      "title": "Smarte Listen sind jetzt in Family Lists",
+      "description": "Seit Version 0.25.0 gehören die Einkaufs- und To-do-Listen mit Kategorien nicht mehr zum Family Planer. Sie sind jetzt in der eigenen Integration **Family Lists** (Installation über HACS). Die alten Listen-Einstellungen wurden entfernt. Listen, die aus Namen To-dos gemacht haben, tun das weiterhin: Sie stehen jetzt unter To-dos → „To-do-Listen mit Namen“. Dashboard-Karten mit `view: lists` zeigen einen Hinweis und können durch die Karte von Family Lists ersetzt werden. Diese Meldung kannst du schliessen."
     }
   }
 }

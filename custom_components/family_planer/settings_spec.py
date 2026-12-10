@@ -15,8 +15,8 @@ THEMES = ("ha", "light", "dark", "rainbow", "space")
 STYLES = ("standard", "transparent", "glass")
 # designs up to 0.8 -> new set (the old dark designs become "dark")
 THEME_MIGRATE = {"loxone": "dark", "apple": "dark", "google": "dark", "nord": "dark"}
-NAV_IDS = ("planer", "listen", "belohnungen", "statistik", "tierchen", "einstellungen", "aemtliplan")
-NAV_DEFAULT = {"order": ["planer", "listen", "belohnungen", "statistik", "tierchen", "einstellungen", "aemtliplan"], "hidden": ["aemtliplan"]}
+NAV_IDS = ("planer", "belohnungen", "statistik", "tierchen", "einstellungen", "aemtliplan")
+NAV_DEFAULT = {"order": ["planer", "belohnungen", "statistik", "tierchen", "einstellungen", "aemtliplan"], "hidden": ["aemtliplan"]}
 
 
 def clean_nav(raw: Any) -> dict[str, Any]:
@@ -33,9 +33,9 @@ def clean_nav(raw: Any) -> dict[str, Any]:
     return {"order": order, "hidden": list(dict.fromkeys(hidden))}
 LANGUAGES = ("auto", "de", "en")
 MODES = ("fair", "per_chore")
-MODULES = ("week", "lists")
+MODULES = ("week",)  # the smart lists ("lists") moved to the integration Family Lists in 0.25.0
 TODO_SIZES = ("none", "s", "m", "l")
-SECTIONS = ("general", "vacation", "points", "announce", "lists_settings", "todos", "seasons", "sonder", "pets", "screen", "house")
+SECTIONS = ("general", "vacation", "points", "announce", "todos", "seasons", "sonder", "pets", "screen", "house")
 VIEWS = ("today", "week")
 
 
@@ -291,13 +291,49 @@ def announce(data: dict[str, Any], cur: dict[str, Any], persons: dict[str, Any])
     return {"announce": new}, {"reload"}
 
 
-def lists_settings(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
-    patch = {
-        "optimize_time": validate.hhmm(data.get("optimize_time"), cur.get("optimize_time") or "03:00"),
-        "ai_task": validate.entity(data.get("ai_task", cur.get("ai_task")), ("ai_task",)),
-        "prune_days": validate.integer(data.get("prune_days", cur.get("prune_days")), 7, 365, 30),
-    }
-    return patch, ({"reload"} if patch["optimize_time"] != (cur.get("optimize_time") or "03:00") else set())
+# settings of the smart lists module, removed in 0.25.0 (moved to the integration Family Lists)
+OLD_LIST_SETTINGS = ("optimize_time", "ai_task", "prune_days")
+
+
+def migrate_lists_module(data: dict[str, Any]) -> bool:
+    """0.25.0: the smart lists module moved to the separate integration Family Lists.
+
+    Removes the stored lists, their settings, the module switch and their status entries (in place).
+    A smart list that turned names into to-dos keeps doing so: its to-do list joins the To-dos setting
+    "lists with names". Sets data["lists_moved"] when lists were removed (shown once as a repair hint).
+    Safe to run on every start; returns True when something changed.
+    """
+    settings = data.setdefault("settings", {})
+    changed = False
+    old = data.pop("lists", None)
+    if old is not None:
+        changed = True
+    if isinstance(old, dict):
+        moved = [lst.get("entity") for lst in old.values()
+                 if isinstance(lst, dict) and lst.get("person_todos") and validate.entity(lst.get("entity"), ("todo",))]
+        if moved:
+            todos = dict(settings.get("todos") or {})
+            names = validate.entities(todos.get("name_lists"), ("todo",))
+            todos["name_lists"] = (names + [e for e in dict.fromkeys(moved) if e not in names])[:20]
+            settings["todos"] = todos
+        if old:
+            data["lists_moved"] = True
+    for key in OLD_LIST_SETTINGS:
+        if key in settings:
+            settings.pop(key)
+            changed = True
+    modules = settings.get("modules")
+    if isinstance(modules, dict) and "lists" in modules:
+        modules.pop("lists")
+        changed = True
+        if not any(modules.values()):
+            modules["week"] = True  # the planner was used for lists only: keep the remaining module on
+    status = data.get("status")
+    if isinstance(status, dict):
+        for key in [k for k in status if str(k).startswith("list:")]:
+            status.pop(key)
+            changed = True
+    return changed
 
 
 def todos(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:

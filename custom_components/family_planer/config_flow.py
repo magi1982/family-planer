@@ -2,7 +2,7 @@
 
 Options are grouped by module:
   Wochenplan / Week plan   -> family members (colour, calendar, nicknames), day change, event matching
-  Smarte Listen / Smart lists -> lists (any to-do entity), category limit, daily optimisation, AI task
+  (Smart lists moved to the separate integration Family Lists in 0.25.0.)
 """
 from __future__ import annotations
 
@@ -15,19 +15,12 @@ from homeassistant.helpers import selector
 
 from . import rewards, settings_spec, validate
 from .const import (
-    CONF_AI_TASK,
     CONF_ALIASES,
-    CONF_AUTO,
     CONF_CALENDAR,
     CONF_COLOR,
-    CONF_ENTITY,
-    CONF_ICON,
-    CONF_LIST,
     CONF_MATCH_NAMES,
-    CONF_MAX_CATEGORIES,
     CONF_MODULES,
     CONF_NAME,
-    CONF_OPTIMIZE_TIME,
     CONF_PERSON,
     CONF_PERSONS,
     CONF_ROLLOVER_TIME,
@@ -35,7 +28,6 @@ from .const import (
     CONF_TITLE,
     DOMAIN,
     LANGUAGES,
-    MODULE_LISTS,
     MODULE_WEEK,
     MODULES,
     NAME,
@@ -46,12 +38,9 @@ from .const import (
 
 TODO_SELECTOR = selector.EntitySelector(selector.EntitySelectorConfig(domain="todo"))
 CALENDAR_SELECTOR = selector.EntitySelector(selector.EntitySelectorConfig(domain="calendar"))
-AI_SELECTOR = selector.EntitySelector(selector.EntitySelectorConfig(domain="ai_task"))
 COLOR_SELECTOR = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.COLOR))
 TIME_SELECTOR = selector.TimeSelector()
 ICON_SELECTOR = selector.IconSelector()
-MAX_SELECTOR = selector.NumberSelector(selector.NumberSelectorConfig(
-    min=5, max=20, step=1, mode=selector.NumberSelectorMode.SLIDER))
 THEME_SELECTOR = selector.SelectSelector(selector.SelectSelectorConfig(
     options=list(THEMES), mode=selector.SelectSelectorMode.LIST, translation_key="theme"))
 STYLE_SELECTOR = selector.SelectSelector(selector.SelectSelectorConfig(
@@ -78,8 +67,6 @@ def num(lo: int, hi: int, unit: str | None = None, step: int = 1) -> selector.Nu
 
 
 PIN_SELECTOR = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
-MODULES_SELECTOR = selector.SelectSelector(selector.SelectSelectorConfig(
-    options=list(MODULES), multiple=True, mode=selector.SelectSelectorMode.LIST, translation_key="modules"))
 
 
 def _split(text: str | None) -> list[str]:
@@ -91,19 +78,8 @@ def _hhmm(value: str | None, default: str) -> str:
     return f"{int(parts[0]):02d}:{int(parts[1]) if len(parts) > 1 else 0:02d}"
 
 
-def _list_schema(cur: dict[str, Any] | None, default_name: str) -> vol.Schema:
-    cur = cur or {}
-    return vol.Schema({
-        vol.Required(CONF_NAME, default=cur.get("name", default_name)): str,
-        vol.Required(CONF_ENTITY, description={"suggested_value": cur.get("entity")}): TODO_SELECTOR,
-        vol.Optional(CONF_ICON, description={"suggested_value": cur.get("icon") or "mdi:cart-outline"}): ICON_SELECTOR,
-        vol.Required(CONF_MAX_CATEGORIES, default=cur.get("max_categories", 10)): MAX_SELECTOR,
-        vol.Required(CONF_AUTO, default=cur.get("auto", True)): bool,
-    })
-
-
 class FamilyPlanerConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Setup: name and modules, then the members (week plan) and a first list (smart lists)."""
+    """Setup: name and modules, then the members (week plan)."""
 
     VERSION = 1
 
@@ -117,20 +93,13 @@ class FamilyPlanerConfigFlow(ConfigFlow, domain=DOMAIN):
         # a second planner duplicates every entity; ask once before going on
         if user_input is None and self._async_current_entries() and not getattr(self, "_second_ok", False):
             return await self.async_step_second()
-        errors: dict[str, str] = {}
         if user_input is not None:
-            chosen = user_input.get(CONF_MODULES) or []
-            if not chosen:
-                errors[CONF_MODULES] = "no_module"
-            else:
-                self._data = {CONF_TITLE: user_input[CONF_TITLE], CONF_MODULES: {m: m in chosen for m in MODULES},
-                              CONF_PERSONS: [], "lists": []}
-                return await self._next()
-        schema = vol.Schema({
-            vol.Required(CONF_TITLE, default=NAME): str,
-            vol.Required(CONF_MODULES, default=list(MODULES)): MODULES_SELECTOR,
-        })
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+            # one module is left (week plan); the smart lists moved to the integration Family Lists in 0.25.0
+            self._data = {CONF_TITLE: user_input[CONF_TITLE], CONF_MODULES: {m: True for m in MODULES},
+                          CONF_PERSONS: []}
+            return await self._next()
+        schema = vol.Schema({vol.Required(CONF_TITLE, default=NAME): str})
+        return self.async_show_form(step_id="user", data_schema=schema)
 
     async def async_step_second(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -144,8 +113,6 @@ class FamilyPlanerConfigFlow(ConfigFlow, domain=DOMAIN):
         mods = self._data[CONF_MODULES]
         if mods[MODULE_WEEK] and not self._data.get("_week_done"):
             return await self.async_step_week()
-        if mods[MODULE_LISTS] and not self._data.get("_lists_done"):
-            return await self.async_step_lists()
         data = {k: v for k, v in self._data.items() if not k.startswith("_")}
         return self.async_create_entry(title=data.pop(CONF_TITLE), data=data)
 
@@ -164,20 +131,6 @@ class FamilyPlanerConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="week", data_schema=vol.Schema({vol.Required(CONF_PERSONS): str}),
                                     errors=errors)
 
-    async def async_step_lists(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if user_input is not None:
-            if user_input.get(CONF_ENTITY):
-                self._data["lists"] = [{"name": user_input[CONF_NAME], "entity": user_input[CONF_ENTITY],
-                                        "max_categories": int(user_input[CONF_MAX_CATEGORIES])}]
-            self._data["_lists_done"] = True
-            return await self._next()
-        schema = vol.Schema({
-            vol.Required(CONF_NAME, default="Einkaufen" if self._de() else "Groceries"): str,
-            vol.Optional(CONF_ENTITY): TODO_SELECTOR,
-            vol.Required(CONF_MAX_CATEGORIES, default=10): MAX_SELECTOR,
-        })
-        return self.async_show_form(step_id="lists", data_schema=schema)
-
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: Any) -> OptionsFlow:
@@ -189,7 +142,6 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
 
     def __init__(self) -> None:
         self._person_id: str | None = None
-        self._list_id: str | None = None
         self._reward_id: str | None = None
 
     @property
@@ -208,31 +160,12 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
     def _person_options(self) -> list[selector.SelectOptionDict]:
         return [selector.SelectOptionDict(value=pid, label=p["name"]) for pid, p in self._planner.persons_sorted()]
 
-    def _list_options(self) -> list[selector.SelectOptionDict]:
-        return [selector.SelectOptionDict(value=lid, label=lst["name"])
-                for lid, lst in self._planner.data["lists"].items()]
-
     # ---------------------------------------------------------------- top level
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        menu = ["modules", "design"]
+        menu = ["design"]
         if self._planner.module_on(MODULE_WEEK):
             menu.append("week")
-        if self._planner.module_on(MODULE_LISTS):
-            menu.append("lists")
         return self.async_show_menu(step_id="init", menu_options=menu)
-
-    async def async_step_modules(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            chosen = user_input.get(CONF_MODULES) or []
-            if not chosen:
-                errors[CONF_MODULES] = "no_module"
-            else:
-                await self._planner.async_update_settings({CONF_MODULES: {m: m in chosen for m in MODULES}})
-                return self._done(reload=True)
-        cur = [m for m in MODULES if self._planner.module_on(m)]
-        schema = vol.Schema({vol.Required(CONF_MODULES, default=cur): MODULES_SELECTOR})
-        return self.async_show_form(step_id="modules", data_schema=schema, errors=errors)
 
     async def async_step_design(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         st = self._planner.settings
@@ -601,62 +534,3 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
         schema = vol.Schema({vol.Required(CONF_PERSON): selector.SelectSelector(
             selector.SelectSelectorConfig(options=self._person_options()))})
         return self.async_show_form(step_id="person_remove", data_schema=schema)
-
-    # ---------------------------------------------------------------- module: smart lists
-    async def async_step_lists(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="lists",
-                                    menu_options=["list_add", "list_select", "list_remove", "lists_settings"])
-
-    def _list_spec(self, user_input: dict[str, Any]) -> dict[str, Any]:
-        return {"name": user_input[CONF_NAME].strip(), "entity": user_input[CONF_ENTITY],
-                "icon": user_input.get(CONF_ICON) or "", "max_categories": int(user_input[CONF_MAX_CATEGORIES]),
-                "auto": bool(user_input.get(CONF_AUTO, True))}
-
-    async def async_step_list_add(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if user_input is not None:
-            await self._planner.async_save_list(None, self._list_spec(user_input))
-            return self._done(reload=False)
-        return self.async_show_form(step_id="list_add",
-                                    data_schema=_list_schema(None, "Einkaufen" if self._de() else "Groceries"))
-
-    async def async_step_list_select(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if user_input is not None:
-            self._list_id = user_input[CONF_LIST]
-            return await self.async_step_list_edit()
-        schema = vol.Schema({vol.Required(CONF_LIST): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=self._list_options()))})
-        return self.async_show_form(step_id="list_select", data_schema=schema)
-
-    async def async_step_list_edit(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        lst = self._planner.data["lists"].get(self._list_id or "")
-        if lst is None:
-            return self.async_abort(reason="unknown_list")
-        if user_input is not None:
-            await self._planner.async_save_list(self._list_id, self._list_spec(user_input))
-            return self._done(reload=False)
-        return self.async_show_form(step_id="list_edit", data_schema=_list_schema(lst, lst["name"]),
-                                    description_placeholders={"name": lst["name"]})
-
-    async def async_step_list_remove(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if user_input is not None:
-            await self._planner.async_remove_list(user_input[CONF_LIST])
-            return self._done(reload=False)
-        schema = vol.Schema({vol.Required(CONF_LIST): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=self._list_options()))})
-        return self.async_show_form(step_id="list_remove", data_schema=schema)
-
-    async def async_step_lists_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        st = self._planner.settings
-        if user_input is not None:
-            await self._planner.async_update_settings({
-                CONF_OPTIMIZE_TIME: _hhmm(user_input.get(CONF_OPTIMIZE_TIME), "03:00"),
-                CONF_AI_TASK: user_input.get(CONF_AI_TASK) or None,
-                "prune_days": validate.integer(user_input.get("prune_days"), 7, 365, 30),
-            })
-            return self._done(reload=True)
-        schema = vol.Schema({
-            vol.Required(CONF_OPTIMIZE_TIME, default=f"{st.get(CONF_OPTIMIZE_TIME, '03:00')}:00"): TIME_SELECTOR,
-            vol.Optional(CONF_AI_TASK, description={"suggested_value": st.get(CONF_AI_TASK)}): AI_SELECTOR,
-            vol.Required("prune_days", default=validate.integer(st.get("prune_days"), 7, 365, 30)): num(7, 365, "d"),
-        })
-        return self.async_show_form(step_id="lists_settings", data_schema=schema)

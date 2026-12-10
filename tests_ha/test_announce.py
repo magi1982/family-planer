@@ -111,14 +111,14 @@ async def test_nobody_home(hass: HomeAssistant, loaded: MockConfigEntry) -> None
 async def test_diagnostics(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     planner = _planner(hass, loaded)
     hass.states.async_set("todo.einkauf", "0")
-    await planner.async_save_list(None, {"name": "Einkauf", "entity": "todo.einkauf", "icon": "mdi:cart",
-                                         "max_categories": 10, "auto": True, "person_todos": False})
+    await planner.async_save_section("todos", {"name_lists": ["todo.einkauf"]})
     lea = planner.person_by_name("Lea")
     planner.away_spans = {lea: [{"start": "2026-12-20", "end": "2026-12-27", "kind": "holiday"}]}
     planner.vacation_review = [{"key": "k", "kind": "holiday", "start": "2026-12-20", "end": "2026-12-27",
                                 "persons": [lea], "decision": None, "chosen": [], "family": False}]
     diag = await async_get_config_entry_diagnostics(hass, loaded)
     assert diag["counts"]["persons"] == 4
+    assert diag["name_lists"] == [{"entity_available": True}] and "lists" not in diag
     assert next(iter(diag["away"]["spans"].values()))[0]["kind"] == "holiday"
     text = str(diag)
     for name in ("Lea", "Mia", "Sarah", "Tom", "Einkauf"):

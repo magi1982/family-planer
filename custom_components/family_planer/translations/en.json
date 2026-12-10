@@ -3,10 +3,9 @@
     "step": {
       "user": {
         "title": "Family Planer",
-        "description": "Choose the modules you want to use. You can switch them on or off later under \"Configure\".",
+        "description": "Give the planner a name. Next you add the family members.",
         "data": {
-          "title": "Name",
-          "modules": "Modules"
+          "title": "Name"
         }
       },
       "week": {
@@ -19,20 +18,6 @@
           "persons": "e.g. Anna, Ben, Mia, Laura, Tom"
         }
       },
-      "lists": {
-        "title": "Smart lists",
-        "description": "Set up a first list (optional). More lists can be added later.",
-        "data": {
-          "name": "List name",
-          "entity": "To-do list",
-          "max_categories": "Maximum number of categories"
-        },
-        "data_description": {
-          "name": "e.g. Groceries, Hardware store, To-dos",
-          "entity": "Any to-do list: Alexa, AnyList, Bring!, Todoist, Google Tasks, HA shopping list, …",
-          "max_categories": "5 to 20. Rarely used categories are folded into \"Other\" when the limit is reached."
-        }
-      },
       "second": {
         "title": "A planner already exists",
         "description": "There is already a Family Planer ({names}). A second planner creates a second set of all entities and cards. Usually one planner per household is enough – to change persons, chores or lists, open the existing planner under Configure instead. Submit only if you really want a second, separate planner."
@@ -40,8 +25,7 @@
     },
     "error": {
       "no_persons": "Please enter at least one person.",
-      "duplicate_person": "This person already exists.",
-      "no_module": "Please choose at least one module."
+      "duplicate_person": "This person already exists."
     }
   },
   "options": {
@@ -49,16 +33,8 @@
       "init": {
         "title": "Family Planer",
         "menu_options": {
-          "modules": "Switch modules on/off",
           "week": "Week plan",
-          "lists": "Smart lists",
           "design": "Design, language & sidebar"
-        }
-      },
-      "modules": {
-        "title": "Modules",
-        "data": {
-          "modules": "Active modules"
         }
       },
       "week": {
@@ -138,73 +114,6 @@
         "description": "Removes the person including chore assignments and history.",
         "data": {
           "person": "Person"
-        }
-      },
-      "lists": {
-        "title": "Smart lists",
-        "menu_options": {
-          "list_add": "Add list",
-          "list_select": "Edit list",
-          "list_remove": "Remove list",
-          "lists_settings": "Settings"
-        }
-      },
-      "list_add": {
-        "title": "Add list",
-        "data": {
-          "name": "List name",
-          "entity": "To-do list",
-          "icon": "Icon",
-          "max_categories": "Maximum number of categories",
-          "auto": "Maintain categories automatically"
-        },
-        "data_description": {
-          "name": "e.g. Groceries, Hardware store, To-dos",
-          "entity": "Any to-do list: Alexa, AnyList, Bring!, Todoist, Google Tasks, HA shopping list, …",
-          "max_categories": "5 to 20. Rarely used categories are folded into \"Other\" when the limit is reached.",
-          "auto": "New items are sorted right away; once a day everything still under \"Other\" is reorganised."
-        }
-      },
-      "list_select": {
-        "title": "Edit list",
-        "data": {
-          "list": "List"
-        }
-      },
-      "list_edit": {
-        "title": "{name}",
-        "data": {
-          "name": "List name",
-          "entity": "To-do list",
-          "icon": "Icon",
-          "max_categories": "Maximum number of categories",
-          "auto": "Maintain categories automatically"
-        },
-        "data_description": {
-          "name": "e.g. Groceries, Hardware store, To-dos",
-          "entity": "Any to-do list: Alexa, AnyList, Bring!, Todoist, Google Tasks, HA shopping list, …",
-          "max_categories": "5 to 20. Rarely used categories are folded into \"Other\" when the limit is reached.",
-          "auto": "New items are sorted right away; once a day everything still under \"Other\" is reorganised."
-        }
-      },
-      "list_remove": {
-        "title": "Remove list",
-        "description": "The to-do list itself is kept; only categories and assignments are removed.",
-        "data": {
-          "list": "List"
-        }
-      },
-      "lists_settings": {
-        "title": "Smart lists – settings",
-        "data": {
-          "optimize_time": "Daily optimisation at",
-          "ai_task": "AI task (optional)",
-          "prune_days": "Replace unused category after"
-        },
-        "data_description": {
-          "optimize_time": "Re-sorts everything still under \"Other\" and tidies up unused categories.",
-          "ai_task": "With an AI task (e.g. OpenAI, Google, Ollama) unknown items are sorted sensibly too. Without AI the built-in knowledge list is used.",
-          "prune_days": "When the list is full, a category unused for this long makes room for a new one."
         }
       },
       "design": {
@@ -410,7 +319,6 @@
     "error": {
       "no_persons": "Please enter a name.",
       "duplicate_person": "This person already exists.",
-      "no_module": "Please choose at least one module.",
       "bad_pin": "The PIN must have 4–8 digits and must not be 123456.",
       "no_motion": "Please choose at least one motion sensor.",
       "no_target": "Please choose a notify entity or TTS with a speaker.",
@@ -418,17 +326,10 @@
     },
     "abort": {
       "unknown_person": "Person not found.",
-      "unknown_list": "List not found.",
       "no_rewards": "There are no rewards yet."
     }
   },
   "selector": {
-    "modules": {
-      "options": {
-        "week": "Week plan – chores, events and reliability",
-        "lists": "Smart lists – shopping and to-do lists that sort themselves"
-      }
-    },
     "theme": {
       "options": {
         "ha": "Standard (follows your Home Assistant theme)",
@@ -552,20 +453,6 @@
         "done": {
           "name": "Done",
           "description": "Done or open again."
-        }
-      }
-    },
-    "optimize_lists": {
-      "name": "Optimise lists",
-      "description": "Re-sorts all smart lists now (like the daily optimisation).",
-      "fields": {
-        "entry_id": {
-          "name": "Family Planer",
-          "description": "Optional if there are several."
-        },
-        "ai": {
-          "name": "Use AI",
-          "description": "Ask the configured AI task."
         }
       }
     },
@@ -716,6 +603,10 @@
     "default_pin": {
       "title": "Family Planer: change the start PIN",
       "description": "The parent PIN is still the start PIN **123456**. Open *Rewards* or *Settings* in Family Planer and choose your own PIN – until then, changes to rewards and settings are locked."
+    },
+    "lists_moved": {
+      "title": "Smart lists moved to Family Lists",
+      "description": "Since version 0.25.0 the shopping and to-do lists with categories are no longer part of Family Planer. They now live in the separate integration **Family Lists** (install it via HACS). The old list settings were removed. Lists that turned names into to-dos keep doing so: they are now under To-dos → \"To-do lists with names\". Dashboard cards with `view: lists` show a hint and can be replaced with the Family Lists card. You can dismiss this message."
     }
   }
 }

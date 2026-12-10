@@ -23,7 +23,7 @@ SITE = {
         "title": "Family Planer – Home Assistant integration",
         "description": "Family Planer is a Home Assistant integration for family life: chores with fair "
         "points and real rewards, the family calendar, school timetable, holidays, "
-        "announcements and shopping lists on one wall-tablet view.",
+        "announcements and to-dos on one wall-tablet view.",
     },
     "de": {
         "title": "Family Planer – Home-Assistant-Integration",

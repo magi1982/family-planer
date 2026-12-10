@@ -10,8 +10,7 @@
     "binary_sensor"
   ],
   "categories": [
-    "productivity_information.calendars_todos",
-    "productivity_information.shopping_groceries"
+    "productivity_information.calendars_todos"
   ],
   "codeowners": [
     "@magi1982"
@@ -29,5 +28,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/magi1982/ha-family-planer/issues",
   "requirements": [],
-  "version": "0.24.4"
+  "version": "0.25.0"
 }

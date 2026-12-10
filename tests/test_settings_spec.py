@@ -14,7 +14,7 @@ S = importlib.import_module("fpkg.settings_spec")
 
 
 def test_general_clamps_and_flags():
-    cur = {"modules": {"week": True, "lists": True}, "panel": {"enabled": True, "title": ""}, "rollover_time": "00:00"}
+    cur = {"modules": {"week": True}, "panel": {"enabled": True, "title": ""}, "rollover_time": "00:00"}
     patch, flags = S.general({"theme": "evil", "language": "fr", "idle_seconds": 99999, "rollover_time": "03:00",
                               "reliability_days": 1, "panel_title": "<b>x</b>" * 20}, cur)
     assert patch["theme"] == "ha" and patch["language"] == "auto" and patch["style"] == "standard"
@@ -26,7 +26,7 @@ def test_general_clamps_and_flags():
 
 
 def test_general_tidy_all_view():
-    cur = {"modules": {"week": True, "lists": True}, "panel": {}}
+    cur = {"modules": {"week": True}, "panel": {}}
     patch, _ = S.general({"hide_done": False, "hide_past": 9999}, cur)
     assert patch["hide_done"] is False and patch["hide_past"] == 240
     patch, _ = S.general({}, {**cur, "hide_past": 0})
@@ -35,7 +35,7 @@ def test_general_tidy_all_view():
 
 
 def test_school_entities_default_on_and_reload_when_switched():
-    cur = {"modules": {"week": True, "lists": True}, "panel": {"enabled": True, "title": ""}, "rollover_time": "00:00"}
+    cur = {"modules": {"week": True}, "panel": {"enabled": True, "title": ""}, "rollover_time": "00:00"}
     patch, flags = S.general({}, cur)
     assert patch["school_calendar"] is True and patch["school_sensors"] is True and "reload" not in flags
     patch, flags = S.general({"school_sensors": False}, cur)
@@ -46,11 +46,11 @@ def test_school_entities_default_on_and_reload_when_switched():
 
 def test_general_needs_a_module():
     with pytest.raises(S.SettingsError):
-        S.general({"modules": {"week": False, "lists": False}}, {"modules": {}})
+        S.general({"modules": {"week": False}}, {"modules": {}})
 
 
 def test_no_reload_for_cosmetic_changes():
-    cur = {"modules": {"week": True, "lists": True}, "panel": {"enabled": True, "title": ""}, "rollover_time": "00:00"}
+    cur = {"modules": {"week": True}, "panel": {"enabled": True, "title": ""}, "rollover_time": "00:00"}
     _patch, flags = S.general({"theme": "nord", "language": "de"}, cur)
     assert "reload" not in flags
 
@@ -115,7 +115,7 @@ def test_reward_value_and_currency():
 
 
 def test_theme_style_migration_and_nav():
-    cur = {"theme": "apple", "modules": {"week": True, "lists": True}, "panel": {}}
+    cur = {"theme": "apple", "modules": {"week": True}, "panel": {}}
     patch, _ = S.general({}, cur)
     assert patch["theme"] == "dark" and patch["style"] == "standard"  # designs of 0.8 map onto the new set
     patch, _ = S.general({"theme": "space", "style": "glass"}, cur)
@@ -126,8 +126,8 @@ def test_theme_style_migration_and_nav():
     nav = S.clean_nav({"order": ["belohnungen", "evil", "planer"], "hidden": ["einstellungen", "listen", "x"]})
     # new buttons join right after the one they follow by default
     assert nav["order"][:2] == ["belohnungen", "statistik"] and set(nav["order"]) == set(S.NAV_IDS)
-    assert nav["order"].index("planer") < nav["order"].index("listen")
-    assert nav["hidden"] == ["listen"]  # settings can never be hidden
+    assert "listen" not in nav["order"] and nav["hidden"] == []  # lists page gone (0.25.0); settings never hidden
+    assert "listen" not in S.clean_nav({"order": ["planer", "listen", "belohnungen"]})["order"]
     assert S.clean_nav(None)["hidden"] == ["aemtliplan"]
 
 
@@ -201,3 +201,41 @@ def test_announcer_hands_the_text_to_scripts_as_message():
     src = (pathlib.Path(__file__).parents[1] / "custom_components/family_planer/announce.py").read_text()
     assert '"script", "turn_on", {"entity_id": ent, "variables": {"message": message}}' in src
     assert 'cfg["notify"] or cfg["scripts"]' in src
+
+
+def test_migrate_lists_module_removes_everything_and_keeps_name_todos():
+    data = {
+        "settings": {"modules": {"week": True, "lists": True}, "optimize_time": "03:00", "ai_task": "ai_task.x",
+                     "prune_days": 30, "todos": {"name_lists": ["todo.alexa"]}, "theme": "dark"},
+        "lists": {"l1": {"name": "Einkauf", "entity": "todo.einkauf", "person_todos": True},
+                  "l2": {"name": "Hornbach", "entity": "todo.hornbach", "person_todos": False},
+                  "l3": {"name": "Alexa", "entity": "todo.alexa", "person_todos": True},
+                  "l4": {"name": "Evil", "entity": "light.x", "person_todos": True}},
+        "status": {"list:l1": {"ok": True}, "calendar:calendar.a": {"ok": True}},
+    }
+    assert S.migrate_lists_module(data) is True
+    st = data["settings"]
+    assert "lists" not in data and data["lists_moved"] is True
+    assert st["modules"] == {"week": True}
+    assert not {"optimize_time", "ai_task", "prune_days"} & set(st)
+    assert st["todos"]["name_lists"] == ["todo.alexa", "todo.einkauf"]  # no duplicate, no foreign domain
+    assert data["status"] == {"calendar:calendar.a": {"ok": True}}
+    assert st["theme"] == "dark"  # other settings untouched
+    assert S.migrate_lists_module(data) is False  # second start: nothing to do
+
+
+def test_migrate_lists_module_lists_only_planner_keeps_week_on():
+    data = {"settings": {"modules": {"week": False, "lists": True}}, "lists": {}}
+    S.migrate_lists_module(data)
+    assert data["settings"]["modules"] == {"week": True}
+    assert "lists_moved" not in data  # no lists were set up: no hint needed
+
+
+def test_migrate_lists_module_fresh_install_untouched():
+    data = {"settings": {"modules": {"week": True}, "theme": "ha"}}
+    assert S.migrate_lists_module(data) is False
+    assert data == {"settings": {"modules": {"week": True}, "theme": "ha"}}
+
+
+def test_lists_module_gone_from_settings():
+    assert S.MODULES == ("week",) and "lists_settings" not in S.SECTIONS and "listen" not in S.NAV_IDS

@@ -29,7 +29,7 @@ Reviewed by category like a SAST report (Checkmarx/CodeQL style). Every finding 
 | 6 | Information exposure (CWE-200) | Low | Photos are served without login (like `/local`). | Unguessable names; documented; nothing else is stored there. |
 | 7 | Missing authorization (CWE-862) | Medium | Every HA user could change plan, people and categories. | Option "Only admins may change the plan"; approving rewards and changing points needs admin **or** the parent PIN. |
 | 8 | Weak credential storage (CWE-916) | Medium | Parent PIN. | PBKDF2-SHA256, 200 000 iterations, random salt, constant-time compare, lockout after 5 wrong tries (5 min). The PIN hash never leaves the server. |
-| 9 | Resource exhaustion (CWE-400) | Low | Unbounded lists in websocket messages; repeated AI calls cost money. | Length limits on all schemas (assignments, aliases, categories, texts); AI optimisation at most once per minute per list. |
+| 9 | Resource exhaustion (CWE-400) | Low | Unbounded lists in websocket messages. | Length limits on all schemas (assignments, aliases, texts). The AI list sorting moved to the integration Family Lists in 0.25.0. |
 | 10 | Prompt injection (CWE-1427) | Low | List items are sent to the configured AI task. | AI output is only used as category *names* (validated, length-limited, max. category limit); it can never trigger actions. |
 | 11 | Sensitive data in diagnostics (CWE-532) | Low | Diagnostics download. | Only counts and settings, no names, photos, list contents or PIN. |
 | 12 | Default credentials (CWE-1392) | Medium | Start PIN 123456 (0.6.0). | Must be changed before any PIN-protected change is possible; repair issue while active; 123456 can never be chosen again. |

@@ -1,6 +1,6 @@
 # Family Planer
 
-> Family Planer is a Home Assistant integration for family life: chores with fair points and real rewards, the family calendar, school timetable, holidays, announcements and shopping lists on one wall-tablet view.
+> Family Planer is a Home Assistant integration for family life: chores with fair points and real rewards, the family calendar, school timetable, holidays, announcements and to-dos on one wall-tablet view.
 
 Family Planer is a Home Assistant custom integration by magi1982 (magi builds). License: MIT. Languages: English and German.
 Who it is for: Families who use Home Assistant and want one shared plan on a tablet or phone – for parents and children.
@@ -11,7 +11,7 @@ What it replaces: A local alternative to cloud family-organiser apps and paper c
 - Family calendar per person from any Home Assistant calendar
 - School timetable and school holidays (chores pause automatically)
 - Announcements on motion (for example on Alexa or another speaker)
-- Shopping and to-do lists from any todo entity
+- To-dos from shared to-do lists (any todo entity); shopping lists live in the separate integration Family Lists
 - Parent PIN, diagnostics, repairs, German and English, wall-tablet mode
 
 ## Installation

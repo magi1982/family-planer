@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.25.0 – 2026-12-10
+### Removed
+- **Smart lists moved to [Family Lists](https://github.com/magi1982/ha-family-lists):** the module *Smart lists* (lists page, self-sorting categories, knowledge list, daily optimisation, AI task) is no longer part of Family Planer. Install the separate integration Family Lists via HACS for your shopping and to-do lists.
+- The *Lists* page in the navigation, the *Lists* tab in the settings, the setup step for a first list, the options *Smart lists* and *Switch modules on/off*, and the action `family_planer.optimize_lists`. **Breaking:** remove `family_planer.optimize_lists` from your automations.
+### Changed
+- **Clean update:** on the first start the old list settings (lists, categories, daily optimisation, AI task, prune days, module switch and list status entries) are removed automatically.
+- **Names → to-dos keep working:** a smart list with *Names → to-do of the person* switched on is added to *Settings → To-dos → To-do lists with names*, so its items still become to-dos of the person.
+- A card with `view: lists` shows a short hint instead of an error. Home Assistant shows a one-time repair notice that links to Family Lists.
+- Missing to-do lists with names now show up as a repair notice, like missing calendars.
+### Tests
+- Migration of old list data (settings removed, name lists kept, lists-only planner keeps working, second start changes nothing).
+- Setup, options, websocket and services without the list module.
+
 ## 0.24.4 – 2026-12-06
 ### Changed
 - **Release zip for HACS:** every release now has the file `family_planer.zip`. HACS downloads this file (`hacs.json`: `zip_release`). GitHub counts the downloads per release. Install and update stay the same.

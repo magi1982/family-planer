@@ -33,11 +33,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: FamilyP
             "todos_open": sum(1 for t in p.data.get("todos", {}).values() if not t.get("done")),
             "pending_requests": sum(1 for r in p.data["requests"].values() if r["status"] == "pending"),
         },
-        "lists": [{"categories": len(lst["categories"]), "max_categories": lst.get("max_categories"),
-                   "auto": lst.get("auto"), "learned": len(lst.get("assignments", {})),
-                   "entity_available": hass.states.get(lst["entity"]) is not None}
-                  for lst in p.data["lists"].values()],
-        "ai_task_configured": bool(st.get("ai_task")),
+        "name_lists": [{"entity_available": hass.states.get(ent) is not None}
+                       for ent in p.todo_settings()["name_lists"]],
         "away": _away(p),
         "sonder": _sonder(p),
     }
